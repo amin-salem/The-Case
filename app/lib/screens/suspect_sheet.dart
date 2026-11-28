@@ -33,7 +33,7 @@ Future<SuspectMark?> showSuspect(BuildContext context, Suspect s, SuspectMark ma
     void Function(int)? onAsked,
     List<SheetTool> tools = const [],
     Future<(List<SuspectFinding>, List<SheetTool>)> Function(String kind)? onTool,
-    int helpBadge = 0,
+    List<(String, int)> helpTools = const [],
     VoidCallback? onHelp,
     VoidCallback? onAccuse}) {
   return showModalBottomSheet<SuspectMark>(
@@ -52,7 +52,7 @@ Future<SuspectMark?> showSuspect(BuildContext context, Suspect s, SuspectMark ma
         onAsked: onAsked,
         tools: tools,
         onTool: onTool,
-        helpBadge: helpBadge,
+        helpTools: helpTools,
         onHelp: onHelp,
         onAccuse: onAccuse),
   );
@@ -96,7 +96,7 @@ class _SuspectSheet extends StatefulWidget {
       this.onAsked,
       this.tools = const [],
       this.onTool,
-      this.helpBadge = 0,
+      this.helpTools = const [],
       this.onHelp,
       this.onAccuse});
   final List<SuspectFinding> findings;
@@ -104,7 +104,7 @@ class _SuspectSheet extends StatefulWidget {
   final void Function(int)? onAsked;
   final List<SheetTool> tools;
   final Future<(List<SuspectFinding>, List<SheetTool>)> Function(String)? onTool;
-  final int helpBadge;
+  final List<(String, int)> helpTools;
   final VoidCallback? onHelp, onAccuse;
   final Future<void> Function(Suspect, int)? onLinkClaim;
   final WeekendShow? weekend;
@@ -435,7 +435,7 @@ class _SuspectSheetState extends State<_SuspectSheet> {
           if (help != null && accuse != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
-              child: CaseActions(badge: widget.helpBadge, onHelp: () => _leaveFor(help), onAccuse: () => _leaveFor(accuse)),
+              child: CaseActions(tools: widget.helpTools, onHelp: () => _leaveFor(help), onAccuse: () => _leaveFor(accuse)),
             ),
         ]),
       ),

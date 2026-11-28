@@ -1,8 +1,19 @@
-# server 1.95.0: «کی کجا؟» start day from the admin panel (28 Nov 2026)
+# server 1.96.0: «کی کجا؟» start day from the admin panel (28 Nov 2026)
 
 - Admin, cases tab: new button «شروع از همین الان». Today's puzzles become day 1 (puzzle #1 of each level), the pool turns round from there, and the testers' games are cleared. The panel shows the start day and «روز N». Refused while the game is open to everybody (same as the reset).
 - The archive only lists days since the start; a start in the future keeps the game closed until that day. Changing the audience keeps the start day. No start set = the old calendar rule.
 - Server only: no app change, no migration. Deploy from the Liara panel.
+
+# server 1.95.0: nightly cases c103, c104 (28 Nov 2026)
+
+- c103 «چاهی که جواب نداد» (2027-01-09, hard) and c104 «تماس پیش از خداحافظی» (2027-01-10, hard), batch 3 ideas 21 and 22, with their notification teasers.
+- Content only: no app change, no migration. Deploy the server from the Liara panel.
+
+# app 1.53.1 build 108: help button shows the tools with counts (28 Nov 2026)
+
+- Case page and suspect sheet: the gold «کمک» button now draws each tool's own mark with its count (a two-digit count stays on one line, the row shrinks instead of wrapping), and it is wider than «متهم کن» (3 : 2). With no tool in hand it shows the lamp.
+- Case page header: the back button has the same 14 px margin as the design.
+- Test: `case_actions_test.dart`. App only: no server change, no push to `main`.
 
 # app 1.53.0 build 107 + server 1.94.0: archive, case page and shop redesign; lower live weekend rewards (28 Nov 2026)
 

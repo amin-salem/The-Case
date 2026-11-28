@@ -680,16 +680,12 @@ class _CaseScreenState extends State<CaseScreen> {
   }
 
   /// Tools in the bag plus the one-time free ones (the number on «کمک»).
-  int get _helpBadge {
-    final t = _tray;
-    if (t == null || !t.daily || !t.enabled) return 0;
-    return t.tools.where((x) => x.available && x.usable).fold(0, (a, x) => a + x.count) + freeHelpCount(t);
-  }
+  List<(String, int)> get _helpTools => helpToolChips(_tray);
 
   Widget _actions(Progress p) {
     final nothing = buildHelpOptions(p, _tray).every((o) => !o.selectable);
     return CaseActions(
-        helpKey: _helpKey, accuseKey: _accuseKey, badge: _helpBadge, onHelp: nothing ? null : () => _openHelp(), onAccuse: _accuse);
+        helpKey: _helpKey, accuseKey: _accuseKey, tools: _helpTools, onHelp: nothing ? null : () => _openHelp(), onAccuse: _accuse);
   }
 
   Future<void> _accuse() async {
@@ -994,7 +990,7 @@ class _CaseScreenState extends State<CaseScreen> {
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.2,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 10, 6, 4),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
         child: Row(children: [
           SizedBox(
             width: 44,
@@ -1501,7 +1497,7 @@ class _CaseScreenState extends State<CaseScreen> {
           if (t != null) await _useTool(t, on: s.id);
           return (_findingsFor(s.id), _toolsFor(s.id));
         },
-        helpBadge: _helpBadge,
+        helpTools: _helpTools,
         onHelp: playing ? () => _openHelp() : null,
         onAccuse: playing ? () => _accuse() : null,
         onLinkClaim: (suspect, question) => _editClaim(claim: ClaimChoice(suspect,

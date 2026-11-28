@@ -363,3 +363,15 @@ Build 106
 
 ## developer_note
 Build 107
+
+<!-- build: 108 -->
+## changelog_fa
+- دکمه‌ی کمک حالا ابزارهای در دسترس و تعدادشان را نشان می‌دهد
+- چیدمان سربرگ صفحه‌ی پرونده مرتب‌تر شد
+
+## changelog_en
+- The help button now shows your available tools and how many you have
+- A tidier case page header
+
+## developer_note
+Build 108
