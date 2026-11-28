@@ -829,6 +829,7 @@ async def kikoja_start(session: AsyncSession = Depends(get_session)):
     """«شروع از همین الان»: today's puzzles become puzzle #1 and the game restarts for the testers (their runs are cleared).
     Refused while the game is open to everybody, like the reset."""
     from sqlalchemy import delete
+    from .. import kikoja
     from ..models import ConfigValue, KikojaRun
     from ..services.remote_config import invalidate, load_config
     cfg = kikoja.config(await load_config(session))
