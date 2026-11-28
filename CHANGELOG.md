@@ -1,3 +1,8 @@
+# server 1.95.0: nightly cases c103, c104 (28 Nov 2026)
+
+- c103 «چاهی که جواب نداد» (2027-01-09, hard) and c104 «تماس پیش از خداحافظی» (2027-01-10, hard), batch 3 ideas 21 and 22, with their notification teasers.
+- Content only: no app change, no migration. Deploy the server from the Liara panel.
+
 # app 1.53.0 build 107 + server 1.94.0: archive, case page and shop redesign; lower live weekend rewards (28 Nov 2026)
 
 - Live weekend rewards cut to about half (Amin chose the «mild» table). Level 1..5: 3 plaques 110/135/165/195/220, 2 plaques 66/88/110/132/150, 1 plaque 40/52/66/80/90. Early bonus, liar reward, archive prices and nightly rewards unchanged.

@@ -583,3 +583,16 @@ Opus fixers applied the audit findings (key facts into cards, one meaning per wo
 - Plans: docs/reviews/c101-plan.md, c102-plan.md (all fix rounds listed there). Ideas said difficulty 5; lowered under the 26 Nov rule.
 - Name changes: خسروان -> بهرام ایزدی, آرمین فرخ‌زاد -> آرمین ایزدی, سامانتا -> سمانه نیک‌اندیش, نیوشا فرهم‌پور -> نیوشا نیک‌اندیش, فرهادان -> بردیا یزدی. c101 title changed (the idea's title pointed at the culprit).
 - Length: c101 about 11.6k characters (medium target 8-10k), c102 about 17.9k (hard target 15-17k).
+
+### 2026-11-28 nightly, second session (Sonnet coordinator, Opus writer): c103, c104 from batch 3 (ideas 21, 22)
+
+| case | publish | type | culprit | blind test |
+|---|---|---|---|---|
+| c103 «چاهی که جواب نداد» | 2027-01-09 | batch3 idea #21, style S3, puzzle type 13, desert / science, difficulty 4, شکل شب: غیبت‌محور | s3 فریبرز صدیق | five runs: 3, 3, 2-3.5, 4, 3; final run 95%, no single card or tool line decides; last three small error fixes not retested |
+| c104 «تماس پیش از خداحافظی» | 2027-01-10 | batch3 idea #22, style S6, puzzle type 5, hospital / medical, difficulty 4, شکل شب: ترتیب‌محور | s4 آزیتا دل‌آرا | five runs: 3, 3, 3, 3-4, then 4; final run 97%, no single card or tool line decides; last one print-line edit not retested |
+
+- Plans: docs/reviews/c103-plan.md, c104-plan.md (fix rounds listed there). Ideas said difficulty 5; lowered under the 26 Nov rule.
+- Name changes: منصور خرم -> فریبرز صدیق, نگار جاوید -> مهشید روزبه, اردوان سپیدار and پریچهر یوسفی -> اردوان and پریچهر نیکزاد, میلاد برزین -> میلاد رستگار; یوسف اردیبهشت and مهناز کیانیان -> یوسف and مهناز گلزار.
+- Some first names repeat much older cases (none from c085-c102).
+- Length: both about the size of c102 (hard).
+
