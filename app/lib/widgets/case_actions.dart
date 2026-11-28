@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import 'glyphs.dart';
 
 /// The two actions of a case: the gold «کمک» and the red «متهم کن» (the main one). The same pair under the case page and
 /// under the interrogation.
 class CaseActions extends StatelessWidget {
-  const CaseActions({super.key, required this.onHelp, required this.onAccuse, this.badge = 0, this.helpKey, this.accuseKey});
+  const CaseActions({super.key, required this.onHelp, required this.onAccuse, this.tools = const [], this.helpKey, this.accuseKey});
   final VoidCallback? onHelp, onAccuse;
 
-  /// tools in hand (and the free one); hidden at zero
-  final int badge;
+  /// the tools in hand, each (kind, count): drawn as the tool's own mark with its number; none: a lamp
+  final List<(String, int)> tools;
   final Key? helpKey, accuseKey;
 
   Widget _button({required Color color, required VoidCallback? onTap, required Widget child, Border? border, List<BoxShadow>? shadow}) =>
@@ -40,6 +41,7 @@ class CaseActions extends StatelessWidget {
       maxScaleFactor: 1.3,
       child: Row(children: [
         Expanded(
+          flex: 3,
           child: KeyedSubtree(
             key: helpKey,
             child: Semantics(
@@ -49,28 +51,42 @@ class CaseActions extends StatelessWidget {
                 color: K.brass.withValues(alpha: 0.16),
                 border: Border.all(color: K.brass, width: 1.5),
                 onTap: onHelp,
-                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  const Icon(Icons.lightbulb_outline_rounded, color: K.brass, size: 20),
-                  const SizedBox(width: 8),
-                  Text('کمک', style: tBody(16, color: K.brass, w: FontWeight.w900).copyWith(height: 1.3)),
-                  if (badge > 0) ...[
-                    const SizedBox(width: 8),
-                    Container(
-                      key: const ValueKey('help-count-badge'),
-                      constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: K.brass, borderRadius: BorderRadius.circular(99)),
-                      child: Text(fa(badge), style: tBody(11.5, color: K.ink, w: FontWeight.w900).copyWith(height: 1.3)),
-                    ),
-                  ],
-                ]),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  // one line always: a two-digit count never pushes a chip under the others, the row shrinks instead
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(key: const ValueKey('help-tools'), mainAxisSize: MainAxisSize.min, children: [
+                      if (tools.isEmpty) ...[
+                        const Icon(Icons.lightbulb_outline_rounded, color: K.brass, size: 20),
+                        const SizedBox(width: 8),
+                      ],
+                      Text('کمک', style: tBody(16, color: K.brass, w: FontWeight.w900).copyWith(height: 1.3)),
+                      for (final (kind, n) in tools) ...[
+                        const SizedBox(width: 10),
+                        Row(key: ValueKey('help-tool-$kind'), mainAxisSize: MainAxisSize.min, children: [
+                          ToolGlyph(kind, size: 18),
+                          const SizedBox(width: 3),
+                          Container(
+                            constraints: const BoxConstraints(minWidth: 24, minHeight: 20),
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(color: K.brass, borderRadius: BorderRadius.circular(99)),
+                            child: Text(n > 99 ? '+${fa(99)}' : fa(n),
+                                maxLines: 1, softWrap: false, style: tBody(11.5, color: K.ink, w: FontWeight.w900).copyWith(height: 1.3)),
+                          ),
+                        ]),
+                      ],
+                    ]),
+                  ),
+                ),
               ),
             ),
           ),
         ),
         const SizedBox(width: 10),
         Expanded(
+          flex: 2,
           child: KeyedSubtree(
             key: accuseKey,
             child: _button(

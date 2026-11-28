@@ -111,6 +111,16 @@ int freeHelpCount(ToolTray? tray) {
   return tray.tools.where((t) => t.available && t.usable && t.freeAvailable && t.count == 0).length;
 }
 
+/// The tools in hand for the help button: (kind, how many). A tool with none in stock but a free one still shows «۱»;
+/// a tool the player would have to buy is left out.
+List<(String, int)> helpToolChips(ToolTray? tray) {
+  if (tray == null || !tray.daily || !tray.enabled) return const [];
+  return [
+    for (final t in tray.tools)
+      if (t.available && t.usable && (t.count > 0 || t.freeAvailable)) (t.kind, t.count > 0 ? t.count : 1),
+  ];
+}
+
 /// The rows the sheet draws: every tool, and of the hints only the next one to take.
 List<HelpOption> shownHelpOptions(List<HelpOption> options, int hintsTaken) =>
     [for (final o in options) if (!o.isHint || o.hintIndex == hintsTaken) o];
