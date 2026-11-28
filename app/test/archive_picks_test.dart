@@ -7,8 +7,6 @@ import 'package:the_case/models/models.dart';
 import 'package:the_case/screens/main_shell.dart';
 import 'package:the_case/services/api.dart';
 import 'package:the_case/services/archive_picks.dart';
-import 'package:the_case/widgets/archive_picks.dart';
-import 'package:the_case/theme.dart';
 import 'home_fixtures.dart';
 
 CaseRow _row(String id, int n, {bool solved = false, bool failed = false, bool locked = true, int cost = 150, String cat = 'medical'}) =>
@@ -22,14 +20,6 @@ Map<String, dynamic> _body() => {
         {'case_id': 'a3', 'reason': 'taste', 'category': 'medical', 'category_solved': 3},
       ]
     };
-
-Widget _host(Widget child, {double scale = 1}) => MaterialApp(
-      theme: buildTheme(),
-      builder: (context, c) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
-          child: Directionality(textDirection: TextDirection.rtl, child: c!)),
-      home: Scaffold(body: SingleChildScrollView(child: child)),
-    );
 
 void main() {
   group('parsing', () {
@@ -61,60 +51,6 @@ void main() {
       final rows = [_row('a1', 1), _row('a2', 2, solved: true), _row('a3', 3, failed: true)];
       expect(showablePicks(picks, rows).map((e) => e.row.id), ['a1']);
     });
-  });
-
-  group('the row', () {
-    Future<void> pumpRow(WidgetTester t, List<CaseRow> opened, {double scale = 1, List<CaseRow>? rows}) async {
-      t.view.physicalSize = const Size(360, 740);
-      t.view.devicePixelRatio = 1.0;
-      addTearDown(t.view.resetPhysicalSize);
-      final r = rows ?? [_row('a1', 1, cost: 120), _row('a2', 2, cost: 220), _row('a3', 3, cost: 180)];
-      await t.pumpWidget(_host(
-          ArchivePicksRow(items: showablePicks(ArchivePick.parseAll(_body()), r), solvedCount: 12, onOpen: opened.add),
-          scale: scale));
-    }
-
-    testWidgets('three equal cards; tapping one changes the detail card; the button uses the chosen case', (t) async {
-      final opened = <CaseRow>[];
-      await pumpRow(t, opened);
-      expect(find.textContaining('پیشنهاد برای تو', findRichText: true), findsOneWidget);
-      expect(find.textContaining('از روی ۱۲ پرونده', findRichText: true), findsOneWidget);
-      final w = [for (var i = 0; i < 3; i++) t.getSize(find.byKey(ValueKey('archive-pick-$i'))).width];
-      expect(w[0], closeTo(w[1], 0.5));
-      expect(w[1], closeTo(w[2], 0.5));
-      // RTL: the first card sits on the right
-      expect(t.getTopLeft(find.byKey(const ValueKey('archive-pick-0'))).dx, greaterThan(t.getTopLeft(find.byKey(const ValueKey('archive-pick-1'))).dx));
-      expect(find.text('باز کن · ۱۲۰ سکه'), findsOneWidget);
-      await t.tap(find.byKey(const ValueKey('archive-pick-1')));
-      await t.pump();
-      expect(find.text('باز کن · ۲۲۰ سکه'), findsOneWidget);
-      expect(find.textContaining('۴٫۶'), findsOneWidget);
-      await t.tap(find.byKey(const ValueKey('archive-pick-open')));
-      expect(opened.single.id, 'a2');
-    });
-
-    testWidgets('a free first-days price reads «رایگان»; an already opened case just opens', (t) async {
-      final opened = <CaseRow>[];
-      await pumpRow(t, opened, rows: [_row('a1', 1, cost: 0), _row('a2', 2, locked: false), _row('a3', 3)]);
-      expect(find.text('باز کن · رایگان'), findsOneWidget);
-      await t.tap(find.byKey(const ValueKey('archive-pick-1')));
-      await t.pump();
-      expect(find.text('باز کن'), findsOneWidget);
-    });
-
-    testWidgets('nothing to show means no widget at all', (t) async {
-      await pumpRow(t, [], rows: [_row('zz', 9)]);
-      expect(find.byKey(const ValueKey('archive-picks')), findsNothing);
-      expect(find.textContaining('پیشنهاد برای تو', findRichText: true), findsNothing);
-    });
-
-    for (final scale in [1.3, 2.0]) {
-      testWidgets('large text $scale: no overflow, the button stays tappable', (t) async {
-        await pumpRow(t, [], scale: scale);
-        expect(t.takeException(), isNull);
-        expect(t.getSize(find.byKey(const ValueKey('archive-pick-open'))).height, greaterThanOrEqualTo(44));
-      });
-    }
   });
 
   group('the archive tab and the weekend tab', () {
@@ -151,24 +87,21 @@ void main() {
       }
     }
 
-    testWidgets('the archive shows the row on top; the filters and the list stay', (t) async {
-      await setup(t);
+    Finder inShelf(String id) => find.descendant(of: find.byKey(const ValueKey('shelf-start')), matching: find.byKey(ValueKey('shelf-card-$id')));
+
+    testWidgets('the server\'s suggestion leads the «برای شروع» shelf, from the right', (t) async {
+      await setup(t, picks: {'picks': [{'case_id': 'a3', 'reason': 'easy'}]});
       await goTo(t, 'بایگانی');
-      expect(find.byKey(const ValueKey('archive-picks')), findsOneWidget);
-      expect(find.byKey(const ValueKey('archive-search'), skipOffstage: false), findsOneWidget);
+      expect(find.byKey(const ValueKey('shelf-start')), findsOneWidget);
+      expect(t.getTopLeft(inShelf('a3')).dx, greaterThan(t.getTopLeft(inShelf('a1')).dx));
+      expect(inShelf('a0'), findsNothing); // a solved case is never suggested
     });
 
-    testWidgets('an old server (404) or an error on the suggestions hides the row and nothing else', (t) async {
+    testWidgets('an old server (404) on the suggestions: the shelf still shows the unsolved cases', (t) async {
       await setup(t, fail: true);
       await goTo(t, 'بایگانی');
-      expect(find.byKey(const ValueKey('archive-picks')), findsNothing);
-      expect(find.byKey(const ValueKey('archive-search'), skipOffstage: false), findsOneWidget);
-    });
-
-    testWidgets('no picks, no row', (t) async {
-      await setup(t, picks: {'picks': []});
-      await goTo(t, 'بایگانی');
-      expect(find.byKey(const ValueKey('archive-picks')), findsNothing);
+      expect(inShelf('a1'), findsOneWidget);
+      expect(find.byKey(const ValueKey('archive-unfinished')), findsNothing);
     });
 
     testWidgets('opening the weekend page logs one event per launch, with no props', (t) async {

@@ -30,15 +30,19 @@ void main() {
   }
 
   for (final scale in [1.0, 1.3, 2.0]) {
-    testWidgets('one search field and one filter button; the sheet has three groups (font scale $scale)', (t) async {
+    testWidgets('three chips and one button; search and three groups live in the sheet (font scale $scale)', (t) async {
       await open(t, scale: scale);
-      expect(find.byKey(const ValueKey('archive-search')), findsOneWidget);
+      expect(find.byKey(const ValueKey('archive-search')), findsNothing);
+      for (final c in ['unsolved', 'solved', 'all']) {
+        expect(find.byKey(ValueKey('archive-chip-$c')), findsOneWidget);
+      }
       expect(find.byKey(const ValueKey('archive-filter-button')), findsOneWidget);
       // the old always-visible chip rows are gone
       expect(find.byKey(const ValueKey('filter-chip-solved')), findsNothing);
       expect(find.byKey(const ValueKey('archive-filter-badge')), findsNothing);
       await t.tap(find.byKey(const ValueKey('archive-filter-button')));
       await settle(t);
+      expect(find.byKey(const ValueKey('archive-search')), findsOneWidget);
       expect(find.text('اصلی'), findsOneWidget);
       expect(find.text('ترتیب'), findsOneWidget);
       expect(find.byKey(const ValueKey('filter-chip-all')), findsOneWidget);
@@ -66,6 +70,6 @@ void main() {
     await t.tap(find.byKey(const ValueKey('archive-filter-show')));
     await settle(t);
     expect(find.byKey(const ValueKey('archive-filter-badge')), findsNothing);
-    expect(find.descendant(of: find.byKey(const ValueKey('archive-summary-line')), matching: find.textContaining('تازه‌ترین')), findsOneWidget);
+    expect(find.byKey(const ValueKey('archive-summary-line')), findsNothing);
   });
 }

@@ -1,3 +1,11 @@
+# app 1.53.0 build 107 + server 1.94.0: archive, case page and shop redesign; lower live weekend rewards (28 Nov 2026)
+
+- Live weekend rewards cut to about half (Amin chose the «mild» table). Level 1..5: 3 plaques 110/135/165/195/220, 2 plaques 66/88/110/132/150, 1 plaque 40/52/66/80/90. Early bonus, liar reward, archive prices and nightly rewards unchanged.
+- Server: `GET /v1/cases/{id}/preview` (opening text, faces, counts, solve percent and typical minutes once 20 detectives played; never charges, creates no progress), `started` on case rows, `POST /v1/tools/single` (one tool for coins, idempotent per request id), `tool_prices` in the public config. No migration.
+- App archive: progress, «نیمه‌کاره» card with «جهت فکر», shelves, chips, search inside the sort sheet, preview sheet before opening a locked case.
+- App case page: new header and tabs, evidence cards unfold in place (pin is its own button), suspect grid, interrogation with tool buttons, gold «کمک» button, help sheet with the kit card.
+- App shop: balance on top, starter pack first, coin packs «کیسه‌ی کوچیک / کیسه‌ی بزرگ / گاوصندوق», VIP, separate tools section (kit and single tools).
+
 # server 1.93.0: nightly cases c101, c102 (28 Nov 2026)
 
 - c101 «پاکتی که وزنش درست بود» (2027-01-07, medium) and c102 «امضاکننده‌ی پشت شیشه» (2027-01-08, hard), batch 3 ideas 19 and 20, with their notification teasers.

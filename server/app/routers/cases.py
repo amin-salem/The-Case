@@ -8,7 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .. import anticheat as ac
-from .. import content, gameclock, picks as picks_mod, progress, ratings, streakrepair, weekboard, welcome
+from .. import casestats, content, gameclock, picks as picks_mod, progress, ratings, streakrepair, weekboard, welcome
 from ..cache import TTLCache
 from ..services import case_reset
 from .. import economy as eco
@@ -16,7 +16,7 @@ from ..content import Case
 from ..config import get_settings
 from ..db import get_session, lock_players
 from ..models import CaseProgress, Player, utcnow
-from ..schemas import (AccuseIn, AccuseOut, CaseOut, CaseRow, CasesOut, GainsOut, HintOut, LiarIn, LiarOut, PicksOut, PickOut, ProgressOut, SeenIn, SeenOut,
+from ..schemas import (AccuseIn, AccuseOut, CaseOut, CaseRow, CasesOut, GainsOut, HintOut, LiarIn, LiarOut, PicksOut, PickOut, PreviewOut, ProgressOut, SeenIn, SeenOut,
                        ShowIn, ShowOut, StatsOut, SuspectStat, TickIn, TickOut, UnlockIn)
 from ..security import current_player
 from ..util import add_coins
@@ -233,6 +233,7 @@ async def list_cases(player: Player = Depends(current_player), session: AsyncSes
                        free_until=_free_until(c, p, offers),
                        base_solve_rewards={stars: eco.solve_reward(c.data.get("difficulty"), stars, live_weekend=_weekly_live(c) and not (p and (p.unlocked or (p.failed and not p.solved)))) for stars in (1, 2, 3)},
                        solved=bool(p and p.solved), failed=bool(p and p.failed),
+                       started=bool(p and not p.solved and not p.failed),
                        stars=p.stars if p else 0, solvers=int(counts.get(c.id, 0)),
                        rating_avg=rated.get(c.id, (0.0, 0, 0))[0], rating_count=rated.get(c.id, (0.0, 0, 0))[1],
                        comment_count=rated.get(c.id, (0.0, 0, 0))[2], my_rating=my_stars.get(c.id, 0),
@@ -277,6 +278,22 @@ async def archive_picks(player: Player = Depends(current_player), session: Async
     except Exception:
         log.exception("archive picks failed")
         return PicksOut()
+
+
+@router.get("/{case_id}/preview", response_model=PreviewOut)
+async def preview(case_id: str, player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
+    """The preview sheet of a case that is not open yet (a locked archive case). Only the opening text and the faces:
+    no evidence, no statements, nothing of the solution. It never opens or creates progress and never charges."""
+    c = _opened_case(case_id, player)
+    suspects, evidence = c.data.get("suspects") or [], c.data.get("evidence") or []
+    if content.is_weekly(c.id) and _weekly_live(c):
+        seen = content.visible_suspect_ids(c)
+        suspects = [x for x in suspects if x["id"] in seen]
+        hidden = {e for ch in c.data["chapters"][content.chapters_open(c):] for e in ch.get("evidence", [])}
+        evidence = [e for e in evidence if e["id"] not in hidden]
+    rate, minutes = await casestats.numbers(session, c.id)
+    return PreviewOut(id=c.id, intro=c.data.get("intro", ""), faces=[x.get("avatar") or {} for x in suspects],
+                      suspect_count=len(suspects), evidence_count=len(evidence), solve_rate=rate, typical_minutes=minutes)
 
 
 @router.get("/{case_id}", response_model=CaseOut)

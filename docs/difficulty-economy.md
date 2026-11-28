@@ -6,15 +6,16 @@ explicitly by the owner. Difficulty must be an integer 1..5; missing/invalid val
 
 | Difficulty | Nightly/archive unlock | Base 1 plaque | Base 2 plaques | Base 3 plaques | Expired weekend unlock | Live weekend 1 | Live weekend 2 | Live weekend 3 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 100 | 6 | 12 | 20 | 170 | 72 | 120 | 200 |
-| 2 | 120 | 8 | 16 | 25 | 200 | 96 | 160 | 250 |
-| 3 | 150 | 10 | 20 | 30 | 250 | 120 | 200 | 300 |
-| 4 | 180 | 12 | 24 | 36 | 300 | 144 | 240 | 360 |
-| 5 | 220 | 15 | 30 | 45 | 370 | 180 | 300 | 450 |
+| 1 | 100 | 6 | 12 | 20 | 170 | 40 | 66 | 110 |
+| 2 | 120 | 8 | 16 | 25 | 200 | 52 | 88 | 135 |
+| 3 | 150 | 10 | 20 | 30 | 250 | 66 | 110 | 165 |
+| 4 | 180 | 12 | 24 | 36 | 300 | 80 | 132 | 195 |
+| 5 | 220 | 15 | 30 | 45 | 370 | 90 | 150 | 220 |
 
 Stars remain a separate factor. Nightly, ordinary archive, story and expired-weekend
 completion use the normal base reward (as before, story has no nightly daily bonus).
-Only a currently live weekend uses the higher weekend base. The expired-weekend
+Only a currently live weekend uses the higher weekend base (cut to about half on 28 Nov 2026,
+server 1.94.0: weekend cases are nearly all difficulty 5; archive prices did not change). The expired-weekend
 purchase premium remains; its prices round the normal difficulty ratios upward to
 ten coins against the old 250 baseline. Difficulty 3 retains every old mode baseline.
 
@@ -35,8 +36,8 @@ Assuming each written case is played equally (not a forecast of real user behavi
 - Nightly average 3-plaque base: 30 -> 35.68 (+18.93%); with the unchanged daily bonus,
   45 -> 50.68 (+12.62%). Average archive price: 150 -> 177.80 (+18.53%).
 - Nightly 2/1-plaque base: 20/10 -> 23.76/11.88 (+18.8%).
-- Live-weekend average 3/2/1-plaque base: 300/200/120 -> 395/263.33/158 (+31.67%).
-  Expired-weekend price: 250 -> 326.67 (+30.67%); its normal 3-plaque solve base is 39.5.
+- Live-weekend 3/2/1-plaque base since 28 Nov 2026: 220/150/90 at level 5 (until then 450/300/180).
+  Expired-weekend price is unchanged; its normal 3-plaque solve base stays small.
 
 The price/reward ratios stay close to their old baselines while harder cases cost
 and pay more. This increases both coin sources and optional archive sinks; actual net

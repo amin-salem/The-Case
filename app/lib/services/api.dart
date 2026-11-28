@@ -793,6 +793,18 @@ class Api extends ChangeNotifier {
     }
   }
 
+  /// The sheet before opening a locked case. Best effort: offline, an old server or any error gives null and the sheet
+  /// simply shows what the list row already knows.
+  Future<CasePreview?> casePreview(String id) async {
+    if (!online) return null;
+    try {
+      return CasePreview((await _call('GET', '/v1/cases/$id/preview') as Map).cast<String, dynamic>());
+    } catch (e) {
+      debugPrint('case preview: $e');
+      return null;
+    }
+  }
+
   /// Returns (case, progress, isToday). Offline, a case opened before comes from the phone.
   Future<(CaseData, Progress, bool)> openCase(String id) async {
     final j = await _cachedGet('/v1/cases/$id', '$_kCasePrefix$id');
@@ -952,6 +964,12 @@ class Api extends ChangeNotifier {
     return (coins: j['coins'] is int ? j['coins'] as int : coins, granted: j['granted'] == true);
   }
 
+  /// One tool bought into the bag from the shop. Same rule as the kit: one [requestId] per tap.
+  Future<void> buySingleTool(String kind, String requestId) async {
+    final j = (await _call('POST', '/v1/tools/single', body: {'kind': kind, 'request_id': requestId}) as Map).cast<String, dynamic>();
+    if (j['coins'] is int) _setCoins(j['coins'] as int);
+  }
+
   Future<AccuseResult> accuse(String caseId, String suspectId, String evidenceId, {String? motive}) async {
     final j = (await _call('POST', '/v1/cases/$caseId/accuse', body: {
       'suspect': suspectId,
@@ -1086,7 +1104,13 @@ class Api extends ChangeNotifier {
     return k is Map ? KitOffer(k.cast<String, dynamic>()) : null;
   }
 
-  int get weeklyReward => _economy['weekly_reward'] as int? ?? 300;
+  /// Single tool prices in coins; empty from an old server (the shop then sells only the kit).
+  Map<String, int> get toolPrices {
+    final m = _economy['tool_prices'];
+    return m is Map ? {for (final e in m.entries) if (e.value is num) '${e.key}': (e.value as num).toInt()} : const {};
+  }
+
+  int get weeklyReward => _economy['weekly_reward'] as int? ?? 165;
   int get weeklyEarlyBonus => _economy['weekly_early_bonus'] as int? ?? 80;
   int get weekendLiarReward => _economy['weekend_liar_reward'] as int? ?? 10;
   int get weekendArchiveCost => _economy['weekend_archive_cost'] as int? ?? 250;

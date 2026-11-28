@@ -65,8 +65,8 @@ Future<void> openCase(WidgetTester t, Map<String, dynamic> json) async {
   await pump(t);
 }
 
-Future<void> goTab(WidgetTester t, String prefix) async {
-  await t.tap(find.textContaining(prefix));
+Future<void> goTab(WidgetTester t, int index) async {
+  await t.tap(find.byKey(ValueKey('case-tab-$index')));
   await pump(t);
 }
 
@@ -88,7 +88,7 @@ void main() {
     await pump(t);
     expect(find.byKey(const ValueKey('chap-banner')), findsNothing);
 
-    await goTab(t, 'مدارک (');
+    await goTab(t, 1);
     for (final id in ['all', '1', '2', '3']) {
       expect(find.byKey(ValueKey('chap-chip-$id')), findsOneWidget, reason: 'chip $id');
     }
@@ -131,14 +131,14 @@ void main() {
     await openCase(t, weekendJson());
     await t.tap(find.byKey(const ValueKey('chap-banner-close')));
     await pump(t);
-    await goTab(t, 'مظنون‌ها (');
+    await goTab(t, 2);
     expect(find.byKey(const ValueKey('sus-new-header')), findsOneWidget);
     expect(find.text('۱ مظنون تازه'), findsOneWidget);
     expect(find.text('مظنون تازه · فصل ۲'), findsOneWidget);
     expect(find.byKey(const ValueKey('new-s-s1')), findsNothing);
-    // listed first
+    // listed first: he takes the first cell of the grid, the third card starts the next row
     final top = t.getTopLeft(find.text('مظنون s3')).dy;
-    expect(top < t.getTopLeft(find.text('مظنون s1')).dy, isTrue);
+    expect(top <= t.getTopLeft(find.text('مظنون s1')).dy + 40, isTrue); // same row (his card also carries the tag)
     expect(top < t.getTopLeft(find.text('مظنون s2')).dy, isTrue);
     // open him (the sheet closes with one tap outside), the tag and the header go
     await t.tap(find.text('مظنون s3'));
@@ -163,12 +163,12 @@ void main() {
   testWidgets('a nightly case looks exactly as before: no badges, no chips, no banner, no tags', (t) async {
     await openCase(t, nightlyJson());
     expect(find.byKey(const ValueKey('chap-banner')), findsNothing);
-    await goTab(t, 'مدارک (');
+    await goTab(t, 1);
     expect(find.text('مدرک e1'), findsOneWidget);
     expect(find.byKey(const ValueKey('chap-chip-all')), findsNothing);
     expect(find.byKey(const ValueKey('chap-e-e1')), findsNothing);
     expect(find.byKey(const ValueKey('new-e-e1')), findsNothing);
-    await goTab(t, 'مظنون‌ها (');
+    await goTab(t, 2);
     expect(find.byKey(const ValueKey('sus-new-header')), findsNothing);
     expect(find.textContaining('مظنون تازه'), findsNothing);
   });
@@ -180,14 +180,14 @@ void main() {
     expect(find.text('فصل ۲ باز شد: ۱ مظنون تازه'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('chap-banner-close')));
     await pump(t);
-    await goTab(t, 'مدارک (');
+    await goTab(t, 1);
     expect(find.byKey(const ValueKey('chap-chip-2')), findsOneWidget);
     expect(find.byKey(const ValueKey('chap-chip-3')), findsNothing);
     expect(find.byKey(const ValueKey('chap-e-e1')), findsOneWidget);
     for (final id in ['e3', 'e4', 'e9']) {
       expect(find.byKey(ValueKey('chap-e-$id')), findsNothing, reason: id);
     }
-    await goTab(t, 'مظنون‌ها (');
+    await goTab(t, 2);
     expect(find.text('مظنون s9'), findsNothing);
     expect(find.text('مظنون s3'), findsOneWidget);
   });

@@ -44,6 +44,7 @@ def _economy() -> dict:
             "streak_badges": list(eco.STREAK_BADGES),
             "streak_milestones": list(eco.STREAK_MILESTONES),
             "streak_cosmetic_milestones": list(eco.STREAK_COSMETIC_MILESTONES),
+            "tool_prices": dict(eco.TOOL_PRICES),   # the shop sells single tools (POST /v1/tools/single)
             "tool_kit": {"enabled": bool(get_settings().detective_tools_enabled and get_settings().tool_kit_enabled),
                          "price": tools.kit_price(get_settings().tool_kit_price), "singles": tools.kit_singles_total(),
                          "items": dict(tools.KIT)},

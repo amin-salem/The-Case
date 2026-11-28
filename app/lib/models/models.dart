@@ -286,6 +286,7 @@ class CaseRow {
         baseSolveRewards = _coinRewards(j['base_solve_rewards']),
         solved = _b(j['solved']),
         failed = _b(j['failed']),
+        started = _b(j['started']),
         stars = _i(j['stars']),
         solvers = _i(j['solvers']),
         ratingAvg = j['rating_avg'] is num ? (j['rating_avg'] as num).toDouble() : 0,
@@ -309,6 +310,24 @@ class CaseRow {
   final int ratingCount, commentCount, myRating;
   final bool today, locked, solved, failed;
   final bool weekend; // an expired weekend case in the archive (higher price)
+  final bool started; // opened and not finished (false from an old server)
+}
+
+/// What the sheet before opening a locked case shows (`GET /v1/cases/{id}/preview`): the opening text and the faces,
+/// never a clue. The two numbers are null until enough detectives played the case.
+class CasePreview {
+  CasePreview(Map<String, dynamic> j)
+      : intro = _s(j['intro']),
+        faces = [for (final f in _maps(j['faces'])) AvatarSpec(f)],
+        suspectCount = _i(j['suspect_count']),
+        evidenceCount = _i(j['evidence_count']),
+        solveRate = j['solve_rate'] is num ? (j['solve_rate'] as num).round().clamp(0, 100) : null,
+        typicalMinutes = j['typical_minutes'] is num ? (j['typical_minutes'] as num).round() : null;
+
+  final String intro;
+  final List<AvatarSpec> faces;
+  final int suspectCount, evidenceCount;
+  final int? solveRate, typicalMinutes;
 }
 
 /// The invite card's numbers (all counted by the server).

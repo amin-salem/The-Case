@@ -885,3 +885,9 @@ Admin → بازیکن‌ها → «پاک‌سازی»: lists guests that are c
 - Migration 0039 (data only): `UPDATE week_leagues SET league = league * 2`. Runs once with `alembic upgrade head` on deploy. Old league k becomes 2k, and the new XP floors of those indexes equal the old ones, so every snapshot (past weeks, the current week) keeps its players in the same league. Rollback (downgrade) halves the even values.
 - `GET /v1/leaderboard?period=weekly&league=0..7`; `leagues` now lists eight entries. Prizes `LEAGUE_PRIZES` 60 / 40 / 25 per league (8 x 125 = 1000 coins a week). No new environment variable (`LEAGUES_ENABLED` still switches everything back to the single board).
 - Watch after the deploy: the first settlement (Friday 21:00) should pay up to 24 winners; the admin economy report shows the weekly prize total.
+
+## Weekend rewards, case preview and single tools (28 Nov 2026, server 1.94.0, app 1.53.0+107)
+
+- Live weekend base rewards were halved (`LIVE_WEEKEND_REWARDS` in `server/app/economy.py`; level 5: 220/150/90). Deploy from the Liara panel for it to take effect.
+- New: `GET /v1/cases/{id}/preview`, `POST /v1/tools/single` (rate limit policy `tool_buy`, refused with `tools_disabled` when `TOOL_KIT_ENABLED=false`). No migration, nothing to set.
+- Older apps keep working; a new app on an old server shows the preview sheet without the intro and numbers, and sells only the kit.

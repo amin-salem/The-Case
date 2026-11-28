@@ -43,19 +43,20 @@ void main() {
 
     testWidgets('a tab keeps its state when the player switches away and back', (t) async {
       await seedHome();
-      await pumpApp(t);
+      await pumpApp(t, size: const Size(390, 2600));
       await t.tap(find.text('بایگانی').last);
       for (int i = 0; i < 6; i++) {
         await t.pump(const Duration(milliseconds: 300));
       }
-      await t.enterText(find.byKey(const ValueKey('archive-search')), '۲۸');
+      await t.tap(find.byKey(const ValueKey('archive-chip-solved')));
       await t.pump();
+      expect(find.byKey(const ValueKey('archive-card-a1')), findsNothing);
       await t.tap(find.text('میز کار').last);
       await t.pump(const Duration(milliseconds: 300));
       await t.tap(find.text('بایگانی').last);
       await t.pump(const Duration(milliseconds: 400));
-      final field = t.widget<TextField>(find.byKey(const ValueKey('archive-search')));
-      expect(field.controller!.text, '۲۸');
+      expect(find.byKey(const ValueKey('archive-card-a0')), findsOneWidget);
+      expect(find.byKey(const ValueKey('archive-card-a1')), findsNothing); // still «حل‌شده»
     });
 
     testWidgets('Android back from another tab goes home first, without a dialog', (t) async {

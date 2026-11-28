@@ -196,3 +196,36 @@ async def buy_kit(body: dict = Body(default_factory=dict), player: Player = Depe
     log.info("tool_kit_bought price=%d", price)
     return {"granted": True, "already": False, "price": price, "items": dict(tools.KIT), "coins": coins_now,
             "stock": {k: v["count"] for k, v in (await tools.stock(session, pid)).items()}}
+
+
+@kit_router.post("/single")
+async def buy_single(body: dict = Body(default_factory=dict), player: Player = Depends(current_player),
+                     session: AsyncSession = Depends(get_session)):
+    """The shop's single tool: coins -> one tool of `kind` in the stock, in ONE transaction. Same rules as the kit: the
+    server owns the price, and `request_id` makes a retry harmless (player row locked, coin-log row means "paid")."""
+    if not get_settings().detective_tools_enabled:
+        raise HTTPException(503, "tools_disabled")
+    kind = body.get("kind") if isinstance(body, dict) else None
+    if kind not in tools.KINDS:
+        raise HTTPException(404, "unknown_tool")
+    rid = body.get("request_id")
+    if not isinstance(rid, str) or not _REQ_ID.match(rid):
+        raise HTTPException(422, "bad_request_id")
+    price = tools.price(kind)
+    player = (await lock_players(session, [player.id]))[player.id]
+    pid, reason = player.id, f"tool_{kind}:{rid}"
+    if await session.scalar(select(CoinLog.id).where(CoinLog.player_id == pid, CoinLog.reason == reason)):
+        coins_now = player.coins
+        await session.rollback()
+        return {"granted": False, "already": True, "kind": kind, "price": price, "coins": coins_now,
+                "stock": {k: v["count"] for k, v in (await tools.stock(session, pid)).items()}}
+    if player.coins < price:
+        await session.rollback()
+        raise HTTPException(402, {"error": "not_enough_coins", "need": price})
+    await add_coins(session, player, -price, reason)
+    await tools.grant(session, pid, kind, 1, why="shop")
+    coins_now = player.coins
+    await session.commit()
+    log.info("tool_single_bought kind=%s price=%d", kind, price)
+    return {"granted": True, "already": False, "kind": kind, "price": price, "coins": coins_now,
+            "stock": {k: v["count"] for k, v in (await tools.stock(session, pid)).items()}}

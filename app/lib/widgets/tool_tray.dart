@@ -2,13 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/tools.dart';
 import '../theme.dart';
-
-IconData toolIcon(String kind) => switch (kind) {
-      'magnifier' => Icons.search_rounded,
-      'fingerprint' => Icons.fingerprint_rounded,
-      'camera' => Icons.videocam_rounded,
-      _ => Icons.build_rounded,
-    };
+import 'glyphs.dart';
 
 /// The tool tray of a daily case: up to three icons with a count or a price. One tap uses (or, with none in hand, asks
 /// once to buy). Only tools the case file supports are drawn; a weekend or story case just says tools are for daily cases.
@@ -97,7 +91,7 @@ class _ToolButton extends StatelessWidget {
             border: Border.all(color: done ? K.ok.withValues(alpha: 0.7) : K.brass.withValues(alpha: 0.6), width: 1.4),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(toolIcon(tool.kind), size: 26, color: done ? K.ok : K.brass),
+            ToolGlyph(tool.kind, size: 26, color: done ? K.ok : K.brass),
             const SizedBox(height: 3),
             Text(tool.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tBody(12, w: FontWeight.w900)),
             Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis,

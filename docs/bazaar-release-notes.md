@@ -347,3 +347,19 @@ Build 105
 
 ## developer_note
 Build 106
+
+<!-- build: 107 -->
+## changelog_fa
+- بایگانی تازه: پرونده‌ی نیمه‌کاره، قفسه‌های پیشنهادی و فهرست مرتب‌تر
+- پیش از باز کردن هر پرونده‌ی قدیمی، نگاهی به شروع ماجرا و مظنون‌ها
+- صفحه‌ی پرونده و بازجویی ساده‌تر و خواناتر شد
+- فروشگاه مرتب‌تر، با بخش جدا برای ابزارهای کارآگاه
+
+## changelog_en
+- A new archive: your unfinished case, suggestion shelves and a cleaner list
+- Take a look at the opening and the suspects before opening an older case
+- A simpler, clearer case file and interrogation
+- A tidier shop with its own section for detective tools
+
+## developer_note
+Build 107

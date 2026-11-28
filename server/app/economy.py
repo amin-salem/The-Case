@@ -18,7 +18,8 @@ SOLVE_REWARD = {3: 30, 2: 20, 1: 10}
 ARCHIVE_PRICES = (100, 120, 150, 180, 220)
 WEEKEND_ARCHIVE_PRICES = (170, 200, 250, 300, 370)
 DIFFICULTY_REWARDS = {3: (20, 25, 30, 36, 45), 2: (12, 16, 20, 24, 30), 1: (6, 8, 10, 12, 15)}
-LIVE_WEEKEND_REWARDS = {3: (200, 250, 300, 360, 450), 2: (120, 160, 200, 240, 300), 1: (72, 96, 120, 144, 180)}
+# «ملایم» cut to about half (Amin, 28 Nov 2026): every weekend case is difficulty 5 and 450 coins left no reason to buy.
+LIVE_WEEKEND_REWARDS = {3: (110, 135, 165, 195, 220), 2: (66, 88, 110, 132, 150), 1: (40, 52, 66, 80, 90)}
 
 
 # A case the player LOST stays closed. Playing it again is a paid second chance, always dearer than the normal
@@ -216,7 +217,7 @@ CHEST_BONUS_EVERY = 7            # every 7 days in a row with all missions done 
 CHEST_BONUS = 60                 # ... this many extra coins
 RIDDLE_FAST_SECONDS = 20
 TICK_MAX = 120
-WEEKLY_REWARD = {3: 300, 2: 200, 1: 120}   # the weekend's big case pays more ...
+WEEKLY_REWARD = {3: 165, 2: 110, 1: 66}    # the weekend's big case pays more (= LIVE_WEEKEND_REWARDS at level 3) ...
 WEEKLY_EARLY_BONUS = 80            # a weekend case solved (both parts right) before its last chapter opens (was 50; 18 Oct 2026: a real reason to play night 1)
 WEEKEND_LIAR_REWARD = 10           # format 3, night 1: «کی دروغ می‌گه؟» answered right (one try). Small on purpose: coins are sold
 WEEKEND_SHOWS_PER_CHAPTER = 3      # «show an evidence card to a suspect»: this many per opened chapter

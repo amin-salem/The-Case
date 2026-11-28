@@ -180,6 +180,7 @@ class CaseRow(BaseModel):
     comment_count: int = 0    # approved written comments
     my_rating: int = 0        # the stars this player gave (0 = not rated)
     suspect_count: int = 0    # suspects in the case (0 = unknown); the result screen's suggested case shows it
+    started: bool = False     # opened by this detective and not finished yet (the archive's «نیمه‌کاره»)
 
 
 class CasesOut(BaseModel):
@@ -223,6 +224,17 @@ class ProgressOut(BaseModel):
     shows_left: int = 0
     wrong_tries: list[dict[str, Any]] = []  # this player's wrong accusations: {s, e, m, r} (r = wrong_suspect | wrong_proof | wrong_motive | inconclusive)
     night1: dict[str, Any] | None = None    # format 3: the player's night-1 answer {pick, ok, reward, card, explanation}; None = not answered
+
+
+class PreviewOut(BaseModel):
+    """What a detective may see before paying for an archive case: the opening text, the faces and two real numbers."""
+    id: str
+    intro: str
+    faces: list[dict[str, Any]]          # suspect avatars only (no names, no texts)
+    suspect_count: int
+    evidence_count: int
+    solve_rate: int | None = None        # None = too few detectives to say
+    typical_minutes: int | None = None
 
 
 class CaseOut(BaseModel):

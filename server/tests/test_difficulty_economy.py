@@ -10,7 +10,7 @@ from app.models import CaseProgress, CoinLog, Player, utcnow
 from .conftest import new_player
 
 NORMAL = {1: [6, 8, 10, 12, 15], 2: [12, 16, 20, 24, 30], 3: [20, 25, 30, 36, 45]}
-WEEKEND = {1: [72, 96, 120, 144, 180], 2: [120, 160, 200, 240, 300], 3: [200, 250, 300, 360, 450]}
+WEEKEND = {1: [40, 52, 66, 80, 90], 2: [66, 88, 110, 132, 150], 3: [110, 135, 165, 195, 220]}
 
 
 @pytest.mark.parametrize("difficulty", range(1, 6))
@@ -35,6 +35,16 @@ def changed(case, difficulty):
     data = copy.deepcopy(case.data)
     data["difficulty"] = difficulty
     return content.Case(case.id, case.number, case.publish, data)
+
+
+def test_weekend_table_is_ordered_and_never_above_its_archive_price():
+    for level in range(1, 6):
+        one, two, three = (eco.solve_reward(level, s, live_weekend=True) for s in (1, 2, 3))
+        assert one < two < three < eco.archive_unlock_cost(level, weekend=True) + eco.WEEKLY_EARLY_BONUS
+    for stars in (1, 2, 3):
+        column = [eco.solve_reward(level, stars, live_weekend=True) for level in range(1, 6)]
+        assert column == sorted(set(column))
+    assert eco.WEEKLY_REWARD == {s: eco.solve_reward(3, s, live_weekend=True) for s in (1, 2, 3)}
 
 
 async def fund(pid, amount=2000):
@@ -172,4 +182,4 @@ async def test_streak_and_early_weekend_bonuses_are_added_not_scaled(client, mon
     await client.get(f'/v1/cases/{w.id}', headers=b['headers'])
     result = (await client.post(f'/v1/cases/{w.id}/accuse', headers=b['headers'], json={
         'suspect': w.culprit, 'evidence': sorted(w.proof)[0], 'motive': w.data['solution']['motive']})).json()
-    assert result['reward'] == 450 + eco.WEEKLY_EARLY_BONUS and result['early_bonus'] == eco.WEEKLY_EARLY_BONUS
+    assert result['reward'] == 220 + eco.WEEKLY_EARLY_BONUS and result['early_bonus'] == eco.WEEKLY_EARLY_BONUS

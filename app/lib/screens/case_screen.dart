@@ -11,11 +11,12 @@ import '../services/case_clock.dart';
 import '../services/sound.dart';
 import '../theme.dart';
 import '../widgets/first_guess.dart';
+import '../widgets/case_actions.dart';
+import '../widgets/glyphs.dart';
 import '../widgets/cast_strip.dart';
 import '../widgets/claim_notes.dart';
 import '../widgets/category.dart';
 import '../widgets/chapter_ui.dart';
-import '../widgets/profile_bell.dart';
 import '../widgets/character.dart';
 import '../widgets/coach_marks.dart';
 import '../widgets/crime_tape.dart';
@@ -25,7 +26,6 @@ import '../widgets/help_sheet.dart';
 import '../widgets/offline.dart';
 import '../widgets/partner_card.dart';
 import '../widgets/rate_card.dart';
-import '../widgets/tool_tray.dart';
 import '../widgets/scene.dart';
 import '../widgets/typewriter.dart';
 import 'accuse_screen.dart';
@@ -60,8 +60,11 @@ String evidenceType(String type) => switch (type) {
 enum SuspectMark { none, suspicious, innocent }
 
 class CaseScreen extends StatefulWidget {
-  const CaseScreen({super.key, required this.caseId});
+  const CaseScreen({super.key, required this.caseId, this.openHelp = false});
   final String caseId;
+
+  /// «جهت فکر» on the archive's unfinished card: straight into the file with the first hint ready to take.
+  final bool openHelp;
 
   @override
   State<CaseScreen> createState() => _CaseScreenState();
@@ -77,6 +80,8 @@ class _CaseScreenState extends State<CaseScreen> {
   final Set<String> _pins = {}; // evidence the player has pinned to the board
   final Set<String> _seen = {}; // evidence cards the player has tapped (read)
   List<ClaimLink> _claimLinks = [];
+  final Map<String, Set<int>> _asked = {}; // questions already asked, per suspect
+  final Set<String> _open = {}; // evidence cards that are unfolded
   late final String? _noteOwner;
   late final int _noteAccount;
   bool _notesInvalid = false;
@@ -175,6 +180,12 @@ class _CaseScreenState extends State<CaseScreen> {
       final seen = n['seen'];
       if (seen is List) _seen.addAll([for (final p in seen) '$p']);
       _claimLinks = ClaimLink.read(n['links']);
+      final asked = n['asked'];
+      if (asked is Map) {
+        for (final e in asked.entries) {
+          if (e.value is List) _asked['${e.key}'] = {for (final i in e.value as List) if (i is int) i};
+        }
+      }
     } catch (e) {
       debugPrint('notes: $e');
     }
@@ -189,6 +200,7 @@ class _CaseScreenState extends State<CaseScreen> {
       'pins': _pins.toList(),
       'seen': _seen.toList(),
       'links': [for (final link in _claimLinks) link.toJson()],
+      'asked': {for (final e in _asked.entries) e.key: e.value.toList()},
     }, owner: _noteOwner);
     } catch (_) {
       if (mounted && _sameNoteOwner) toast(context, 'یادداشت روی گوشی ذخیره نشد؛ دوباره امتحان کن.');
@@ -198,7 +210,7 @@ class _CaseScreenState extends State<CaseScreen> {
   void _noteAccountChanged() {
     if (!mounted || (Api.i.playerId == _noteOwner && Api.i.account == _noteAccount)) return;
     final route = ModalRoute.of(context);
-    setState(() { _notesInvalid = true; _claimLinks = []; _marks.clear(); _pins.clear(); _seen.clear(); });
+    setState(() { _notesInvalid = true; _claimLinks = []; _marks.clear(); _pins.clear(); _seen.clear(); _asked.clear(); });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || route == null || !route.isActive) return;
       Navigator.of(context).popUntil((r) => r == route || r.isFirst);
@@ -275,7 +287,16 @@ class _CaseScreenState extends State<CaseScreen> {
         _scheduleChapterReload(c);
         _updateBanner();
       }
-      unawaited(_loadTools());
+      if (widget.openHelp && !_helpOpened && !p.finished) {
+        _helpOpened = true;
+        setState(() => _intro = false);
+        _nudgeChecked = true; // he asked for help himself: no nudge on top of it
+        unawaited(_loadTools().whenComplete(() {
+          if (mounted) _openHelp(preselect: 'hint1');
+        }));
+      } else {
+        unawaited(_loadTools());
+      }
       if (!_nudgeChecked) {
         _nudgeChecked = true;
         // back on a case he started earlier (never in this same visit): hint 1, once
@@ -316,6 +337,7 @@ class _CaseScreenState extends State<CaseScreen> {
 
   ToolTray? _tray;
   bool _toolBusy = false;
+  bool _helpOpened = false;
 
   // ---------------------------------------------------------------- «کمک کارآگاه» (one button for hints and tools)
   final _helpKey = GlobalKey();
@@ -366,7 +388,7 @@ class _CaseScreenState extends State<CaseScreen> {
           child: Paper(
             color: K.clue,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(toolIcon(t.kind), color: K.ink, size: 34),
+              ToolGlyph(t.kind, color: K.ink, size: 34),
               const SizedBox(height: 8),
               Text(text, textAlign: TextAlign.center, style: tBody(16.5, color: K.ink, w: FontWeight.w700)),
               const SizedBox(height: 12),
@@ -379,7 +401,7 @@ class _CaseScreenState extends State<CaseScreen> {
   }
 
   /// One tap uses a tool the player holds; with none in hand it asks once and buys. Never blocks the case.
-  Future<void> _useTool(ToolInfo t, {bool confirmed = false}) async {
+  Future<void> _useTool(ToolInfo t, {bool confirmed = false, String? on}) async {
     if (_toolBusy) return;
     if (t.used && t.result != null) {
       await _showToolResult(t, t.result!.text);
@@ -388,7 +410,7 @@ class _CaseScreenState extends State<CaseScreen> {
     if (!t.usable || !needOnline(context)) return;
     String? suspect;
     if (t.needsSuspect) {
-      suspect = await _pickSuspect(t);
+      suspect = on != null && t.suspects!.contains(on) ? on : await _pickSuspect(t);
       if (suspect == null || !mounted) return;
     }
     var buy = !t.hasOne;
@@ -454,7 +476,7 @@ class _CaseScreenState extends State<CaseScreen> {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: K.clue, borderRadius: BorderRadius.circular(6)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(toolIcon(t.kind), color: K.ink, size: 20),
+            ToolGlyph(t.kind, color: K.ink, size: 20),
             const SizedBox(width: 8),
             Expanded(child: Text(t.result!.text, style: tBody(14, color: K.ink, w: FontWeight.w700))),
           ]),
@@ -465,7 +487,7 @@ class _CaseScreenState extends State<CaseScreen> {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: K.clue.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(6)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(toolIcon(r.kind), color: K.ink, size: 20),
+            ToolGlyph(r.kind, color: K.ink, size: 20),
             const SizedBox(width: 8),
             Expanded(child: Text('شب قبل: ${r.text}', style: tBody(14, color: K.ink, w: FontWeight.w700))),
           ]),
@@ -531,12 +553,45 @@ class _CaseScreenState extends State<CaseScreen> {
     if (p == null || p.finished) return;
     final vipFree = (Api.i.profile?.vip ?? false) && p.hints.isEmpty;
     final options = buildHelpOptions(p, _tray, vipFree: vipFree);
-    final pick = await showHelpSheet(context, options: options, hintsTaken: p.hints.length, coins: Api.i.coins, preselect: preselect);
+    final t = _tray;
+    final kit = t != null && t.daily && t.enabled ? Api.i.toolKit : null;
+    final pick = await showHelpSheet(context,
+        options: options, hintsTaken: p.hints.length, coins: Api.i.coins, preselect: preselect, kit: kit);
     if (pick == null || !mounted) return;
-    if (pick.isHint) {
+    if (pick.id == 'kit') {
+      if (kit != null) await _buyKit(kit);
+    } else if (pick.isHint) {
       await _hint(confirmed: true);
     } else if (pick.tool != null) {
       await _useTool(pick.tool!, confirmed: true);
+    }
+  }
+
+  String? _kitReq; // one id per purchase: a retry after a lost answer never pays twice
+
+  /// The kit from the help sheet: ask once, then coins become tools in the bag.
+  Future<void> _buyKit(KitOffer k) async {
+    if (!needOnline(context)) return;
+    final count = k.items.values.fold(0, (a, b) => a + b);
+    final ok = await confirm(context, 'کیف کارآگاه', '${fa(count)} ابزار با هم، ${fa(k.price)} سکه (الان ${fa(Api.i.coins)} سکه داری).', 'بخر');
+    if (!ok || !mounted) return;
+    final rng = Random.secure();
+    _kitReq ??= List.generate(16, (_) => 'abcdefghijklmnopqrstuvwxyz0123456789'[rng.nextInt(36)]).join();
+    try {
+      await Api.i.buyKit(_kitReq!);
+      _kitReq = null;
+      await _loadTools();
+      if (mounted) toast(context, 'ابزارها توی کیفتن.');
+    } on ApiException catch (e) {
+      _kitReq = null;
+      if (!mounted) return;
+      if (e.code == 'not_enough_coins') {
+        await showNeedCoins(context, e.need > 0 ? e.need : k.price, what: 'کیف کارآگاه', starter: true);
+      } else {
+        toast(context, Api.friendly(e));
+      }
+    } catch (e) {
+      if (mounted) toast(context, Api.friendly(e)); // the same id is sent again next time
     }
   }
 
@@ -588,12 +643,23 @@ class _CaseScreenState extends State<CaseScreen> {
 
   Widget _nudgeStrip() {
     final kind = _nudge!;
-    final (text, action) = switch (kind) {
-      'wrong_accusation' => ('اتهام درست نبود. ذره‌بین یه مدرک بی‌ربط رو کنار می‌ذاره.', 'ذره‌بین'),
-      'half_finished' => ('برگشتی سراغ پرونده. یه جهت فکر شاید کمک کنه.', 'جهت فکر'),
-      _ => ('یه مدت‌ه چیز تازه‌ای ندیدی. یه جهت فکر می‌خوای؟', 'جهت فکر'),
+    final target = _nudgeTarget(kind);
+    final text = switch (kind) {
+      'wrong_accusation' => 'اتهام درست نبود. یه مدرک بی‌ربط رو کنار بذار.',
+      'half_finished' => 'برگشتی سراغ پرونده. یه سرنخ شاید کمک کنه.',
+      _ => 'یه مدت‌ه چیز تازه‌ای ندیدی. کمک می‌خوای؟',
     };
-    return HelpNudgeStrip(text: text, action: action, onTap: _nudgeTapped, onClose: _nudgeClosed);
+    final tool = target == 'magnifier' ? _tray?.byKind('magnifier') : null;
+    final p = _progress!;
+    final free = tool != null ? tool.hasOne : (Api.i.profile?.vip ?? false) && p.hints.isEmpty;
+    final price = tool?.price ?? p.nextHintCost ?? 0;
+    return HelpNudgeStrip(
+        text: text,
+        kind: tool?.kind,
+        title: tool?.title ?? kHintNames.first,
+        action: free || price == 0 ? 'رایگان' : '${fa(price)} سکه',
+        onTap: _nudgeTapped,
+        onClose: _nudgeClosed);
   }
 
   /// The first case: after about three cards, a spotlight on the help button and the free magnifier (once).
@@ -613,27 +679,17 @@ class _CaseScreenState extends State<CaseScreen> {
     if (m != null) unawaited(_useTool(m, confirmed: true));
   }
 
-  Widget _helpButton(Progress p) {
-    final free = freeHelpCount(_tray);
+  /// Tools in the bag plus the one-time free ones (the number on «کمک»).
+  int get _helpBadge {
+    final t = _tray;
+    if (t == null || !t.daily || !t.enabled) return 0;
+    return t.tools.where((x) => x.available && x.usable).fold(0, (a, x) => a + x.count) + freeHelpCount(t);
+  }
+
+  Widget _actions(Progress p) {
     final nothing = buildHelpOptions(p, _tray).every((o) => !o.selectable);
-    return Stack(clipBehavior: Clip.none, children: [
-      KeyedSubtree(
-        key: _helpKey,
-        child: StampButton(
-            label: 'کمک کارآگاه', icon: Icons.lightbulb_rounded, color: K.night3, onTap: nothing ? null : () => _openHelp()),
-      ),
-      if (free > 0)
-        PositionedDirectional(
-          end: -2,
-          top: -9,
-          child: Container(
-            key: const ValueKey('help-free-badge'),
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-            decoration: BoxDecoration(color: K.ok, borderRadius: BorderRadius.circular(99)),
-            child: Text('${fa(free)} رایگان', style: tBody(10.5, color: K.ink, w: FontWeight.w900).copyWith(height: 1.4)),
-          ),
-        ),
-    ]);
+    return CaseActions(
+        helpKey: _helpKey, accuseKey: _accuseKey, badge: _helpBadge, onHelp: nothing ? null : () => _openHelp(), onAccuse: _accuse);
   }
 
   Future<void> _accuse() async {
@@ -825,7 +881,7 @@ class _CaseScreenState extends State<CaseScreen> {
                 step: _coach!,
                 targets: [_evidenceTabKey, _suspectsTabKey, _accuseKey],
                 steps: const [
-                  ('مدارک رو بخون', 'هر مدرکی رو که خوندی بزن تا نشانش کنی. دروغ مقصر لای همین‌هاست.'),
+                  ('مدارک رو بخون', 'روی هر مدرک بزن تا کامل بخونیش. دروغ مقصر لای همین‌هاست.'),
                   ('از مظنون‌ها سؤال کن', 'روی هر مظنون بزن، حرفش رو بخون و ازش بازجویی کن.'),
                   ('با مدرک متهم کن', 'وقتی دروغ رو پیدا کردی، مقصر رو انتخاب کن و مدرکی رو نشون بده که دروغش رو ثابت می‌کنه.'),
                 ],
@@ -861,21 +917,10 @@ class _CaseScreenState extends State<CaseScreen> {
           child: SafeArea(
             child: Column(children: [
               _header(c, p),
-              const OfflineBanner(margin: EdgeInsets.fromLTRB(12, 8, 12, 0)),
+              const OfflineBanner(margin: EdgeInsets.fromLTRB(14, 4, 14, 8)),
               if (_banner > 0 && isChaptered(c))
                 ChapterBanner(text: chapterBannerText(c, _banner), onGo: () => _closeBanner(go: true), onClose: _closeBanner),
-              TabBar(
-                indicatorColor: K.stamp,
-                labelColor: K.text,
-                unselectedLabelColor: K.textSoft,
-                labelStyle: tBody(15, w: FontWeight.w900),
-                dividerColor: Colors.transparent,
-                tabs: [
-                  const Tab(text: 'پرونده'),
-                  Tab(key: _evidenceTabKey, text: 'مدارک (${fa(c.evidence.length)})'),
-                  Tab(key: _suspectsTabKey, text: 'مظنون‌ها (${fa(c.suspects.length)})'),
-                ],
-              ),
+              _tabPills(c),
               Expanded(
                 child: TabBarView(children: [_storyTab(c, p), _evidenceTab(c), _suspectsTab(c)]),
               ),
@@ -885,66 +930,181 @@ class _CaseScreenState extends State<CaseScreen> {
     );
   }
 
-  Widget _header(CaseData c, Progress p) {
-    // fixed-height header: a very large system font is capped here so it never overflows
+  Widget _tabPills(CaseData c) {
+    final tabs = _tabs!;
+    final items = <(String, int?, Key?)>[
+      ('پرونده', null, null),
+      ('مدارک', c.evidence.length, _evidenceTabKey),
+      ('مظنون‌ها', c.suspects.length, _suspectsTabKey),
+    ];
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.2,
-      child: SizedBox(
-      height: 120,
-      child: Stack(children: [
-        Positioned.fill(child: AnimatedScene(scene: c.scene, height: 120, dim: 0.5)),
-        const Positioned(left: 0, right: 0, bottom: 0, child: CrimeTape(height: 13)),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 4, 12, 8),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_forward_rounded, color: K.text)),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const SizedBox(height: 8),
-                Text(c.title, style: tDisplay(20), maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text(c.location, style: tBody(12, color: K.textSoft), maxLines: 1, overflow: TextOverflow.ellipsis),
-                const Spacer(),
-                if (p.solved)
-                  Row(children: [
-                    Plaques(count: p.stars, size: 18),
-                    const SizedBox(width: 6),
-                    Flexible(child: Text('حل شد', maxLines: 1, style: tBody(13, color: K.brass, w: FontWeight.w900))),
-                  ])
-                else if (p.failed)
-                  Text('این پرونده رو باختی', style: tBody(13, color: K.stamp, w: FontWeight.w900))
-                else
-                  Row(children: [
-                    Semantics(
-                      label: '${fa(p.attemptsLeft)} فرصت متهم کردن',
-                      child: Row(key: const ValueKey('attempt-dots'), mainAxisSize: MainAxisSize.min, children: [
-                        for (int i = 0; i < p.attemptsLeft + p.attempts; i++)
-                          Container(
-                            margin: const EdgeInsetsDirectional.only(end: 5),
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: i < p.attemptsLeft ? K.stamp : Colors.transparent,
-                              border: Border.all(color: i < p.attemptsLeft ? K.stamp : K.textSoft.withValues(alpha: 0.5), width: 1.5),
-                            ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+        child: AnimatedBuilder(
+          animation: tabs.animation!,
+          builder: (_, __) {
+            final on = tabs.animation!.value.round();
+            return Row(children: [
+              for (final (i, item) in items.indexed) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Expanded(
+                  child: KeyedSubtree(
+                    key: item.$3,
+                    child: Semantics(
+                      button: true,
+                      selected: on == i,
+                      child: GestureDetector(
+                        key: ValueKey('case-tab-$i'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => tabs.animateTo(i),
+                        child: Container(
+                          height: 42,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                              color: on == i ? K.brass : const Color(0xFF26272B), borderRadius: BorderRadius.circular(12)),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(mainAxisSize: MainAxisSize.min, children: [
+                              Text(item.$1, style: tBody(13.5, color: on == i ? K.ink : K.text, w: FontWeight.w900).copyWith(height: 1.3)),
+                              if (item.$2 != null) ...[
+                                const SizedBox(width: 6),
+                                Text(fa(item.$2!),
+                                    style: tBody(13.5, color: on == i ? K.ink.withValues(alpha: 0.65) : K.textSoft, w: FontWeight.w900)
+                                        .copyWith(height: 1.3)),
+                              ],
+                            ]),
                           ),
-                      ]),
+                        ),
+                      ),
                     ),
-                  ]),
-              ]),
-            ),
-            const ProfileBell(size: 32),
-            const SoundButton(),
-            ListenableBuilder(listenable: Api.i, builder: (_, __) => CoinChip(coins: Api.i.coins)),
-          ]),
+                  ),
+                ),
+              ],
+            ]);
+          },
         ),
-      ]),
       ),
     );
   }
 
+  Widget _header(CaseData c, Progress p) {
+    final number = c.story != null ? 'فصل ${fa(c.number)}' : c.number == 0 ? '' : 'شماره‌ی ${fa(c.number)}';
+    // the header stays low: a very large system font is capped here
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.2,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 6, 4),
+        child: Row(children: [
+          SizedBox(
+            width: 44,
+            height: 44,
+            child: IconButton(
+              style: IconButton.styleFrom(backgroundColor: K.night2),
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.arrow_forward_rounded, color: K.text, size: 22),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(c.title, style: tBody(16, w: FontWeight.w900).copyWith(height: 1.3), maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text([if (number.isNotEmpty) number, c.location].join(' · '),
+                  style: tBody(11.5, color: K.textSoft), maxLines: 1, overflow: TextOverflow.ellipsis),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+            DifficultyBar(c.difficulty, compact: true),
+            const SizedBox(height: 4),
+            if (p.solved)
+              Plaques(count: p.stars, size: 16)
+            else if (p.failed)
+              Text('این پرونده رو باختی', style: tBody(11.5, color: K.stamp, w: FontWeight.w900))
+            else
+              Semantics(
+                label: '${fa(p.attemptsLeft)} فرصت متهم کردن',
+                child: Row(key: const ValueKey('attempt-dots'), mainAxisSize: MainAxisSize.min, children: [
+                  for (int i = 0; i < p.attemptsLeft + p.attempts; i++)
+                    Container(
+                      margin: const EdgeInsetsDirectional.only(start: 4),
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: i < p.attemptsLeft ? K.stamp : Colors.transparent,
+                        border: Border.all(color: i < p.attemptsLeft ? K.stamp : K.textSoft.withValues(alpha: 0.5), width: 1.5),
+                      ),
+                    ),
+                ]),
+              ),
+          ]),
+          const SoundButton(color: K.textSoft),
+        ]),
+      ),
+    );
+  }
+
+  /// The scene of the case with one dot for every card (lit = read), filling from the right.
+  Widget _sceneBox(CaseData c) {
+    final read = {..._seen, ..._pins};
+    final seen = c.evidence.where((e) => read.contains(e.id)).length;
+    final total = c.evidence.length;
+    return Container(
+      height: 168,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: const Color(0xFF111214),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [BoxShadow(color: Color(0x73000000), blurRadius: 24, offset: Offset(0, 10))],
+      ),
+      child: Stack(fit: StackFit.expand, children: [
+        AnimatedScene(scene: c.scene, height: 168),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00111214), Color(0xD9111214)], stops: [0.5, 1]),
+          ),
+        ),
+        Positioned(
+          right: 12,
+          left: 12,
+          bottom: 10,
+          child: Row(children: [
+            Text('مدارک دیده‌شده', style: tBody(12, w: FontWeight.w700)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Semantics(
+                    label: '${fa(seen)} از ${fa(total)} مدرک دیده شده',
+                    child: Row(key: const ValueKey('seen-dots'), mainAxisSize: MainAxisSize.min, children: [
+                      for (int i = 0; i < total; i++)
+                        Container(
+                          margin: const EdgeInsetsDirectional.only(start: 5),
+                          width: 9,
+                          height: 9,
+                          decoration: BoxDecoration(shape: BoxShape.circle, color: i < seen ? K.brass : const Color(0x59E6E2DA)),
+                        ),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
+
   Widget _storyTab(CaseData c, Progress p) {
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(14, 0, 14, 24), children: [
+      _sceneBox(c),
+      const SizedBox(height: 14),
+      CastStrip(suspects: c.suspects, onOpen: _openSuspect, talked: {for (final e in _asked.entries) if (e.value.isNotEmpty) e.key}),
+      const SizedBox(height: 14),
       Paper(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SectionTitle(c.weekly && c.chapters.isNotEmpty ? c.chapters.first.title : 'گزارش اولیه'),
@@ -987,8 +1147,6 @@ class _CaseScreenState extends State<CaseScreen> {
         const SizedBox(height: 12),
         _night1Card(c, p),
       ],
-      const SizedBox(height: 18),
-      CastStrip(suspects: c.suspects, onOpen: _openSuspect),
       if (p.hints.isNotEmpty) ...[
         const SizedBox(height: 14),
         for (int i = 0; i < p.hints.length; i++)
@@ -1123,33 +1281,6 @@ class _CaseScreenState extends State<CaseScreen> {
     );
   }
 
-  /// "X of Y evidence seen": the cards tapped or pinned (kept with the notes).
-  Widget _evidenceHeader(CaseData c) {
-    final ids = {for (final e in c.evidence) e.id};
-    final seen = {..._seen, ..._pins}.where(ids.contains).length;
-    final total = c.evidence.length;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Row(children: [
-        Icon(seen >= total ? Icons.task_alt_rounded : Icons.visibility_rounded, size: 18, color: K.brass),
-        const SizedBox(width: 6),
-        Text('${fa(seen)} از ${fa(total)} مدرک دیده شده', style: tBody(13, w: FontWeight.w700)),
-        const SizedBox(width: 10),
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(
-              value: total == 0 ? 0 : seen / total,
-              minHeight: 6,
-              color: K.brass,
-              backgroundColor: K.night3,
-            ),
-          ),
-        ),
-      ]),
-    );
-  }
-
   /// Small portrait chips for the suspects an evidence card names; a tap opens a quick peek.
   List<Widget> _namedChips(CaseData c, Evidence e) {
     final named = suspectsNamedIn('${e.title} ${e.text}', c.suspects);
@@ -1164,6 +1295,24 @@ class _CaseScreenState extends State<CaseScreen> {
     ];
   }
 
+  /// A tap unfolds a card in place (and marks it read); the pin is its own button inside.
+  void _tapEvidence(CaseData c, Evidence e, ChapterSeen seen) {
+    Sfx.i.play('paper', volume: 0.4);
+    setState(() {
+      _open.contains(e.id) ? _open.remove(e.id) : _open.add(e.id);
+      _seen.add(e.id);
+    });
+    CaseClock.i.card(e.id);
+    _saveNotes();
+    _maybeTeach();
+    if (isChaptered(c)) {
+      unawaited(seen.markEvidence(e.id));
+      _chSeen ??= seen;
+      setState(() {});
+      _updateBanner();
+    }
+  }
+
   Widget _evidenceTab(CaseData c) {
     final chaptered = isChaptered(c);
     final seen = _chSeen ?? ChapterSeen(c.id);
@@ -1171,19 +1320,18 @@ class _CaseScreenState extends State<CaseScreen> {
     final shown = chaptered && _chFilter != null ? [for (final e in all) if (e.chapter == _chFilter) e] : all;
     final fresh = {for (final e in newEvidence(c, seen)) e.id};
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
       itemCount: shown.length + 1 + (chaptered && shown.isEmpty ? 1 : 0),
       itemBuilder: (_, j) {
         if (j == 0) {
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _evidenceHeader(c),
-          if (chaptered)
-            ChapterFilterRow(
-                chapters: openChapters(c), selected: _chFilter, newCounts: newCardsByChapter(c, seen),
-                onSelect: (n) => setState(() => _chFilter = n)),
-          ClaimNotesPanel(caseData: c, links: _claimLinks, onAdd: () => _editClaim(),
-            onEdit: (link) => _editClaim(existing: link), onRemove: _removeClaim),
-          const SizedBox(height: 8),
+            if (chaptered)
+              ChapterFilterRow(
+                  chapters: openChapters(c), selected: _chFilter, newCounts: newCardsByChapter(c, seen),
+                  onSelect: (n) => setState(() => _chFilter = n)),
+            ClaimNotesPanel(caseData: c, links: _claimLinks, onAdd: () => _editClaim(),
+              onEdit: (link) => _editClaim(existing: link), onRemove: _removeClaim),
+            const SizedBox(height: 8),
           ]);
         }
         if (shown.isEmpty) {
@@ -1194,95 +1342,118 @@ class _CaseScreenState extends State<CaseScreen> {
           );
         }
         final e = shown[j - 1];
-        final i = max(0, c.evidence.indexOf(e)); // the number on the card does not change with the filter
-        final key = (_progress?.finished ?? false) && c.proof.contains(e.id);
-        final pinned = _pins.contains(e.id);
-        final irrelevant = _tray?.irrelevantCards.contains(e.id) ?? false;
-        return FadeSlideIn(
-          delay: Duration(milliseconds: 50 * i),
-          child: GestureDetector(
-            onTap: () {
-              Sfx.i.play('paper', volume: 0.4);
-              setState(() {
-                pinned ? _pins.remove(e.id) : _pins.add(e.id);
-                _seen.add(e.id);
-              });
-              CaseClock.i.card(e.id);
-              _saveNotes();
-              _maybeTeach();
-              if (chaptered) {
-                unawaited(seen.markEvidence(e.id));
-                _chSeen ??= seen;
-                setState(() {});
-                _updateBanner();
-              }
-            },
-            child: AnimatedRotation(
-            turns: pinned ? 0 : ((i % 3) - 1) * 0.0015,
-            duration: const Duration(milliseconds: 250),
-            child: Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            child: Stack(clipBehavior: Clip.none, children: [
-            Opacity(
-              opacity: irrelevant ? 0.6 : 1,
-              child: Paper(
-              color: key ? K.clue : K.paper,
-              padding: const EdgeInsets.all(14),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(color: K.ink, borderRadius: BorderRadius.circular(10)),
-                  child: Icon(evidenceIcon(e.type), color: K.paper, size: 22),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    if (chaptered)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Wrap(spacing: 6, runSpacing: 4, children: [
-                          KeyedSubtree(key: ValueKey('chap-e-${e.id}'), child: ChapterBadge(e.chapter)),
-                          if (fresh.contains(e.id)) NewTag('تازه', key: ValueKey('new-e-${e.id}')),
-                        ]),
-                      ),
-                    Row(children: [
-                      Expanded(child: Text(e.title, style: tBody(15, color: K.ink, w: FontWeight.w900))),
-                      const SizedBox(width: 6),
-                      Text(evidenceType(e.type), style: tBody(11, color: K.inkSoft)),
-                    ]),
-                    const SizedBox(height: 4),
-                    Text(e.text, style: tBody(14.5, color: K.ink)),
-                    ..._namedChips(c, e),
-                    TextButton.icon(onPressed: () => _editClaim(evidence: e.id),
-                      icon: const Icon(Icons.add_link_rounded, size: 18, color: K.stamp),
-                      label: Text('پیوند به حرف مظنون', style: tBody(12.5, color: K.stamp))),
-                    if (irrelevant)
-                      Transform.rotate(
-                        angle: -0.06,
-                        child: Container(
-                          key: ValueKey('irrelevant-${e.id}'),
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-                          decoration: BoxDecoration(border: Border.all(color: K.stamp, width: 1.6), borderRadius: BorderRadius.circular(6)),
-                          child: Text('بی‌ربط', style: tBody(12, color: K.stamp, w: FontWeight.w900).copyWith(height: 1.4)),
-                        ),
-                      ),
-                    if (key) Text('مدرک کلیدی', style: tBody(12, color: K.stamp, w: FontWeight.w900)),
-                    if (pinned && !key) Text('نشان‌شده', style: tBody(11, color: K.stamp, w: FontWeight.w900)),
-                  ]),
-                ),
-              ]),
-            ),
-            ),
-            Positioned(top: -8, left: 10, child: PinBadge(on: pinned)),
-            Positioned(top: -10, right: 8, child: EvidenceMarker(i + 1)),
-            ]),
-          ),
-          ),
-          ),
-        );
+        final i = max(0, c.evidence.indexOf(e));
+        return FadeSlideIn(delay: Duration(milliseconds: 40 * i), child: _evidenceCard(c, e, seen, chaptered, fresh.contains(e.id)));
       },
     );
+  }
+
+  Widget _evidenceCard(CaseData c, Evidence e, ChapterSeen seen, bool chaptered, bool isNew) {
+    final proof = (_progress?.finished ?? false) && c.proof.contains(e.id);
+    final pinned = _pins.contains(e.id);
+    final irrelevant = _tray?.irrelevantCards.contains(e.id) ?? false;
+    final open = _open.contains(e.id) || proof;
+    final unread = !_seen.contains(e.id) && !pinned && !irrelevant;
+    final card = Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: proof ? K.clue : K.paper,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: pinned ? K.stamp : Colors.transparent, width: 1.5),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => _tapEvidence(c, e, seen),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: const BoxDecoration(color: K.ink, shape: BoxShape.circle),
+                child: Icon(evidenceIcon(e.type), color: K.brass, size: 19, semanticLabel: evidenceType(e.type)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (chaptered)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Wrap(spacing: 6, runSpacing: 4, children: [
+                        KeyedSubtree(key: ValueKey('chap-e-${e.id}'), child: ChapterBadge(e.chapter)),
+                        if (isNew) NewTag('تازه', key: ValueKey('new-e-${e.id}')),
+                      ]),
+                    ),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 16),
+                    child: Text(e.title,
+                        style: tBody(14, color: K.ink, w: FontWeight.w900)
+                            .copyWith(decoration: irrelevant ? TextDecoration.lineThrough : null)),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(e.text,
+                      maxLines: open ? null : 2,
+                      overflow: open ? null : TextOverflow.ellipsis,
+                      style: tBody(open ? 14 : 12.5, color: open ? K.ink : K.inkSoft).copyWith(height: 1.75)),
+                  if (open) ...[
+                    ..._namedChips(c, e),
+                    Wrap(spacing: 4, children: [
+                      TextButton.icon(
+                          onPressed: () => _editClaim(evidence: e.id),
+                          icon: const Icon(Icons.add_link_rounded, size: 18, color: K.stamp),
+                          label: Text('پیوند به حرف مظنون', style: tBody(12.5, color: K.stamp))),
+                      TextButton.icon(
+                          key: ValueKey('pin-${e.id}'),
+                          onPressed: () {
+                            setState(() => pinned ? _pins.remove(e.id) : _pins.add(e.id));
+                            _saveNotes();
+                          },
+                          icon: Icon(pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined, size: 18, color: K.stamp),
+                          label: Text(pinned ? 'نشان‌شده' : 'نشان کن', style: tBody(12.5, color: K.stamp))),
+                    ]),
+                  ],
+                  if (proof) Text('مدرک کلیدی', style: tBody(12, color: K.stamp, w: FontWeight.w900)),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+    return Stack(children: [
+      // the magnifier's «بی‌ربط»: the card goes grey and its title is struck out
+      if (irrelevant) Opacity(opacity: 0.6, child: ColorFiltered(colorFilter: SuspectRing.grey, child: card)) else card,
+      if (irrelevant)
+        Positioned(
+          top: 10,
+          left: 10,
+          child: Semantics(
+            label: 'بی‌ربط',
+            child: Container(
+              key: ValueKey('irrelevant-${e.id}'),
+              width: 24,
+              height: 24,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: K.ink, shape: BoxShape.circle),
+              child: const ToolGlyph('magnifier', size: 14),
+            ),
+          ),
+        )
+      else if (unread)
+        Positioned(
+          top: 12,
+          left: 12,
+          child: Container(
+            key: ValueKey('unread-${e.id}'),
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+                color: K.brass, shape: BoxShape.circle, boxShadow: [BoxShadow(color: K.brass.withValues(alpha: 0.8), blurRadius: 10)]),
+          ),
+        ),
+    ]);
   }
 
   /// The full suspect sheet (interrogation); used by the Suspects tab, the cast strip and the chips.
@@ -1313,16 +1484,47 @@ class _CaseScreenState extends State<CaseScreen> {
               if (mounted) setState(() => _progress = np);
             })
         : null;
-    final findings = <SuspectFinding>[
-      for (final t in _tray?.pinned ?? const <ToolInfo>[])
-        if (t.result != null && t.result!.suspect == s.id) SuspectFinding(t.kind, t.result!.text),
-      for (final r in _tray?.earlier ?? const <ToolResult>[])
-        if (r.suspect == s.id) SuspectFinding(r.kind, r.text),
-    ];
-    final m = await showSuspect(context, s, _marks[s.id] ?? SuspectMark.none, onMark: keep, weekend: show, findings: findings,
-      onLinkClaim: (suspect, question) => _editClaim(claim: ClaimChoice(suspect,
-        question < 0 ? null : suspect.questions[question]).key));
+    final playing = p != null && !p.finished;
+    final m = await showSuspect(context, s, _marks[s.id] ?? SuspectMark.none,
+        onMark: keep,
+        weekend: show,
+        findings: _findingsFor(s.id),
+        asked: _asked[s.id] ?? const <int>{},
+        onAsked: (i) {
+          (_asked[s.id] ??= <int>{}).add(i);
+          _saveNotes();
+          if (mounted) setState(() {});
+        },
+        tools: playing ? _toolsFor(s.id) : const [],
+        onTool: (kind) async {
+          final t = _tray?.byKind(kind);
+          if (t != null) await _useTool(t, on: s.id);
+          return (_findingsFor(s.id), _toolsFor(s.id));
+        },
+        helpBadge: _helpBadge,
+        onHelp: playing ? () => _openHelp() : null,
+        onAccuse: playing ? () => _accuse() : null,
+        onLinkClaim: (suspect, question) => _editClaim(claim: ClaimChoice(suspect,
+          question < 0 ? null : suspect.questions[question]).key));
     if (m != null && mounted) keep(m);
+  }
+
+  List<SuspectFinding> _findingsFor(String id) => [
+        for (final t in _tray?.pinned ?? const <ToolInfo>[])
+          if (t.result != null && t.result!.suspect == id) SuspectFinding(t.kind, t.result!.text),
+        for (final r in _tray?.earlier ?? const <ToolResult>[])
+          if (r.suspect == id) SuspectFinding(r.kind, r.text),
+      ];
+
+  /// The tools that can still look at this suspect.
+  List<SheetTool> _toolsFor(String id) {
+    final t = _tray;
+    if (t == null || !t.daily || !t.enabled) return const [];
+    return [
+      for (final x in t.tools)
+        if (x.available && x.usable && x.needsSuspect && x.suspects!.contains(id))
+          SheetTool(x.kind, x.title, price: x.price, count: x.count, free: x.freeAvailable && x.count == 0),
+    ];
   }
 
   Widget _suspectsTab(CaseData c) {
@@ -1332,8 +1534,8 @@ class _CaseScreenState extends State<CaseScreen> {
     final list = chaptered ? newSuspectsFirst(chapterSuspects(c), c, seen) : c.suspects;
     final header = chaptered && fresh.isNotEmpty ? 1 : 0;
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      itemCount: list.length + header,
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+      itemCount: (list.length + 1) ~/ 2 + header,
       itemBuilder: (_, k) {
         if (header == 1 && k == 0) {
           return Padding(
@@ -1341,55 +1543,19 @@ class _CaseScreenState extends State<CaseScreen> {
             child: Text('${fa(fresh.length)} مظنون تازه', key: const ValueKey('sus-new-header'), style: tBody(13.5, color: K.stamp, w: FontWeight.w900)),
           );
         }
-        final i = k - header;
-        final s = list[i];
-        final isNew = fresh.contains(s.id);
-        final mark = _marks[s.id] ?? SuspectMark.none;
-        final culprit = (_progress?.finished ?? false) && c.culprit == s.id;
+        final row = k - header;
         return FadeSlideIn(
-          delay: Duration(milliseconds: 60 * i),
-          child: GestureDetector(
-            onTap: () => _openSuspect(s),
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: K.night2,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                    color: culprit ? K.stamp : isNew ? K.brass : mark == SuspectMark.suspicious ? K.brass : K.night3, width: culprit || isNew ? 2 : 1),
-              ),
-              child: Row(children: [
-                Container(
-                  decoration: BoxDecoration(color: K.night3, borderRadius: BorderRadius.circular(12)),
-                  child: AnimatedSuspect(avatar: s.avatar, size: 78, mood: culprit ? Mood.sad : Mood.calm),
-                ),
-                const SizedBox(width: 12),
+          delay: Duration(milliseconds: 60 * row),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(child: _suspectCard(c, list[row * 2], fresh.contains(list[row * 2].id))),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    if (isNew)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: NewTag('مظنون تازه · فصل ${fa(suspectChapter(s))}', key: ValueKey('new-s-${s.id}'), onDark: true),
-                        ),
-                      ),
-                    Row(children: [
-                      Text(s.name, style: tBody(16, w: FontWeight.w900)),
-                      const SizedBox(width: 6),
-                      Text('${fa(s.age)} ساله', style: tBody(12.5, color: K.textSoft, w: FontWeight.w700)),
-                      const Spacer(),
-                      if (culprit) Text('مقصر', style: tBody(12, color: K.stamp, w: FontWeight.w900))
-                      else if (mark == SuspectMark.suspicious) Text('مشکوک', style: tBody(12, color: K.brass, w: FontWeight.w900))
-                      else if (mark == SuspectMark.innocent) Text('بی‌گناه', style: tBody(12, color: K.ok, w: FontWeight.w900)),
-                    ]),
-                    // One role line only: the fuller `intro` (the short `role` only for an old cached case).
-                    Text(s.intro.isNotEmpty ? s.intro : s.role, style: tBody(12.5, color: K.text.withValues(alpha: 0.85)).copyWith(height: 1.6)),
-                    const SizedBox(height: 4),
-                    Text('«${s.statement}»', maxLines: 2, overflow: TextOverflow.ellipsis, style: tBody(13.5)),
-                    Text('برای بازجویی بزن', style: tBody(11, color: K.brass)),
-                  ]),
+                  child: row * 2 + 1 < list.length
+                      ? _suspectCard(c, list[row * 2 + 1], fresh.contains(list[row * 2 + 1].id))
+                      : const SizedBox.shrink(),
                 ),
               ]),
             ),
@@ -1399,26 +1565,70 @@ class _CaseScreenState extends State<CaseScreen> {
     );
   }
 
+  Widget _suspectCard(CaseData c, Suspect s, bool isNew) {
+    final mark = _marks[s.id] ?? SuspectMark.none;
+    final culprit = (_progress?.finished ?? false) && c.culprit == s.id;
+    final asked = _asked[s.id] ?? const <int>{};
+    final ring = culprit ? K.stamp : mark == SuspectMark.suspicious ? K.brass : mark == SuspectMark.innocent ? K.ok : null;
+    return GestureDetector(
+      onTap: () => _openSuspect(s),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
+        decoration: BoxDecoration(
+          color: K.night2,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: culprit ? K.stamp : isNew ? K.brass : ring ?? const Color(0xFF2B2D31), width: culprit || isNew ? 2 : 1),
+        ),
+        child: Column(children: [
+          if (isNew)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: NewTag('مظنون تازه · فصل ${fa(suspectChapter(s))}', key: ValueKey('new-s-${s.id}'), onDark: true),
+            ),
+          SuspectRing(
+              lit: asked.isNotEmpty || culprit,
+              color: ring,
+              width: 2.5,
+              child: SuspectPortrait(s.avatar, size: 68, circle: true)),
+          const SizedBox(height: 6),
+          Text(s.name, textAlign: TextAlign.center, style: tBody(14, w: FontWeight.w900).copyWith(height: 1.4)),
+          const SizedBox(height: 2),
+          Text(s.role.isNotEmpty ? s.role : s.intro,
+              maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: tBody(11.5, color: K.textSoft).copyWith(height: 1.5)),
+          const Spacer(),
+          const SizedBox(height: 6),
+          Semantics(
+            label: '${fa(asked.length)} از ${fa(s.questions.length)} سؤال پرسیده شده',
+            child: Wrap(spacing: 5, children: [
+              for (int i = 0; i < s.questions.length; i++)
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: i < asked.length ? K.brass : const Color(0xFF3A3C41)),
+                ),
+            ]),
+          ),
+          if (culprit || mark != SuspectMark.none) ...[
+            const SizedBox(height: 4),
+            Text(culprit ? 'مقصر' : mark == SuspectMark.suspicious ? 'مشکوک' : 'بی‌گناه',
+                style: tBody(11.5, color: ring ?? K.textSoft, w: FontWeight.w900)),
+          ],
+        ]),
+      ),
+    );
+  }
+
   Widget _bottomBar(Progress p) {
     return Container(
-      decoration: const BoxDecoration(color: K.night2, border: Border(top: BorderSide(color: K.night3))),
+      color: K.night,
       child: SafeArea(
         top: false,
         minimum: const EdgeInsets.only(bottom: 12),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (_nudge != null) _nudgeStrip(),
-            Row(children: [
-              Expanded(flex: 3, child: _helpButton(p)),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 3,
-                child: KeyedSubtree(
-                    key: _accuseKey,
-                    child: StampButton(label: 'متهم کن', icon: Icons.gavel_rounded, onTap: _accuse)),
-              ),
-            ]),
+            _actions(p),
           ]),
         ),
       ),
