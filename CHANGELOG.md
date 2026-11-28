@@ -1,3 +1,9 @@
+# app 1.53.1 build 108: help button shows the tools with counts (28 Nov 2026)
+
+- Case page and suspect sheet: the gold «کمک» button now draws each tool's own mark with its count (a two-digit count stays on one line, the row shrinks instead of wrapping), and it is wider than «متهم کن» (3 : 2). With no tool in hand it shows the lamp.
+- Case page header: the back button has the same 14 px margin as the design.
+- Test: `case_actions_test.dart`. App only: no server change, no push to `main`.
+
 # app 1.53.0 build 107 + server 1.94.0: archive, case page and shop redesign; lower live weekend rewards (28 Nov 2026)
 
 - Live weekend rewards cut to about half (Amin chose the «mild» table). Level 1..5: 3 plaques 110/135/165/195/220, 2 plaques 66/88/110/132/150, 1 plaque 40/52/66/80/90. Early bonus, liar reward, archive prices and nightly rewards unchanged.
