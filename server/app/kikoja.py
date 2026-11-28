@@ -17,7 +17,7 @@ from . import gameclock
 
 POOL = Path(__file__).resolve().parent / "content" / "kikoja" / "puzzles.json"
 AUDIENCES = ("off", "testers", "all")
-DEFAULT_CONFIG = {"audience": "off"}
+DEFAULT_CONFIG = {"audience": "off", "start": None}   # start: the day (ISO date) puzzle #1 opened; None = the old rule (the pool turns with the calendar)
 LEVELS = ("easy", "medium", "hard")
 OPEN_HOUR = 9               # the three puzzles change every day at 09:00 Tehran (the main case still opens at 21:00)
 UNLOCK = {"easy": 0, "medium": 30, "hard": 50}   # coins to open a level for today; easy is free (Amin, 25 Nov 2026)
@@ -42,6 +42,10 @@ def config(cfg: dict) -> dict:
     out = dict(DEFAULT_CONFIG) | {k: raw[k] for k in DEFAULT_CONFIG if k in raw}
     if out["audience"] not in AUDIENCES:
         out["audience"] = "off"
+    try:
+        out["start"] = date.fromisoformat(out["start"]).isoformat() if out["start"] else None
+    except (TypeError, ValueError):
+        out["start"] = None
     return out
 
 
@@ -71,6 +75,31 @@ def today_puzzle(level: str = "easy", back: int = 0) -> dict | None:
     """The level's puzzle of today (back=0) or of `back` days ago: the verified pool turns round one puzzle a day (ids are stable, order never changes)."""
     p = level_pool(level)
     return p[(day().toordinal() - back) % len(p)] if p else None
+
+
+def puzzle(level: str, back: int, cfg: dict) -> dict | None:
+    """The puzzle of a level `back` days ago under the admin's setting. With a start day (the owner's «شروع از همین الان»)
+    the first day is puzzle #1 and the pool turns from there; a day before the start has no puzzle. Without one: today_puzzle."""
+    start = cfg.get("start")
+    if not start:
+        return today_puzzle(level, back)
+    n = (day() - date.fromisoformat(start)).days - back
+    p = level_pool(level)
+    return p[n % len(p)] if p and n >= 0 else None
+
+
+def archive_days(cfg: dict) -> int:
+    """How many past days the archive may show: at most ARCHIVE_DAYS, and never a day before the start."""
+    start = cfg.get("start")
+    if not start:
+        return ARCHIVE_DAYS
+    return max(0, min(ARCHIVE_DAYS, (day() - date.fromisoformat(start)).days))
+
+
+def day_number(cfg: dict) -> int | None:
+    """«روز N» of the run since the start day (1 on the start day); None without a start."""
+    start = cfg.get("start")
+    return None if not start else (day() - date.fromisoformat(start)).days + 1
 
 
 def price_of(level: str) -> int:

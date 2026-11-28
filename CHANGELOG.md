@@ -1,3 +1,9 @@
+# server 1.95.0: «کی کجا؟» start day from the admin panel (28 Nov 2026)
+
+- Admin, cases tab: new button «شروع از همین الان». Today's puzzles become day 1 (puzzle #1 of each level), the pool turns round from there, and the testers' games are cleared. The panel shows the start day and «روز N». Refused while the game is open to everybody (same as the reset).
+- The archive only lists days since the start; a start in the future keeps the game closed until that day. Changing the audience keeps the start day. No start set = the old calendar rule.
+- Server only: no app change, no migration. Deploy from the Liara panel.
+
 # app 1.53.0 build 107 + server 1.94.0: archive, case page and shop redesign; lower live weekend rewards (28 Nov 2026)
 
 - Live weekend rewards cut to about half (Amin chose the «mild» table). Level 1..5: 3 plaques 110/135/165/195/220, 2 plaques 66/88/110/132/150, 1 plaque 40/52/66/80/90. Early bonus, liar reward, archive prices and nightly rewards unchanged.

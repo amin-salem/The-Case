@@ -1,4 +1,5 @@
 """Server version: bump it for every release (it also forces Liara to redeploy)."""
+# server 1.95.0: «کی کجا؟» start day from the admin panel (28 Nov 2026)
 # server 1.89.1: /health counts nightly and weekend cases separately (25 Nov 2026)
 # server 1.89.0: «کی کجا؟» archive of the last 7 days (25 Nov 2026)
 # server 1.88.0: «کی کجا؟» three levels a day, opens 09:00 (25 Nov 2026)
@@ -12,7 +13,7 @@
 # server 1.92.0: nightly cases c099, c100 (26 Nov 2026)
 # server 1.93.0: nightly cases c101, c102 (28 Nov 2026)
 # server 1.94.0: weekend rewards about halved; case preview numbers; single tools in the shop (28 Nov 2026)
-VERSION = "1.94.0"
+VERSION = "1.95.0"
 # server 1.82.0: weekend case w011 (20 Nov 2026)
 # server 1.81.0: «آخر هفته» tag on the weekly board (20 Nov 2026)
 # server 1.80.0: weekend case w010 (20 Nov 2026)

@@ -7,6 +7,8 @@ import asyncio
 import pytest
 from sqlalchemy import delete
 
+from datetime import timedelta
+
 from app import db, kikoja
 from app.models import ConfigValue, KikojaRun
 from app.services import remote_config
@@ -413,3 +415,49 @@ async def test_an_old_paid_puzzle_opens_with_the_same_coins_once(client):
     a = (await client.post(u, headers=t["headers"])).json()
     b = (await client.post(u, headers=t["headers"])).json()
     assert a["open"] and a["coins"] == 50 and b["coins"] == 50 and b["puzzle"]["S"]
+
+
+# ---- the owner's start day (28 Nov 2026): «شروع از همین الان» makes today puzzle #1 -----------------------------------------------------
+def test_with_a_start_day_the_first_day_is_puzzle_one_and_the_archive_grows_from_there():
+    today = kikoja.day()
+    for lv in kikoja.LEVELS:
+        pl = kikoja.level_pool(lv)
+        fresh = {"start": today.isoformat()}
+        assert kikoja.puzzle(lv, 0, fresh)["id"] == pl[0]["id"] and kikoja.puzzle(lv, 1, fresh) is None   # nothing before the start
+        later = {"start": (today - timedelta(days=3)).isoformat()}
+        assert kikoja.puzzle(lv, 0, later)["id"] == pl[3]["id"] and kikoja.puzzle(lv, 3, later)["id"] == pl[0]["id"]
+        assert kikoja.puzzle(lv, 4, later) is None
+        far = {"start": (today - timedelta(days=len(pl) + 2)).isoformat()}                                   # the pool turns round
+        assert kikoja.puzzle(lv, 0, far)["id"] == pl[2]["id"]
+        assert kikoja.puzzle(lv, 0, {"start": (today + timedelta(days=2)).isoformat()}) is None             # a start in the future: not open yet
+    assert kikoja.archive_days({"start": today.isoformat()}) == 0 and kikoja.day_number({"start": today.isoformat()}) == 1
+    assert kikoja.archive_days({"start": (today - timedelta(days=30)).isoformat()}) == kikoja.ARCHIVE_DAYS
+    assert kikoja.archive_days({}) == kikoja.ARCHIVE_DAYS and kikoja.day_number({}) is None
+
+
+def test_a_broken_start_in_the_config_is_ignored():
+    for bad in ("tomorrow", 5, "2026-13-45", ["x"]):
+        assert kikoja.config({"kikoja": {"audience": "all", "start": bad}})["start"] is None
+
+
+async def test_admin_start_restarts_the_game_and_keeps_the_start_when_the_audience_changes(client):
+    await configure(client)
+    t = await make_tester(client, "kk-start-1")
+    _, ok = good_accusation()
+    await client.post(url("easy", "accuse"), headers=t["headers"], json=ok)
+    assert (await client.get("/admin/api/kikoja", headers=ADMIN)).json()["stats"]["runs"] >= 1
+    r = await client.post("/admin/api/kikoja/start", headers=ADMIN)
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["config"]["start"] == kikoja.day().isoformat() and j["config"]["audience"] == "testers" and j["day_number"] == 1
+    assert j["stats"]["runs"] == 0 and j["today"] == kikoja.level_pool("easy")[0]["id"]
+    arc = (await client.get("/v1/kikoja/archive", headers=t["headers"])).json()
+    assert arc["visible"] and arc["days"] == [] and arc["total"] == 0
+    assert (await client.get("/v1/kikoja/easy?back=1", headers=t["headers"])).status_code == 404
+    r = await client.post("/admin/api/kikoja", headers=ADMIN, json={"audience": "off"})
+    assert r.json()["config"]["audience"] == "off" and r.json()["config"]["start"] == kikoja.day().isoformat()
+
+
+async def test_admin_start_is_refused_while_the_game_is_public(client):
+    await configure(client, "all")
+    assert (await client.post("/admin/api/kikoja/start", headers=ADMIN)).status_code == 409

@@ -40,7 +40,7 @@ class AccuseIn(BaseModel):
 async def _setup(session: AsyncSession, player: Player, level: str, back: int = 0) -> dict:
     """The level's puzzle of today (or of an archive day) or a 404 the app reads as «no game for you»."""
     cfg = kikoja.config(await load_config(session))
-    p = kikoja.today_puzzle(level, back)
+    p = kikoja.puzzle(level, back, cfg)
     if p is None or not kikoja.visible(cfg, player):
         raise HTTPException(404, {"error": "no_kikoja"})
     return p
@@ -101,7 +101,7 @@ async def get_kikoja(player: Player = Depends(current_player), session: AsyncSes
         return {"visible": False}
     levels = []
     for lv in kikoja.LEVELS:
-        p = kikoja.today_puzzle(lv)
+        p = kikoja.puzzle(lv, 0, cfg)
         if p is not None:
             levels.append(_meta(lv, p, await _run(session, player, p["id"], create=False)))
     if not levels:
@@ -116,7 +116,7 @@ async def get_archive(player: Player = Depends(current_player), session: AsyncSe
     if not kikoja.visible(cfg, player):
         return {"visible": False}
     today = kikoja.day()
-    ids = [(b, lv, kikoja.today_puzzle(lv, b)) for b in range(1, kikoja.ARCHIVE_DAYS + 1) for lv in kikoja.LEVELS]
+    ids = [(b, lv, kikoja.puzzle(lv, b, cfg)) for b in range(1, kikoja.archive_days(cfg) + 1) for lv in kikoja.LEVELS]
     ids = [x for x in ids if x[2] is not None]
     rows = {}
     if ids:

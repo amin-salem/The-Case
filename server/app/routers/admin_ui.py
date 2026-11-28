@@ -793,26 +793,55 @@ async def kikoja_view(session: AsyncSession = Depends(get_session)):
         n_solved = await session.scalar(select(func.count(KikojaRun.id)).where(KikojaRun.puzzle_id.like(like), KikojaRun.solved.is_(True))) or 0
         n_paid = await session.scalar(select(func.count(KikojaRun.id)).where(KikojaRun.puzzle_id.like(like), KikojaRun.unlocked.is_(True))) or 0
         by_level[lv] = {"runs": n_runs, "solved": n_solved, "unlocked": n_paid, "puzzles": len(kikoja.level_pool(lv)),
-                        "today": (kikoja.today_puzzle(lv) or {}).get("id")}
-    today = kikoja.today_puzzle() or {}
+                        "today": (kikoja.puzzle(lv, 0, cfg) or {}).get("id")}
+    today = kikoja.puzzle("easy", 0, cfg) or {}
     testers = (await session.execute(select(Player.id, Player.nickname).where(Player.tester.is_(True)).limit(50))).all()
-    return {"config": cfg, "puzzles": len(kikoja.pool()), "today": today.get("id"),
+    return {"config": cfg, "day_number": kikoja.day_number(cfg), "puzzles": len(kikoja.pool()), "today": today.get("id"),
             "stats": {"runs": runs, "solved": solved, "failed": failed, "avg_stars": round(float(stars), 2),
                       "coins_paid": int(paid), "coins_spent": int(spent), "coins_unlock": int(unlock_coins), "by_level": by_level},
             "testers": [{"id": i, "nickname": n} for i, n in testers]}
+
+
+def kikoja_cfg(raw) -> dict:
+    from .. import kikoja
+    return kikoja.config({"kikoja": raw if isinstance(raw, dict) else {}})
 
 
 @router.post("/kikoja")
 async def kikoja_set(body: KikojaIn, session: AsyncSession = Depends(get_session)):
     from ..models import ConfigValue
     from ..services.remote_config import invalidate
-    value = {"audience": body.audience}
     row = await session.get(ConfigValue, "kikoja")
+    keep = kikoja_cfg(row.value if row else {})   # the start day survives a change of audience
+    value = {"audience": body.audience, "start": keep["start"]}
     if row is None:
         session.add(ConfigValue(key="kikoja", value=value))
     else:
         row.value = value
     session.add(AdminLog(action="kikoja", target="kikoja", detail=value))
+    await session.commit()
+    invalidate()
+    return await kikoja_view(session)
+
+
+@router.post("/kikoja/start")
+async def kikoja_start(session: AsyncSession = Depends(get_session)):
+    """«شروع از همین الان»: today's puzzles become puzzle #1 and the game restarts for the testers (their runs are cleared).
+    Refused while the game is open to everybody, like the reset."""
+    from sqlalchemy import delete
+    from ..models import ConfigValue, KikojaRun
+    from ..services.remote_config import invalidate, load_config
+    cfg = kikoja.config(await load_config(session))
+    if cfg["audience"] == "all":
+        raise HTTPException(409, "kikoja_is_public")
+    value = {"audience": cfg["audience"], "start": kikoja.day().isoformat()}
+    row = await session.get(ConfigValue, "kikoja")
+    if row is None:
+        session.add(ConfigValue(key="kikoja", value=value))
+    else:
+        row.value = value
+    await session.execute(delete(KikojaRun))
+    session.add(AdminLog(action="kikoja_start", target="kikoja", detail=value))
     await session.commit()
     invalidate()
     return await kikoja_view(session)
