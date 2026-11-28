@@ -1,3 +1,9 @@
+# server 1.97.0: «کی کجا؟» 17 puzzles per level (29 Nov 2026)
+
+- Seven new puzzles on every level (e011-e017, m011-m017, h011-h017): 17 nights before the pool turns round (was 10). The first 30 puzzles are unchanged.
+- Generator: default 17 per level, explicit scenario rows, and from puzzle 11 on the thief's lie is never a plain «I never went near that room».
+- Content only: no app change, no migration. Deploy the server from the Liara panel.
+
 # server 1.96.0: «کی کجا؟» start day from the admin panel (28 Nov 2026)
 
 - Admin, cases tab: new button «شروع از همین الان». Today's puzzles become day 1 (puzzle #1 of each level), the pool turns round from there, and the testers' games are cleared. The panel shows the start day and «روز N». Refused while the game is open to everybody (same as the reset).

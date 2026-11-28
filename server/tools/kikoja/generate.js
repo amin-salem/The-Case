@@ -1,6 +1,6 @@
 const E = require('./engine.js');
-// node generate.js [perLevel] > ../../app/content/kikoja/puzzles.json   (three levels; each puzzle carries `level`)
-const PER = +process.argv[2] || 10;
+// node generate.js [perLevel=17] > ../../app/content/kikoja/puzzles.json   (three levels; each puzzle carries `level`)
+const PER = +process.argv[2] || 17;
 // three women and five men, each with the portrait the page ships (tools/kikoja_page/build.py) and roles that fit his or her age
 const ROLES_OF = {
   mina: ['خواهرزاده', 'همسایه', 'عکاس', 'مهمان'], nasrin: ['نوه', 'خواهرزاده', 'همسایه', 'مهمان'], taraneh: ['خواهرزاده', 'نوه', 'عکاس', 'مهمان'],
@@ -39,6 +39,21 @@ const SCEN = {
     ['ساعتِ مچی', 'ساعتِ مچیِ جدّ', 'شامِ بازنشستگیِ عمو در خانهٔ باغِ قلهک'],
     ['گوشواره', 'گوشوارهٔ مروارید', 'جشنِ فارغ‌التحصیلی در خانهٔ باغِ قلهک'],
     ['کتابچه', 'کتابچهٔ یادداشتِ مادربزرگ', 'شبِ یادبودِ مادربزرگ در خانهٔ باغِ قلهک'],
+    // puzzles 11-17: easy (7 rows), then medium (7 rows); each row fits the room its seed picks as the target
+    ['تسبیح', 'تسبیحِ شاه‌مقصودِ پدربزرگ', 'شبِ عیددیدنیِ فامیل در خانهٔ باغِ قلهک'],
+    ['قالیچه', 'قالیچهٔ ابریشمیِ کوچک', 'شبِ خواستگاری در خانهٔ باغِ قلهک'],
+    ['دسته‌چک', 'دسته‌چکِ پدربزرگ', 'شامِ آشتی‌کنانِ فامیل در خانهٔ باغِ قلهک'],
+    ['عینک', 'عینکِ دورطلاییِ پدربزرگ', 'شبِ تماشای عکس‌های قدیمی در خانهٔ باغِ قلهک'],
+    ['نقشه', 'نقشهٔ قدیمیِ باغ', 'شبِ مشورت برای فروشِ باغ در خانهٔ باغِ قلهک'],
+    ['قندان', 'قندانِ نقرهٔ مادربزرگ', 'شبِ آش‌رشتهٔ نذری در خانهٔ باغِ قلهک'],
+    ['دفترِ آشپزی', 'دفترِ آشپزیِ مادربزرگ', 'شبِ تدارکِ عروسی در خانهٔ باغِ قلهک'],
+    ['شمعدان', 'شمعدانِ نقرهٔ سفرهٔ عقد', 'شبِ پاتختی در خانهٔ باغِ قلهک'],
+    ['تابلو', 'تابلوی خطِ نستعلیق', 'شبِ چهارشنبه‌سوری در خانهٔ باغِ قلهک'],
+    ['سماور', 'سماورِ کوچکِ برنجی', 'شبِ سمنوپزان در خانهٔ باغِ قلهک'],
+    ['استکان', 'استکانِ لب‌طلاییِ قاجاری', 'شبِ افطاریِ خانوادگی در خانهٔ باغِ قلهک'],
+    ['هاون', 'هاونِ برنجیِ قدیمی', 'شبِ ترشی انداختن در خانهٔ باغِ قلهک'],
+    ['قوری', 'قوریِ چینیِ گل‌سرخی', 'شبِ برگشتنِ مسافر از سفر در خانهٔ باغِ قلهک'],
+    ['قباله', 'قبالهٔ ازدواجِ مادربزرگ', 'شبِ مرورِ خاطراتِ قدیمی در خانهٔ باغِ قلهک'],
   ],
   kashan: [
     ['سینیِ نقره', 'سینیِ نقرهٔ قاجاری', 'شبِ پیش از حراج در خانهٔ تاریخیِ کاشان'],
@@ -51,6 +66,14 @@ const SCEN = {
     ['دستنویس', 'دستنویسِ خطی', 'شبِ رونمایی در خانهٔ تاریخیِ کاشان'],
     ['خنجر', 'خنجرِ قدیمیِ قاب‌گرفته', 'شبِ بازدیدِ مجموعه‌داران در خانهٔ تاریخیِ کاشان'],
     ['بقچه', 'بقچهٔ ترمهٔ عروس', 'شبِ مراسمِ سالگرد در خانهٔ تاریخیِ کاشان'],
+    // puzzles 11-17
+    ['کوبه', 'کوبهٔ برنجیِ درِ قدیمی', 'شبِ جشنِ پایانِ مرمت در خانهٔ تاریخیِ کاشان'],
+    ['پارچه', 'پارچهٔ زریِ دست‌باف', 'شبِ نمایشِ پارچه‌های قدیمی در خانهٔ تاریخیِ کاشان'],
+    ['قندیل', 'قندیلِ مسیِ فیروزه‌کوب', 'شبِ چراغانیِ خانه در خانهٔ تاریخیِ کاشان'],
+    ['تار', 'تارِ قدیمیِ استاد', 'شبِ موسیقی در خانهٔ تاریخیِ کاشان'],
+    ['صندوقچه', 'صندوقچهٔ خاتم‌کاری', 'شبِ اقامتِ مهمان‌های نوروزی در خانهٔ تاریخیِ کاشان'],
+    ['تُنگ', 'تُنگِ بلورِ تراش‌خورده', 'شبِ ضیافتِ بزرگ در خانهٔ تاریخیِ کاشان'],
+    ['کاسه', 'کاسهٔ مسیِ قلم‌زده', 'شبِ آشپزی به سبکِ قدیم در خانهٔ تاریخیِ کاشان'],
   ],
 };
 const NOT_TARGET = ['court', 'hall', 'yard', 'r1', 'r2', 'r3'];
@@ -62,6 +85,13 @@ function unsatSet(list, X, P) {
   cons.push([X, P.k, P.target, false]); for (let q = 0; q < P.n; q++) if (q !== X) cons.push([q, P.k, P.target, true]);
   return !E.feasible(cons, P.n, P.T, P.roomIds, P.nb, P.lockSet);
 }
+// Which SCEN row puzzle i of a level uses. Shipped puzzles must never change, so the rows are only appended:
+// qolhak 0-9 easy 1-10, 10-19 medium 1-10, 20-26 easy 11-17, 27-33 medium 11-17; kashan 0-16 hard 1-17.
+function scenarioIndex(level, i) {
+  if (level === 'easy') return i < 10 ? i : (i < 17 ? i + 10 : 34 + 2 * (i - 17));
+  if (level === 'medium') return i < 10 ? i + 10 : (i < 17 ? i + 17 : 35 + 2 * (i - 17));
+  return i;
+}
 function build(level, i, tried) {
   const LV = LEVELS[level], seed = 1000 + tried * 37 + LV.d * 7919, r = E.rng ? E.rng(seed) : rng(seed);
   for (let w = 0; w < 12; w++) r();   // warm up: neighbouring seeds must not make the same first picks
@@ -69,11 +99,16 @@ function build(level, i, tried) {
   const T = LV.T, n = LV.n;
   const target = pick(r, rooms.filter(x => !NOT_TARGET.includes(x)));
   const k = 1 + Math.floor(r() * (T - 2));
-  const list = SCEN[house], base = house === 'qolhak' && level === 'medium' ? 10 : 0;
-  const ob = list[(base + i) % list.length];
+  const ob = SCEN[house][scenarioIndex(level, i)];
+  if (!ob) throw new Error(`no scenario for ${level} puzzle ${i + 1}: add rows to SCEN`);
   const ids = shuffle(r, PEOPLE).slice(0, n), roles = assignRoles(r, ids);
   const cfg = { house, n, T, k, target, diff: LV.diff };
-  const g = E.generate(cfg, seed); if (!g) return null;
+  let g = E.generate(cfg, seed); if (!g) return null;
+  // puzzles 11 on: a thief who denies ever going near the target room gives himself away. Draw the night again (same room, same
+  // cast, so the scenario row still fits); puzzles 1-10 are shipped and must stay as they are.
+  const bareDenial = x => { const l = x.S.find(s => s.id === x.lie); return l.kind === 'never' && l.r === target; };
+  for (let again = 1; i >= 10 && bareDenial(g) && again <= 20; again++) { g = E.generate(cfg, seed + again * 100003); if (!g) return null; }
+  if (i >= 10 && bareDenial(g)) return null;
   const P = E.ctx(g);
   // the engine favours low person numbers as thief: relabel the people at random so the order says nothing
   const perm = shuffle(r, [...Array(n).keys()]), mp = x => (x >= 0 ? perm[x] : x);

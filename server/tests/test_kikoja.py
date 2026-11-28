@@ -114,8 +114,9 @@ def true_of(s, paths):
 
 def test_every_pooled_puzzle_has_one_thief_and_one_lie():
     pool = kikoja.pool()
-    assert len(pool) >= 30
-    assert {lv: sum(1 for p in pool if p['level'] == lv) for lv in kikoja.LEVELS} == {lv: 10 for lv in kikoja.LEVELS}
+    assert {lv: [p['id'] for p in pool if p['level'] == lv] for lv in kikoja.LEVELS} == {
+        lv: [f"{lv[0]}{i:03d}" for i in range(1, 18)] for lv in kikoja.LEVELS}      # 17 nights per level, in this order
+    assert len({p['title'] for p in pool}) == len(pool)
     assert len({p['id'] for p in pool}) == len(pool)
     for pz in pool:
         rooms, nb, locks = house_graph(pz)
@@ -128,6 +129,15 @@ def test_every_pooled_puzzle_has_one_thief_and_one_lie():
         assert a["cons"], pz["id"]
         assert a["paths"][a["thief"]][pz["k"]] == pz["target"]
         assert sum(1 for p in a["paths"] if p[pz["k"]] == pz["target"]) == 1       # the thief was alone with it
+
+
+def test_the_first_ten_puzzles_of_each_level_never_change():
+    """Detectives have runs on these ids: a bigger pool only appends (tools/kikoja/generate.js)."""
+    import hashlib
+    import json
+    first = [p for p in kikoja.pool() if int(p["id"][1:]) <= 10]
+    digest = hashlib.sha256(json.dumps(first, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+    assert len(first) == 30 and digest == "b1b9097f639fb7c4ee19010957d202767151897fa54c77aa431bd26e7df9b221"
 
 
 def test_every_accepted_proof_is_sound_and_leaks_nothing_wrong():
@@ -369,7 +379,7 @@ async def test_admin_numbers_count_levels_and_unlocks(client):
     j = (await client.get("/admin/api/kikoja", headers=ADMIN)).json()
     st = j["stats"]
     assert st["by_level"]["easy"]["solved"] == 1 and st["by_level"]["medium"]["unlocked"] == 1 and st["coins_unlock"] - before == 30
-    assert st["by_level"]["hard"]["puzzles"] == 10 and st["by_level"]["hard"]["today"].startswith("h")
+    assert st["by_level"]["hard"]["puzzles"] == 17 and st["by_level"]["hard"]["today"].startswith("h")
 
 
 # ---- the archive (Amin, 25 Nov 2026): the last 7 days, same rules, no coins back for the free level -----------------------------------
