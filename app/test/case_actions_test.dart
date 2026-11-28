@@ -7,7 +7,7 @@ Future<void> _pump(WidgetTester t, List<(String, int)> tools, {double width = 36
         textDirection: TextDirection.rtl,
         child: Scaffold(
           body: Center(
-            child: SizedBox(width: width, child: CaseActions(tools: tools, onHelp: () {}, onAccuse: () {})),
+            child: SizedBox(width: width, child: CaseActions(tools: tools, onHelp: () {}, onAccuse: () {}, helpKey: const ValueKey('h'), accuseKey: const ValueKey('a'))),
           ),
         ),
       ),
@@ -26,12 +26,11 @@ void main() {
 
   testWidgets('two-digit counts stay on one line and the help button is wider than accuse', (t) async {
     await _pump(t, const [('magnifier', 12), ('fingerprint', 10), ('camera', 11)], width: 330);
-    expect(tester(t), isNull);
     final row = t.getSize(find.byKey(const ValueKey('help-tools')));
     expect(row.height, lessThan(30), reason: 'one line, nothing wrapped under another');
     expect(find.text('۱۲'), findsOneWidget);
-    final help = t.getSize(find.bySemanticsLabel('کمک کارآگاه'));
-    final accuse = t.getSize(find.text('متهم کن').first);
+    final help = t.getSize(find.byKey(const ValueKey('h')));
+    final accuse = t.getSize(find.byKey(const ValueKey('a')));
     expect(help.width, greaterThan(accuse.width));
   });
 
@@ -41,5 +40,3 @@ void main() {
     expect(find.byKey(const ValueKey('help-tool-magnifier')), findsNothing);
   });
 }
-
-Object? tester(WidgetTester t) => t.takeException();
