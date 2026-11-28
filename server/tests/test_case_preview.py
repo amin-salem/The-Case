@@ -21,7 +21,7 @@ def _yesterday_is_archive(monkeypatch):
 async def _history(case_id: str, solved_seconds: list[int], failed: int):
     async with db.SessionLocal() as s:
         for i, sec in enumerate(solved_seconds + [0] * failed):
-            player = Player(id=f"prev{case_id}{i:04d}", secret_hash="x", device_id=f"d-{case_id}-{i}", nickname=f"p{case_id}{i}")
+            player = Player(id=f"prev{case_id}{i:04d}", secret_hash="x", device_id=f"d-{case_id}-{i}", invite_code=f"V{case_id}{i:03d}", nickname=f"p{case_id}{i}")
             s.add(player)
             await s.flush()
             ok = i < len(solved_seconds)

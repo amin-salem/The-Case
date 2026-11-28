@@ -222,8 +222,6 @@ class _ShopScreenState extends State<ShopScreen> {
 
   String _priceOf(String id) => Billing.i.price(id) ?? Api.i.price(id);
 
-  String _priceOf(String id) => Billing.i.price(id) ?? Api.i.price(id);
-
   /// The bag with the most coins per toman (real prices); null when unknown or tied.
   String? get _bestPackId => ShopValue.bestValueId({
         for (final id in ['coins_small', 'coins_medium', 'coins_large']) id: (coins: Api.i.productCoins(id), toman: _toman(_priceOf(id))),
