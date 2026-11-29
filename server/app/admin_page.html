@@ -222,6 +222,44 @@ function kikojaCard(k) {
   <button id="ksave">ذخیره</button><button id="kstart">شروع از همین الان</button><button id="kreset" class="danger">پاک‌کردن بازی‌ها</button></div>
   <p class="muted">«شروع از همین الان»: معمای امروز می‌شود روز اول و معماها از همین‌جا روز به روز جلو می‌روند؛ معمای هر روز برای همیشه همان است و با دیپلوی یا اضافه‌شدن معمای جدید عوض نمی‌شود. بازی تسترها پاک می‌شود؛ وقتی برای همه باز است کار نمی‌کند. «فقط تسترها»: فقط بازیکن‌هایی که «تستر» شده‌اند کارتش را در صفحه‌ی خانه می‌بینند. «پاک‌کردن بازی‌ها» برای تست دوباره است و وقتی برای همه باز است کار نمی‌کند.</p>`;
 }
+// «کی کجا؟»: log + numbers (server/app/kikoja_log.py): funnel, wrong steps, retention, every puzzle, and the step-by-step log
+const KLV = {easy: 'آسان', medium: 'متوسط', hard: 'سخت'}, KSTEP = {who: 'دزد', lie: 'دروغ', con: 'تناقض', wit: 'شاهد'};
+function kikojaLabCard() {
+  return `<h3>📈 کی کجا؟ — آمار و لاگ</h3><div class="row"><select id="kld"><option value="1">امروز</option><option value="7" selected>۷ روز</option><option value="30">۳۰ روز</option></select>
+  <label><input type="checkbox" id="klt" checked> با تسترها</label></div><div id="klrep" class="muted">در حال خواندن…</div>
+  <h4>لاگ قدم‌ها</h4><div class="row"><select id="klf"><option value="">همه‌ی قدم‌ها</option><option value="kj_card">دیدن کارت</option><option value="kj_view">باز کردن</option><option value="kj_unlock">باز کردن با سکه</option><option value="kj_hint">راهنما</option><option value="kj_wrong">اتهام اشتباه</option><option value="kj_solve">حل</option><option value="kj_fail">شکست</option><option value="kj_reopen">باز کردن دوباره</option></select>
+  <select id="kll"><option value="">همه‌ی سطح‌ها</option><option value="easy">آسان</option><option value="medium">متوسط</option><option value="hard">سخت</option></select>
+  <input id="klp" placeholder="کد بازیکن (اول کد)" style="width:9em"><input id="klz" placeholder="معما مثل h001" style="width:7em"><button id="klgo">نشان بده</button></div>
+  <div id="kllog" class="scroll"></div>`;
+}
+async function wireKikojaLab() {
+  if (!$('#klrep')) return;
+  const rep = async () => {
+    try {
+      const r = await api(`/admin/api/kikoja/report?days=${$('#kld').value}&testers=${$('#klt').checked}`);
+      const f = r.funnel, pc = v => v == null ? '—' : num(v) + '٪';
+      const fun = ['easy', 'medium', 'hard'].map(l => `<tr><td>${KLV[l]}</td><td>${num(f[l].viewed)}</td><td>${l === 'easy' ? '—' : num(f[l].unlocked)}</td><td>${num(f[l].played)} (${pc(f[l].viewed_to_played)})</td><td>${num(f[l].solved)} (${pc(f[l].played_to_solved)})</td><td>${num(f[l].failed)}</td><td>${num(f[l].reopened)}</td><td>${f[l].median_secs == null ? '—' : num(f[l].median_secs) + 'ث'}</td><td>${Object.entries(f[l].wrong).map(([k, n]) => (KSTEP[k] || k) + ' ' + num(n)).join('، ') || '—'}</td><td>${Object.entries(f[l].hints).map(([k, n]) => (k === 'time' ? 'ساعت' : 'دو مظنون') + ' ' + num(n)).join('، ') || '—'}</td><td>${Object.entries(f[l].stars).map(([k, n]) => k + '★ ' + num(n)).join('، ') || '—'}</td></tr>`).join('');
+      const day = r.daily.map(d => `<tr><td>${esc(d.day)}</td><td>${num(d.active)}</td><td>${num(d.new)}</td><td>${pc(d.d1)}</td><td>${pc(d.d3)}</td><td>${pc(d.d7)}</td></tr>`).join('');
+      const pz = r.puzzles.map(x => `<tr><td>${esc(x.id)}</td><td>${num(x.players)}</td><td>${pc(x.solved_pct)}</td><td>${pc(x.three_stars_pct)}</td><td>${x.avg_mistakes}</td><td>${pc(x.hint_pct)}</td><td>${x.median_secs == null ? '—' : num(x.median_secs) + 'ث'}</td></tr>`).join('');
+      const coins = Object.entries(r.coins).map(([k, v]) => k.replace('kikoja_', '') + ': ' + num(v.sum) + ' (' + num(v.n) + ' بار)').join(' · ') || '—';
+      $('#klrep').className = '';
+      $('#klrep').innerHTML = `<p class="muted">${num(r.card_players)} کارآگاه کارت را دیدند · ${num(r.players)} کارآگاه بازی کردند${r.capped ? ' · <span class="err">فقط بخشی از ردیف‌ها خوانده شد</span>' : ''}. قیف هر سطح یعنی چند کارآگاه (نه چند بار).</p>
+      <div class="scroll"><table><tr><th>سطح</th><th>باز کرد</th><th>خرید</th><th>شروع کرد (از بازکردن)</th><th>حل کرد (از شروع)</th><th>شکست</th><th>دوباره</th><th>زمان میانه</th><th>اتهام اشتباه</th><th>راهنما</th><th>ستاره</th></tr>${fun}</table></div>
+      <h4>ماندگاری</h4><div class="scroll"><table><tr><th>روز بازی</th><th>فعال</th><th>تازه</th><th>روز بعد</th><th>۳ روز بعد</th><th>۷ روز بعد</th></tr>${day || '<tr><td colspan="6">—</td></tr>'}</table></div>
+      <h4>هر معما</h4><div class="scroll"><table><tr><th>معما</th><th>کارآگاه</th><th>حل</th><th>۳ ستاره</th><th>میانگین اشتباه</th><th>خرید راهنما</th><th>زمان میانه</th></tr>${pz || '<tr><td colspan="7">—</td></tr>'}</table></div>
+      <p class="muted">سکه: ${coins}</p>`;
+    } catch (e) { $('#klrep').textContent = e.message; }
+  };
+  const logs = async () => {
+    try {
+      const q = new URLSearchParams({limit: 150, name: $('#klf').value, level: $('#kll').value, player: $('#klp').value.trim(), puzzle: $('#klz').value.trim()});
+      const d = await api('/admin/api/kikoja/log?' + q);
+      $('#kllog').innerHTML = `<table><tr><th>زمان</th><th>کارآگاه</th><th>قدم</th><th>بعد از شروع</th></tr>${d.items.map(i => `<tr><td>${fmtT(i.t)}</td><td>${esc(i.nick || i.pid.slice(0, 6))} <span class="muted">${esc(i.pid.slice(0, 6))}</span></td><td>${esc(i.text)}</td><td>${i.after == null ? '—' : num(i.after) + 'ث'}</td></tr>`).join('') || '<tr><td colspan="4">—</td></tr>'}</table>`;
+    } catch (e) { $('#kllog').textContent = e.message; }
+  };
+  $('#kld').onchange = rep; $('#klt').onchange = rep; $('#klgo').onclick = logs;
+  rep(); logs();
+}
 function wireKikoja(k) {
   if (!k) return;
   $('#kau').value = k.config.audience;
@@ -508,10 +546,11 @@ const VIEWS = {
     const d = await api('/admin/api/cases');
     const hd = await api('/admin/api/hunt').catch(() => null);
     const kd = await api('/admin/api/kikoja').catch(() => null);
-    m.innerHTML = huntCard(hd) + kikojaCard(kd) + '<p class="muted">برای دیدن سختی: «حل‌شده» کم و «اتهام اشتباه» زیاد یعنی سخت؛ اگر بیشتر بازیکن‌ها اول به مجرم شک کنند یعنی قابل حدس است.</p><div class="scroll"><table><tr><th>پرونده</th><th>باز شد</th><th>حل</th><th>شکست</th><th>میانگین ستاره</th><th>زمان</th><th>سرنخ</th><th>اتهام اشتباه</th><th>اولین حدس‌ها</th></tr>' +
+    m.innerHTML = huntCard(hd) + kikojaCard(kd) + (kd ? kikojaLabCard() : '') + '<p class="muted">برای دیدن سختی: «حل‌شده» کم و «اتهام اشتباه» زیاد یعنی سخت؛ اگر بیشتر بازیکن‌ها اول به مجرم شک کنند یعنی قابل حدس است.</p><div class="scroll"><table><tr><th>پرونده</th><th>باز شد</th><th>حل</th><th>شکست</th><th>میانگین ستاره</th><th>زمان</th><th>سرنخ</th><th>اتهام اشتباه</th><th>اولین حدس‌ها</th></tr>' +
       d.map(c => `<tr><td>${esc(c.title)}</td><td>${num(c.opened)}</td><td>${num(c.solved)}</td><td>${num(c.failed)}</td><td>${c.avg_stars ?? '—'}</td><td>${c.avg_seconds ?? '—'}ث</td><td>${c.avg_hints ?? '—'}</td><td>${c.avg_wrong ?? '—'}</td><td>${c.first_guess.map(g => esc(g.suspect) + ' ×' + g.n + (g.culprit ? ' ✔' : '')).join('، ')}</td></tr>`).join('') + '</table></div>';
     wireHunt(hd);
     wireKikoja(kd);
+    if (kd) wireKikojaLab();
     const pr = await api('/admin/api/promo').catch(() => null);
     if (pr) {
       const ST = {open: 'باز', upcoming: 'به‌زودی', ended: 'تمام‌شده'};

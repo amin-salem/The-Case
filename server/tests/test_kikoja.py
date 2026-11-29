@@ -10,7 +10,7 @@ from sqlalchemy import delete
 from datetime import date, timedelta
 
 from app import db, kikoja
-from app.models import ConfigValue, KikojaRun
+from app.models import ConfigValue, Event, KikojaRun
 from app.services import remote_config
 from .conftest import ADMIN, new_player
 from .test_difficulty_economy import balance, fund
@@ -32,6 +32,7 @@ async def clean():
         async with db.SessionLocal() as s:
             await s.execute(delete(ConfigValue).where(ConfigValue.key == "kikoja"))
             await s.execute(delete(KikojaRun))
+            await s.execute(delete(Event).where(Event.name.like("kj_%")))
             await s.commit()
         remote_config.invalidate()
     await wipe()
@@ -520,3 +521,65 @@ async def test_a_day_without_a_puzzle_hides_the_game_and_the_panel_says_so(clien
     assert a["days_left"] < 0 and a["day_number"] == len(kikoja.level_pool("easy")) + 1
     monkeypatch.setattr(kikoja, "day", lambda dt=None: TEST_DAY)
     assert (await client.get("/admin/api/kikoja", headers=ADMIN)).json()["days_left"] >= 0
+
+
+async def test_every_step_is_logged_and_the_admin_report_and_log_show_it(client):
+    """Amin, 29 Nov 2026: the log of «کی کجا؟» like the case log: the steps, in order, with the wrong step named; the report counts detectives."""
+    from app import kikoja_log
+    kikoja_log._seen.clear()
+    await configure(client)
+    t = await make_tester(client, "kk-log-1")
+    other = await make_tester(client, "kk-log-2")
+    assert (await client.get("/v1/kikoja", headers=t["headers"])).status_code == 200
+    await client.get("/v1/kikoja", headers=t["headers"])                    # a refresh is not a second «card seen» (throttled)
+    await client.get(url("easy"), headers=t["headers"])
+    assert (await client.post(url("easy", "hint"), headers=t["headers"], json={"kind": "time"})).status_code == 200
+    pz, ok = good_accusation()
+    await client.post(url("easy", "accuse"), headers=t["headers"], json=ok | {"who": wrong_who(pz)})
+    assert (await client.post(url("easy", "accuse"), headers=t["headers"], json=ok)).json()["ok"] is True
+    await client.get(url("easy"), headers=other["headers"])
+    for _ in range(3):
+        await client.post(url("easy", "accuse"), headers=other["headers"], json=ok | {"who": wrong_who(pz)})
+
+    log = (await client.get("/admin/api/kikoja/log", headers=ADMIN)).json()["items"]
+    mine = [i["name"] for i in reversed(log) if i["pid"] == t["player_id"]]
+    assert mine == ["kj_card", "kj_view", "kj_hint", "kj_wrong", "kj_solve"], mine
+    wrong = next(i for i in log if i["name"] == "kj_wrong" and i["pid"] == t["player_id"])
+    assert "دزد" in wrong["text"] and wrong["puzzle"] == pz["id"] and wrong["level"] == "easy"
+    assert [i["name"] for i in log if i["pid"] == other["player_id"]].count("kj_fail") == 1
+    only = (await client.get("/admin/api/kikoja/log?name=kj_solve&level=easy", headers=ADMIN)).json()["items"]
+    assert [i["pid"] for i in only] == [t["player_id"]]
+    byplayer = (await client.get("/admin/api/kikoja/log?player=" + other["player_id"][:8], headers=ADMIN)).json()["items"]
+    assert byplayer and {i["pid"] for i in byplayer} == {other["player_id"]}
+    assert "solution" not in str(log) and "answer" not in str(log)           # the log never carries the answer
+
+    r = (await client.get("/admin/api/kikoja/report?days=1", headers=ADMIN)).json()
+    e = r["funnel"]["easy"]
+    assert r["card_players"] == 1 and e["viewed"] == 2 and e["played"] == 2 and e["solved"] == 1 and e["failed"] == 1
+    assert e["wrong"] == {"who": 4} and e["hints"] == {"time": 1} and e["stars"] == {"2": 1}
+    assert e["played_to_solved"] == 50.0 and r["funnel"]["hard"]["viewed"] == 0
+    assert r["coins"]["kikoja_hint"]["n"] == 1
+    assert any(x["id"] == pz["id"] and x["players"] == 2 and x["solved"] == 1 for x in r["puzzles"])
+    assert r["daily"] and r["daily"][-1]["new"] == 2
+    # a tester can be left out of the numbers
+    none = (await client.get("/admin/api/kikoja/report?days=1&testers=false", headers=ADMIN)).json()
+    assert none["players"] == 0 and none["funnel"]["easy"]["solved"] == 0
+    # the player's own page in the panel reads the step as a sentence, not as a raw event name
+    page = (await client.get(f"/admin/api/players/{t['player_id']}", headers=ADMIN)).json()
+    assert any("کی کجا؟" in x.get("text", "") for x in page.get("timeline", []))
+
+
+async def test_a_broken_log_never_breaks_the_game(client, monkeypatch):
+    from app import kikoja_log
+
+    class Boom:
+        def __init__(self, *a, **k):
+            raise RuntimeError("log down")
+    await configure(client)
+    t = await make_tester(client, "kk-log-3")
+    monkeypatch.setattr(kikoja_log, "Event", Boom)
+    kikoja_log._seen.clear()
+    assert (await client.get("/v1/kikoja", headers=t["headers"])).status_code == 200
+    assert (await client.post(url("easy", "hint"), headers=t["headers"], json={"kind": "time"})).status_code == 200
+    _, ok = good_accusation()
+    assert (await client.post(url("easy", "accuse"), headers=t["headers"], json=ok)).json()["ok"] is True

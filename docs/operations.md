@@ -1,5 +1,7 @@
 ## «کی کجا؟» (25 Nov 2026, server 1.88.0, app build 103)
 
+- **Log and report (server 1.100.0):** the cases tab of the admin panel has «کی کجا؟ — آمار و لاگ»: funnel, wrong steps, hints, retention, every puzzle, and the step log (events `kj_*` in the `events` table, so the normal events purge covers them). Nothing to set. Numbers start from the deploy.
+
 - **Fixed schedule (server 1.99.0, 29 Nov 2026):** day n = `pool[n-1]` from the first day (29 Nov 2026, or the day set with «شروع از همین الان»). A day's puzzle never changes with a deploy or with new puzzles; only ever APPEND puzzles to `puzzles.json`. After the last puzzle the game rests (card hidden). The admin card shows the day number and how many days of puzzles are left after today: write more before it reaches 3. Today (29 Nov) = puzzle 1; with 17 puzzles per level the pool lasts until 15 Dec 2026.
 
 - Start day (server 1.96.0, 28 Nov 2026): admin → پرونده‌ها → «کی کجا؟» → «شروع از همین الان» makes today puzzle #1 of each level (the pool then turns day by day from there, the archive only shows days since the start) and clears the testers' games. Press it right before you tell the testers to play, or right before opening to «همه» (it is refused when the audience is already «همه»). Changing the audience keeps the start day.

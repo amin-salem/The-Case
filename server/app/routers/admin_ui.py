@@ -60,6 +60,14 @@ async def font(name: str):
     return FileResponse(_FONTS / name, media_type="font/ttf", headers={"Cache-Control": "public, max-age=604800"})
 
 
+def _event_text(e) -> str:
+    """«کی کجا؟» steps read as a sentence (app/kikoja_log.py); every other event keeps its name."""
+    if e.name.startswith("kj_"):
+        from ..kikoja_log import label
+        return "کی کجا؟ · " + label(e.name, e.props or {})
+    return f"رویداد {e.name}"
+
+
 def _day(dt: datetime) -> str:
     return dt.replace(tzinfo=timezone.utc).astimezone(content.now_local().tzinfo).date().isoformat()
 
@@ -166,7 +174,7 @@ async def feed(limit: int = Query(60, ge=1, le=200), session: AsyncSession = Dep
         items.append({"t": ts(x.created_at), "kind": "purchase", "pid": x.player_id, "text": f"خرید {x.product_id} ({x.status}"
                       + (f": {(x.raw or {}).get('reason')}" if x.status != "granted" and (x.raw or {}).get("reason") else "") + ")"})
     for e in (await session.execute(select(Event).order_by(Event.id.desc()).limit(n))).scalars().all():
-        items.append({"t": ts(e.ts), "kind": "event", "pid": e.player_id, "text": f"رویداد {e.name}"})
+        items.append({"t": ts(e.ts), "kind": "event", "pid": e.player_id, "text": _event_text(e)})
     items.sort(key=lambda i: i["t"] or 0, reverse=True)
     items = items[:limit]
     nick = await _nicknames(session, {i["pid"] for i in items})
@@ -395,7 +403,7 @@ async def player(player_id: str, session: AsyncSession = Depends(get_session)):
     for a in ach:
         timeline.append({"t": ts(a.at), "kind": "achievement", "text": f"دستاورد {a.achievement_id}"})
     for e in (await session.execute(select(Event).where(Event.player_id == p.id).order_by(Event.id.desc()).limit(80))).scalars():
-        timeline.append({"t": ts(e.ts), "kind": "event", "text": f"رویداد {e.name}"})
+        timeline.append({"t": ts(e.ts), "kind": "event", "text": _event_text(e)})
     timeline.sort(key=lambda i: i["t"] or 0, reverse=True)
     return {
         "player": {"id": p.id, "nickname": p.nickname, "email": p.email, "phone_last4": p.phone_last4 if p.phone_hash else None, "device_id": p.device_id, "coins": p.coins,
@@ -805,6 +813,22 @@ async def kikoja_view(session: AsyncSession = Depends(get_session)):
 def kikoja_cfg(raw) -> dict:
     from .. import kikoja
     return kikoja.config({"kikoja": raw if isinstance(raw, dict) else {}})
+
+
+@router.get("/kikoja/report")
+async def kikoja_report(days: int = Query(7, ge=1, le=60), testers: bool = True, session: AsyncSession = Depends(get_session)):
+    """READ ONLY. Funnel, wrong steps, hints, retention and every puzzle of the last `days` days (app/kikoja_log.py)."""
+    from .. import kikoja_log
+    return await kikoja_log.report(session, days, testers)
+
+
+@router.get("/kikoja/log")
+async def kikoja_log_view(limit: int = Query(100, ge=1, le=300), player: str = Query("", max_length=32), level: str = Query("", pattern="^(easy|medium|hard)?$"),
+                          puzzle: str = Query("", max_length=8), name: str = Query("", max_length=16), before_id: int = Query(0, ge=0),
+                          session: AsyncSession = Depends(get_session)):
+    """READ ONLY. The detectives' steps, newest first, like the case log (filter by player id prefix, level, puzzle or kind of step)."""
+    from .. import kikoja_log
+    return {"items": await kikoja_log.timeline(session, limit, player, level, puzzle, name, before_id)}
 
 
 @router.post("/kikoja")

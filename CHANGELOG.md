@@ -1,3 +1,10 @@
+# server 1.100.0: «کی کجا؟» step log and report in the admin panel (29 Nov 2026)
+
+- Every step of a detective is one row in the existing `events` table (no new table, no migration), written by the server: `kj_card` (saw the home card, once per 10 min per worker), `kj_view` (opened a level), `kj_unlock`, `kj_hint`, `kj_wrong` (with the step: دزد/دروغ/تناقض/شاهد, and the mistake number), `kj_solve` (stars, seconds, mistakes, hints, reward), `kj_fail`, `kj_reopen`. Each row has level, puzzle, archive day and `t` = seconds since the first look. The answer is never logged. A broken log never breaks the game (fail open).
+- Admin panel, cases tab, new «📈 کی کجا؟ — آمار و لاگ»: funnel per level (opened -> bought -> played -> solved, in detectives), failures, reopens, median time, wrong accusations per step, hints, stars, retention of the detectives who started on a day (روز بعد / ۳ روز بعد / ۷ روز بعد), one row per puzzle (solve %, 3-star %, mistakes, hint %, time), kikoja coins, and the step-by-step log with filters (step, level, player id, puzzle). Option to leave the testers out. The player's own page shows the steps as sentences.
+- `GET /admin/api/kikoja/report?days=&testers=` and `GET /admin/api/kikoja/log` (read only). Reads are bounded (40 000 rows, 300 log rows).
+- Deploy from the Liara panel; the numbers start from the deploy (earlier plays exist only in the run table, so the per-puzzle table already shows them).
+
 # server 1.99.0: the «کی کجا؟» puzzle of a day is fixed for ever (29 Nov 2026)
 
 - Before: the day's puzzle was `date mod pool size`, so adding puzzles (10 -> 17 per level, server 1.97.0) moved EVERY day's puzzle: a detective who had solved today's puzzle found a different, unsolved one, and the archive reshuffled. Not acceptable for a daily game.
