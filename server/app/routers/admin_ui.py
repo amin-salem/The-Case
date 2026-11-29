@@ -796,7 +796,7 @@ async def kikoja_view(session: AsyncSession = Depends(get_session)):
                         "today": (kikoja.puzzle(lv, 0, cfg) or {}).get("id")}
     today = kikoja.puzzle("easy", 0, cfg) or {}
     testers = (await session.execute(select(Player.id, Player.nickname).where(Player.tester.is_(True)).limit(50))).all()
-    return {"config": cfg, "day_number": kikoja.day_number(cfg), "puzzles": len(kikoja.pool()), "today": today.get("id"),
+    return {"config": cfg, "day_number": kikoja.day_number(cfg), "days_left": kikoja.days_left(cfg), "first_day": kikoja.first_day(cfg).isoformat(), "puzzles": len(kikoja.pool()), "today": today.get("id"),
             "stats": {"runs": runs, "solved": solved, "failed": failed, "avg_stars": round(float(stars), 2),
                       "coins_paid": int(paid), "coins_spent": int(spent), "coins_unlock": int(unlock_coins), "by_level": by_level},
             "testers": [{"id": i, "nickname": n} for i, n in testers]}

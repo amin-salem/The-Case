@@ -71,35 +71,51 @@ def level_pool(level: str) -> list[dict]:
     return [p for p in pool() if p.get("level") == level]
 
 
-def today_puzzle(level: str = "easy", back: int = 0) -> dict | None:
-    """The level's puzzle of today (back=0) or of `back` days ago: the verified pool turns round one puzzle a day (ids are stable, order never changes)."""
+# The first day of the game (puzzle #1 of every level opened on this day). From then on day n is ALWAYS pool[n-1]: the puzzle of a calendar
+# day never depends on how many puzzles exist, on a deploy or on a restart (28-29 Nov 2026: the old «date mod pool size» rule moved every
+# day's puzzle when the pool grew from 10 to 17). New puzzles are only ever APPENDED to the pool; a day with no puzzle yet has none (the
+# card stays hidden) instead of repeating an old one, so a day never changes after it was shown. The owner's «شروع از همین الان» in the
+# admin panel (config `kikoja.start`) moves the first day, and only before the game is open to everybody.
+FIRST_DAY = date(2026, 11, 29)
+
+
+def first_day(cfg: dict | None = None) -> date:
+    start = (cfg or {}).get("start")
+    return date.fromisoformat(start) if start else FIRST_DAY
+
+
+def puzzle_on(level: str, d: date, first: date = FIRST_DAY) -> dict | None:
+    """The puzzle of a level on calendar day `d`: pool[(d - first)], or None before the first day / after the last puzzle."""
+    n = (d - first).days
     p = level_pool(level)
-    return p[(day().toordinal() - back) % len(p)] if p else None
+    return p[n] if p and 0 <= n < len(p) else None
+
+
+def today_puzzle(level: str = "easy", back: int = 0) -> dict | None:
+    """The level's puzzle of today (back=0) or of `back` days ago, under the built-in first day."""
+    return puzzle_on(level, day() - timedelta(days=back), FIRST_DAY)
 
 
 def puzzle(level: str, back: int, cfg: dict) -> dict | None:
-    """The puzzle of a level `back` days ago under the admin's setting. With a start day (the owner's «شروع از همین الان»)
-    the first day is puzzle #1 and the pool turns from there; a day before the start has no puzzle. Without one: today_puzzle."""
-    start = cfg.get("start")
-    if not start:
+    """The puzzle of a level `back` days ago under the admin's setting (a start day moves the first day)."""
+    if not cfg.get("start"):
         return today_puzzle(level, back)
-    n = (day() - date.fromisoformat(start)).days - back
-    p = level_pool(level)
-    return p[n % len(p)] if p and n >= 0 else None
+    return puzzle_on(level, day() - timedelta(days=back), first_day(cfg))
 
 
 def archive_days(cfg: dict) -> int:
-    """How many past days the archive may show: at most ARCHIVE_DAYS, and never a day before the start."""
-    start = cfg.get("start")
-    if not start:
-        return ARCHIVE_DAYS
-    return max(0, min(ARCHIVE_DAYS, (day() - date.fromisoformat(start)).days))
+    """How many past days the archive may show: at most ARCHIVE_DAYS, and never a day before the first day."""
+    return max(0, min(ARCHIVE_DAYS, (day() - first_day(cfg)).days))
 
 
-def day_number(cfg: dict) -> int | None:
-    """«روز N» of the run since the start day (1 on the start day); None without a start."""
-    start = cfg.get("start")
-    return None if not start else (day() - date.fromisoformat(start)).days + 1
+def day_number(cfg: dict) -> int:
+    """«روز N» of the game since the first day (1 on the first day)."""
+    return (day() - first_day(cfg)).days + 1
+
+
+def days_left(cfg: dict) -> int:
+    """How many days AFTER today still have a puzzle in every level (negative: today has none in some level). The panel warns when low."""
+    return min(len(level_pool(lv)) for lv in LEVELS) - day_number(cfg)
 
 
 def price_of(level: str) -> int:

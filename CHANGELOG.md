@@ -1,3 +1,10 @@
+# server 1.99.0: the «کی کجا؟» puzzle of a day is fixed for ever (29 Nov 2026)
+
+- Before: the day's puzzle was `date mod pool size`, so adding puzzles (10 -> 17 per level, server 1.97.0) moved EVERY day's puzzle: a detective who had solved today's puzzle found a different, unsolved one, and the archive reshuffled. Not acceptable for a daily game.
+- Now: day n is always `pool[n-1]` counted from the first day (built-in 29 Nov 2026, or the day chosen with «شروع از همین الان»). Appending puzzles, a deploy or a restart never moves a day. After the last puzzle a day has no puzzle (the card stays hidden) instead of repeating an old one, so keep the pool ahead of the calendar: the admin card shows «روز N» and how many days after today still have a puzzle (red when 3 or fewer).
+- Puzzles must only ever be APPENDED to `puzzles.json` (never reordered or removed); the generator keeps its ids.
+- Server only: no app change, no migration. Deploy from the Liara panel. After the deploy today's easy/medium/hard are puzzle #1 (e001/m001/h001).
+
 # server 1.98.0: «مشکوک‌ها» card in the admin panel (29 Nov 2026)
 
 - Admin home, under the anti-cheat card: a new card «🕵 مشکوک‌ها». It shows clusters of accounts that solved a case within seconds, solves under 60 s or with very low depth, and solves far faster than the case median, with the detective's name, the case title and a «بن» button (the same ban as on the player page; banned accounts show «بن‌شده»). Window buttons: 24 hours / 3 days / 7 days.

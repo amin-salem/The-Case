@@ -7,13 +7,23 @@ import asyncio
 import pytest
 from sqlalchemy import delete
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 from app import db, kikoja
 from app.models import ConfigValue, KikojaRun
 from app.services import remote_config
 from .conftest import ADMIN, new_player
 from .test_difficulty_economy import balance, fund
+
+
+_REAL_DAY = kikoja.day
+TEST_DAY = date(2026, 12, 10)   # inside the first 17 days of the game: day 12, so the archive has its full 7 days
+
+
+@pytest.fixture(autouse=True)
+def frozen_day(monkeypatch):
+    """The puzzle of a day is fixed (FIRST_DAY + n), so a test must not depend on the real date: the pool ends 17 days after the first day."""
+    monkeypatch.setattr(kikoja, "day", lambda dt=None: TEST_DAY)
 
 
 @pytest.fixture(autouse=True)
@@ -158,7 +168,8 @@ def test_every_accepted_proof_is_sound_and_leaks_nothing_wrong():
                 assert all(by[i]["p"] != c["p"] for i in w)
 
 
-def test_levels_have_the_agreed_shape_and_the_day_turns_at_nine_in_the_morning():
+def test_levels_have_the_agreed_shape_and_the_day_turns_at_nine_in_the_morning(monkeypatch):
+    monkeypatch.setattr(kikoja, "day", _REAL_DAY)   # this test checks the real day rule with explicit moments
     from datetime import datetime
     from zoneinfo import ZoneInfo
     tz = ZoneInfo("Asia/Tehran")
@@ -170,12 +181,12 @@ def test_levels_have_the_agreed_shape_and_the_day_turns_at_nine_in_the_morning()
     assert kikoja.day(datetime(2026, 11, 26, 20, 59, tzinfo=tz)) == kikoja.day(datetime(2026, 11, 26, 21, 1, tzinfo=tz))   # 21:00 is NOT a turn
     assert kikoja.next_open(datetime(2026, 11, 26, 8, 0, tzinfo=tz)).isoformat().startswith("2026-11-26T09:00")
     assert kikoja.next_open(datetime(2026, 11, 26, 9, 0, tzinfo=tz)).isoformat().startswith("2026-11-27T09:00")
-    # a week of days gives a week of different puzzles on every level
+    # a week of days gives a week of different puzzles on every level (the real day rule, driven by the game clock)
     from datetime import timedelta
     for lv in kikoja.LEVELS:
         ids = []
         for d in range(7):
-            gameclock_now = datetime(2026, 11, 26, 12, 0, tzinfo=tz) + timedelta(days=d)
+            gameclock_now = datetime(2026, 12, 1, 12, 0, tzinfo=tz) + timedelta(days=d)
             from app import gameclock
             gameclock.set_clock(lambda n=gameclock_now: n)
             try:
@@ -428,7 +439,31 @@ async def test_an_old_paid_puzzle_opens_with_the_same_coins_once(client):
 
 
 # ---- the owner's start day (28 Nov 2026): «شروع از همین الان» makes today puzzle #1 -----------------------------------------------------
-def test_with_a_start_day_the_first_day_is_puzzle_one_and_the_archive_grows_from_there():
+def test_the_puzzle_of_a_calendar_day_is_fixed_for_ever():
+    """Day n is pool[n-1] whatever else changes: appending puzzles, a restart or a deploy never moves a day (28-29 Nov 2026)."""
+    for lv in kikoja.LEVELS:
+        pl = kikoja.level_pool(lv)
+        first = kikoja.FIRST_DAY
+        assert kikoja.puzzle_on(lv, first)["id"] == pl[0]["id"] and kikoja.puzzle_on(lv, first - timedelta(days=1)) is None
+        for n in range(len(pl)):
+            assert kikoja.puzzle_on(lv, first + timedelta(days=n))["id"] == pl[n]["id"]
+        assert kikoja.puzzle_on(lv, first + timedelta(days=len(pl))) is None      # no repeat: the day simply has no puzzle yet
+        assert kikoja.today_puzzle(lv)["id"] == pl[(TEST_DAY - first).days]["id"]
+
+
+def test_adding_puzzles_does_not_move_any_day(monkeypatch):
+    before = {lv: [kikoja.puzzle_on(lv, kikoja.FIRST_DAY + timedelta(days=n))["id"] for n in range(len(kikoja.level_pool(lv)))]
+              for lv in kikoja.LEVELS}
+    real = kikoja.level_pool
+    monkeypatch.setattr(kikoja, "level_pool", lambda lv: real(lv) + [{"id": f"{lv}-extra-{i}", "level": lv} for i in range(40)])
+    for lv in kikoja.LEVELS:
+        after = [kikoja.puzzle_on(lv, kikoja.FIRST_DAY + timedelta(days=n))["id"] for n in range(len(before[lv]))]
+        assert after == before[lv], lv
+        assert kikoja.today_puzzle(lv)["id"] == before[lv][(TEST_DAY - kikoja.FIRST_DAY).days]
+        assert kikoja.puzzle_on(lv, kikoja.FIRST_DAY + timedelta(days=len(before[lv])))["id"] == f"{lv}-extra-0"
+
+
+def test_a_start_day_moves_the_first_day_and_the_archive_grows_from_there():
     today = kikoja.day()
     for lv in kikoja.LEVELS:
         pl = kikoja.level_pool(lv)
@@ -437,12 +472,14 @@ def test_with_a_start_day_the_first_day_is_puzzle_one_and_the_archive_grows_from
         later = {"start": (today - timedelta(days=3)).isoformat()}
         assert kikoja.puzzle(lv, 0, later)["id"] == pl[3]["id"] and kikoja.puzzle(lv, 3, later)["id"] == pl[0]["id"]
         assert kikoja.puzzle(lv, 4, later) is None
-        far = {"start": (today - timedelta(days=len(pl) + 2)).isoformat()}                                   # the pool turns round
-        assert kikoja.puzzle(lv, 0, far)["id"] == pl[2]["id"]
+        far = {"start": (today - timedelta(days=len(pl) + 2)).isoformat()}                                   # past the last puzzle: none
+        assert kikoja.puzzle(lv, 0, far) is None
         assert kikoja.puzzle(lv, 0, {"start": (today + timedelta(days=2)).isoformat()}) is None             # a start in the future: not open yet
     assert kikoja.archive_days({"start": today.isoformat()}) == 0 and kikoja.day_number({"start": today.isoformat()}) == 1
     assert kikoja.archive_days({"start": (today - timedelta(days=30)).isoformat()}) == kikoja.ARCHIVE_DAYS
-    assert kikoja.archive_days({}) == kikoja.ARCHIVE_DAYS and kikoja.day_number({}) is None
+    assert kikoja.archive_days({}) == kikoja.ARCHIVE_DAYS and kikoja.day_number({}) == (TEST_DAY - kikoja.FIRST_DAY).days + 1
+    pool_len = min(len(kikoja.level_pool(lv)) for lv in kikoja.LEVELS)
+    assert kikoja.days_left({}) == pool_len - kikoja.day_number({}) >= 0
 
 
 def test_a_broken_start_in_the_config_is_ignored():
@@ -471,3 +508,15 @@ async def test_admin_start_restarts_the_game_and_keeps_the_start_when_the_audien
 async def test_admin_start_is_refused_while_the_game_is_public(client):
     await configure(client, "all")
     assert (await client.post("/admin/api/kikoja/start", headers=ADMIN)).status_code == 409
+
+
+async def test_a_day_without_a_puzzle_hides_the_game_and_the_panel_says_so(client, monkeypatch):
+    await configure(client)
+    t = await make_tester(client, "kk-end-1")
+    monkeypatch.setattr(kikoja, "day", lambda dt=None: kikoja.FIRST_DAY + timedelta(days=len(kikoja.level_pool("easy"))))
+    j = (await client.get("/v1/kikoja", headers=t["headers"])).json()
+    assert not j.get("visible") or not j.get("levels")
+    a = (await client.get("/admin/api/kikoja", headers=ADMIN)).json()
+    assert a["days_left"] < 0 and a["day_number"] == len(kikoja.level_pool("easy")) + 1
+    monkeypatch.setattr(kikoja, "day", lambda dt=None: TEST_DAY)
+    assert (await client.get("/admin/api/kikoja", headers=ADMIN)).json()["days_left"] >= 0
