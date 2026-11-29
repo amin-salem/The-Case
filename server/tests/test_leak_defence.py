@@ -319,12 +319,13 @@ async def test_suspicious_report_names_players_marks_the_banned_and_reads_a_long
         await s.execute(update(Player).where(Player.id == ps[0]["player_id"]).values(banned=True))
         await s.commit()
     day1 = (await client.get("/admin/suspicious-solves", headers=ADMIN)).json()
-    assert day1["window_hours"] == 24 and not [x for x in day1["clusters"] if x["case"] == "c043"]
+    mine_ids = {p["player_id"] for p in ps}
+    assert day1["window_hours"] == 24 and not [x for x in day1["clusters"] if mine_ids & set(x["player_ids"])]   # other tests leave rows too
     r = await client.get("/admin/suspicious-solves?days=3", headers=ADMIN)
     assert r.status_code == 200
     rep = r.json()
     assert rep["window_hours"] == 72
-    cl = [x for x in rep["clusters"] if x["case"] == "c043"]
+    cl = [x for x in rep["clusters"] if mine_ids & set(x["player_ids"])]
     assert len(cl) == 1 and len(cl[0]["players"]) == 6
     assert all(p["nickname"] for p in cl[0]["players"])
     assert {p["id"]: p["banned"] for p in cl[0]["players"]}[ps[0]["player_id"]] is True
