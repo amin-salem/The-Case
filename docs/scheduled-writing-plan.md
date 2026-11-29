@@ -1,5 +1,7 @@
 # Standing content-writing plan (Amin, 23 Oct 2026)
 
+
+> **DIFFICULTY OVERRIDE (Amin, 29 Nov 2026), applies to every nightly case from c105 on and wins over anything below or in the idea notes:** nightly cases are **hard (difficulty 4)**. A case whose publish date falls on a **Thursday or Friday night** MAY be medium (difficulty 3); medium is rare (never two in a row, at most one a week, a week with none is fine). Never 5 for a nightly case (5 is for weekend cases). If an idea's text asks for another difficulty, write it at 4 (or at 3 on a Thursday/Friday slot). Hard length 15-17 thousand characters of file, medium 8-10 thousand. See `docs/case-writing-rules.md` section 1.
 Amin's internet may be down for days, so content is written by scheduled sessions: **18 nightly sessions** (Sat, Sun, Mon, Tue,
 Thu, Fri for three weeks from Sat 24 Oct 2026; two cases each = 12 per week) and **3 weekend sessions** (Wednesdays 28 Oct,
 4 Nov, 11 Nov; one weekend case each, released Thursday 09:00). Stock when this was written: c001-c050 (last publish 17 Nov
