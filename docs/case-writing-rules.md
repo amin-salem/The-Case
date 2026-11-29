@@ -7,10 +7,11 @@ make people think the app is not good; **there must be no easy case.**
 
 ## 1. Difficulty
 - Nightly cases from **c095 on** (Amin, 26 Nov 2026; players found c048+ too hard, too long and hard to remember): difficulty **4 (hard)
-  about two nights in three, 3 (medium) about one in three, never 5**. Medium goes on Thursday/Friday nights (the weekend case is open),
-  and no two medium nights in a row. Length: hard about 15-17 thousand characters of file, medium about 8-10 thousand (c048-c094 are ~23
-  thousand). Shorter does not mean easier to guess: keep the clue chain (two or three cards combined, one strong false trail for
-  hard, one for medium) and cut padding, repeated descriptions and filler cards.
+  or 3 (medium), never 5**. **From c105 on (Amin, 29 Nov 2026): hard is the rule and medium is rare**: a case published on a
+  Thursday or Friday night (the weekend case is open) MAY be medium, every other night is hard, and never two medium nights in a
+  row (so at most one medium a week, and a week without any is fine). Length: hard about 15-17 thousand characters of file, medium
+  about 8-10 thousand (c048-c094 are ~23 thousand). Shorter does not mean easier to guess: keep the clue chain (two or three cards
+  combined, one strong false trail for hard, one for medium) and cut padding, repeated descriptions and filler cards.
 - Difficulty **5 (very hard) is only for weekend and big cases**; they keep their depth.
 - Older cases (c001-c094) are not renamed here; only the schedule listed in `docs/case-log.md` changes them.
 - No card gives the answer on its own. The culprit is only proven by **combining at least two cards**,

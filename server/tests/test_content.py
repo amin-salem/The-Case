@@ -27,6 +27,20 @@ def test_nightly_from_95_is_never_very_hard():
             assert c.data["difficulty"] in (3, 4), c.data["id"]
 
 
+def test_nightly_from_105_is_hard_and_medium_only_on_thursday_or_friday_nights():
+    # Amin, 29 Nov 2026: hard is the rule, medium is rare: only a Thursday/Friday night may be medium, never two in a row
+    nightly = sorted((c for c in content.all_cases() if c.number >= 105), key=lambda c: c.number)
+    prev_medium = False
+    for c in nightly:
+        d = c.data
+        medium = d["difficulty"] == 3
+        assert d["difficulty"] in (3, 4), d["id"]
+        if medium:
+            assert c.publish.weekday() in (3, 4), f"{d['id']}: medium only on a Thursday or Friday night"
+            assert not prev_medium, f"{d['id']}: two medium nights in a row"
+        prev_medium = medium
+
+
 def test_scenes_are_varied_and_known():
     scenes = Counter(c.data["scene"] for c in content.all_cases())
     assert set(scenes) <= content.SCENES
