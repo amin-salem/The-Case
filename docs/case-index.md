@@ -4,7 +4,7 @@ Run `python3 server/tools/case_index.py` after adding or changing a case. One li
 puzzle type, culprit slot and portrait that the last cases did NOT use, and to find the next free slot. It carries no clue text
 and no solution. Names are in `docs/case-names.md`.
 
-Nightly cases: 102 (last: c102 published 2027-01-08). Weekend cases: 13 (last: w013 published 2026-12-24). Story chapters: 1.
+Nightly cases: 106 (last: c106 published 2027-01-12). Weekend cases: 13 (last: w013 published 2026-12-24). Story chapters: 1.
 
 ## Nightly
 
@@ -112,6 +112,10 @@ c099 | 2027-01-05 | 4 | library | science | فهرست پیش از امانت | 
 c100 | 2027-01-06 | 4 | hotel | family | اتاقی که دو بار مرتب شد | s4 آرتین فراهی (خواهرزاده‌ی شوکت و یعقوب نوبهاری) | m_neutral_38_brownotch | 5 | 7 | batch3 idea #18, style S6, puzzle type 11, hotel / family, difficulty 4, شکل شب: ریزنشانه‌
 c101 | 2027-01-07 | 3 | desert | business | پاکتی که وزنش درست بود | s2 بهرام ایزدی (حسابدار و شریک شرکت) | m_neutral_52_reserve19 | 5 | 7 | batch3 idea #19, style S7, puzzle type 15, desert / business, difficulty 3, شکل شب: بازجوی
 c102 | 2027-01-08 | 4 | office | crime | امضاکننده‌ی پشت شیشه | s5 سمانه نیک‌اندیش (مدیر دفتر) | f_neutral_42_reserve16 | 5 | 9 | batch3 idea #20, style S2, puzzle type 16, office / crime, difficulty 4, شکل شب: شیءمحور
+c103 | 2027-01-09 | 4 | desert | science | چاهی که جواب نداد | s3 فریبرز صدیق (سرپرست ایستگاه) | m_neutral_56_angular | 5 | 9 | batch3 idea #21, style S3, puzzle type 13, desert / science, difficulty 4, شکل شب: غیبت‌مح
+c104 | 2027-01-10 | 4 | hospital | medical | تماس پیش از خداحافظی | s4 آزیتا دل‌آرا (معاون مرکز) | f_neutral_46_reserve18 | 5 | 10 | batch3 idea #22, style S6, puzzle type 5, hospital / medical, difficulty 4, شکل شب: ترتیب‌
+c105 | 2027-01-11 | 4 | theater | art | قالبی که در غبار گم شد | s2 جهانگیر شب‌افروز (کارگردان و بنیان‌گذار گروه) | m_neutral_51_reserve13 | 5 | 10 | -
+c106 | 2027-01-12 | 4 | villa_rain | family | پاکت مهرشده‌ی باران‌دخت | s1 رخساره صورتگر (صاحب‌خانه، دختر بزرگ خانواده) | f_old_countess | 5 | 9 | -
 
 ## Weekend
 
@@ -137,20 +141,20 @@ s01ch01 | هفت‌ستاره | bazaar_night | family
 
 ## Last ten nightly cases (a new case differs from all of these)
 
-- c093: scene harbor, category travel, culprit slot s1, type: batch3 idea #11, style S1, puzzle type 2, harbor / travel, difficulty 4 (idea said 5; lowe
-- c094: scene kitchen, category medical, culprit slot s3, type: batch3 idea #12, style S6, puzzle type 4, kitchen / medical, difficulty 5, شکل شب: ترتیب‌م
-- c095: scene tower, category business, culprit slot s4, type: batch3 idea #13, style S7, puzzle type 12, tower / business, difficulty 3, شکل شب: بازجویی
-- c096: scene museum, category art, culprit slot s2, type: batch3 idea #14, style S3, puzzle type 6, museum / art, difficulty 4, شکل شب: شیءمحور
 - c097: scene wedding, category travel, culprit slot s5, type: batch3 idea #15, style S4, puzzle type 13, wedding / travel, difficulty 4, شکل شب: غیبت‌مح
 - c098: scene snow_lodge, category crime, culprit slot s1, type: batch3 idea #16, style classic, puzzle type 7, snow_lodge / crime, difficulty 4, شکل شب: ت
 - c099: scene library, category science, culprit slot s3, type: batch3 idea #17, style S1, puzzle type 17, library / science, difficulty 4, شکل شب: سندمحو
 - c100: scene hotel, category family, culprit slot s4, type: batch3 idea #18, style S6, puzzle type 11, hotel / family, difficulty 4, شکل شب: ریزنشانه‌
 - c101: scene desert, category business, culprit slot s2, type: batch3 idea #19, style S7, puzzle type 15, desert / business, difficulty 3, شکل شب: بازجوی
 - c102: scene office, category crime, culprit slot s5, type: batch3 idea #20, style S2, puzzle type 16, office / crime, difficulty 4, شکل شب: شیءمحور
+- c103: scene desert, category science, culprit slot s3, type: batch3 idea #21, style S3, puzzle type 13, desert / science, difficulty 4, شکل شب: غیبت‌مح
+- c104: scene hospital, category medical, culprit slot s4, type: batch3 idea #22, style S6, puzzle type 5, hospital / medical, difficulty 4, شکل شب: ترتیب‌
+- c105: scene theater, category art, culprit slot s2, type: -
+- c106: scene villa_rain, category family, culprit slot s1, type: -
 
 ## Counts
 
-scenes: airport 5, bazaar_night 5, desert 5, harbor 7, hospital 6, hotel 5, kitchen 5, lab 7, library 7, museum 6, office 7, school 6, snow_lodge 6, subway 4, theater 6, tower 5, train 4, villa_rain 7, warehouse 5, wedding 7
-categories: art 19, business 18, crime 17, family 15, medical 13, science 15, travel 18
-culprit slots (nightly): s1 20, s2 21, s3 21, s4 19, s5 21
-difficulty (nightly): 2 2, 3 6, 4 54, 5 40
+scenes: airport 5, bazaar_night 5, desert 6, harbor 7, hospital 7, hotel 5, kitchen 5, lab 7, library 7, museum 6, office 7, school 6, snow_lodge 6, subway 4, theater 7, tower 5, train 4, villa_rain 8, warehouse 5, wedding 7
+categories: art 20, business 18, crime 17, family 16, medical 14, science 16, travel 18
+culprit slots (nightly): s1 21, s2 22, s3 22, s4 20, s5 21
+difficulty (nightly): 2 2, 3 6, 4 58, 5 40

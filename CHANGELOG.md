@@ -1,3 +1,8 @@
+# server 1.101.0: nightly cases c105, c106 (29 Nov 2026)
+
+- c105 «قالبی که در غبار گم شد» publishes 2027-01-11, c106 «پاکت مهرشده‌ی باران‌دخت» publishes 2027-01-12 (batch 3 ideas 23, 24; both hard, difficulty 4), with notification teasers.
+- Server content only: no app change, no migration. Deploy from the Liara panel.
+
 # server 1.100.0: «کی کجا؟» step log and report in the admin panel (29 Nov 2026)
 
 - Every step of a detective is one row in the existing `events` table (no new table, no migration), written by the server: `kj_card` (saw the home card, once per 10 min per worker), `kj_view` (opened a level), `kj_unlock`, `kj_hint`, `kj_wrong` (with the step: دزد/دروغ/تناقض/شاهد, and the mistake number), `kj_solve` (stars, seconds, mistakes, hints, reward), `kj_fail`, `kj_reopen`. Each row has level, puzzle, archive day and `t` = seconds since the first look. The answer is never logged. A broken log never breaks the game (fail open).

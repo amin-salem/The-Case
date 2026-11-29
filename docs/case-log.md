@@ -596,3 +596,14 @@ Opus fixers applied the audit findings (key facts into cards, one meaning per wo
 - Some first names repeat much older cases (none from c085-c102).
 - Length: both about the size of c102 (hard).
 
+### 2026-11-29 nightly (Sonnet coordinator, Opus writer): c105, c106 from batch 3 (ideas 23, 24)
+
+| case | publish | type | culprit | blind test |
+|---|---|---|---|---|
+| c105 «قالبی که در غبار گم شد» | 2027-01-11 | batch3 idea #23, style S7, puzzle type 14, theater / art, difficulty 4, شکل شب: ریزنشانه‌محور | s2 جهانگیر شب‌افروز | seven runs: 3, 3 (buckle direction fixed), 3 (chain rewritten), 4, 3 (hardened), then 4; final run 93%, no single card or tool line decides; last small error fixes not retested |
+| c106 «پاکت مهرشده‌ی باران‌دخت» | 2027-01-12 | batch3 idea #24, style S5, puzzle type 3b, villa_rain / family, difficulty 4, شکل شب: سندمحور | s1 رخساره صورتگر | seven runs: 2, 3, 3 (chain rewritten), 3, 3.5, 3 (hardened), then 4; final run 97%, no single card or tool line decides; last two small wording edits not retested |
+
+- Plans: docs/reviews/c105-plan.md, c106-plan.md (all fix rounds listed there). Ideas said difficulty 5; written at 4 (both Monday/Tuesday).
+- Titles changed: «گرد روی بند کیف» named the deciding clue; «وارثی که شکایت نکرد» pointed at the culprit.
+- Name changes: ترگل پاکزاد -> ترگل آیین‌دار, جهانگیر سپهر -> جهانگیر شب‌افروز, سوسن شریفی -> آتوسا مهرگان; فرخنده پورمهر -> رخساره صورتگر, اورنگ دادرس -> اورنگ صورتگر, نیلوفر آذری -> آیسان صورتگر, هامون نیک‌سرشت -> هامون کاردان, مهری روشن‌دل -> مهری شیرین‌کار.
+- Length: c105 about 21k characters and c106 about 19.6k, above the 15-17k hard target (the extra is the facts that close the other suspects).

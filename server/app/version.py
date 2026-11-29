@@ -18,7 +18,8 @@
 # server 1.98.0: «مشکوک‌ها» card in the admin panel (29 Nov 2026)
 # server 1.99.0: the puzzle of a «کی کجا؟» day is fixed for ever (29 Nov 2026)
 # server 1.100.0: «کی کجا؟» step log + report in the admin panel (29 Nov 2026)
-VERSION = "1.100.0"
+# server 1.101.0: nightly cases c105, c106 (29 Nov 2026)
+VERSION = "1.101.0"
 # server 1.82.0: weekend case w011 (20 Nov 2026)
 # server 1.81.0: «آخر هفته» tag on the weekly board (20 Nov 2026)
 # server 1.80.0: weekend case w010 (20 Nov 2026)
