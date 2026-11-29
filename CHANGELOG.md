@@ -1,3 +1,9 @@
+# server 1.98.0: «مشکوک‌ها» card in the admin panel (29 Nov 2026)
+
+- Admin home, under the anti-cheat card: a new card «🕵 مشکوک‌ها». It shows clusters of accounts that solved a case within seconds, solves under 60 s or with very low depth, and solves far faster than the case median, with the detective's name, the case title and a «بن» button (the same ban as on the player page; banned accounts show «بن‌شده»). Window buttons: 24 hours / 3 days / 7 days.
+- `GET /admin/suspicious-solves?days=1..7` (default 1): the list rows now carry `nickname`, `title` and `banned`; clusters carry `players`. Flags only, never an automatic ban. Read-only, bounded (5000 solves, lists cut to 50).
+- Server only: no app change, no migration. Deploy from the Liara panel.
+
 # server 1.97.0: «کی کجا؟» 17 puzzles per level (29 Nov 2026)
 
 - Seven new puzzles on every level (e011-e017, m011-m017, h011-h017): 17 nights before the pool turns round (was 10). The first 30 puzzles are unchanged.

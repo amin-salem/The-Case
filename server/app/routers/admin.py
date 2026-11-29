@@ -151,10 +151,10 @@ async def cheat_report(days: int = Query(7, ge=1, le=60), session: AsyncSession 
 
 
 @router.get("/suspicious-solves")
-async def suspicious_solves(session: AsyncSession = Depends(get_session)):
-    """Last 24 h: solves with very low depth, solves far faster than the case median, clusters of accounts solving
+async def suspicious_solves(days: int = Query(1, ge=1, le=7), session: AsyncSession = Depends(get_session)):
+    """Last 1-7 days (default 24 h): solves with very low depth, solves far faster than the case median, clusters of accounts solving
     within seconds after a quiet period. Flags only, never an automatic ban."""
-    return await cheatreport.suspicious_solves(session)
+    return await cheatreport.suspicious_solves(session, hours=days * 24)
 
 
 @router.post("/cheat-report/weekly")

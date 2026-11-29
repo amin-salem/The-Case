@@ -126,15 +126,17 @@ def find_clusters(times: list[tuple[datetime, str]]) -> list[list[tuple[datetime
     return out
 
 
-async def suspicious_solves(session: AsyncSession, now: datetime | None = None) -> dict:
+async def suspicious_solves(session: AsyncSession, now: datetime | None = None, hours: int = 24) -> dict:
     now = now or utcnow()
-    since = now - timedelta(hours=24)
+    hours = max(1, min(int(hours), 24 * 7))
+    since = now - timedelta(hours=hours)
     st = get_settings()
     rows = (await session.execute(
         select(CaseProgress, Player.nickname).join(Player, Player.id == CaseProgress.player_id)
         .where(CaseProgress.solved.is_(True), CaseProgress.finished_at >= since, CaseProgress.finished_at <= now)
         .order_by(CaseProgress.finished_at.asc()).limit(MAX_ROWS))).all()
     cases = {c.id: c for c in content.all_cases()}
+    nicks = {cp.player_id: nick for cp, nick in rows}
 
     # 1. very low depth (the app reported it, and it is under the thresholds, or there was almost no active time)
     low = []
@@ -151,7 +153,8 @@ async def suspicious_solves(session: AsyncSession, now: datetime | None = None) 
             why = "active_time"
         if why:
             low.append({"player_id": cp.player_id, "case": cp.case_id, "why": why, "evidence": d["evidence"],
-                        "questions": d["questions"], "active_seconds": d["active"], "ranked": bool(cp.ranked)})
+                        "questions": d["questions"], "active_seconds": d["active"], "ranked": bool(cp.ranked),
+                        "nickname": nick, "title": c.data.get("title")})
 
     # 2. far faster than the median of the same case
     by_case: dict[str, list[CaseProgress]] = {}
@@ -166,7 +169,8 @@ async def suspicious_solves(session: AsyncSession, now: datetime | None = None) 
         for cp in items:
             a = cp.active_seconds or 0
             if 0 < a <= med * FAST_RATIO:
-                fast.append({"player_id": cp.player_id, "case": cid, "active_seconds": a, "median": int(med)})
+                fast.append({"player_id": cp.player_id, "case": cid, "active_seconds": a, "median": int(med),
+                             "nickname": nicks.get(cp.player_id)})
 
     # 3. clusters of accounts solving within seconds after a quiet period
     clusters = []
@@ -174,9 +178,19 @@ async def suspicious_solves(session: AsyncSession, now: datetime | None = None) 
         for g in find_clusters([(cp.finished_at, cp.player_id) for cp in items]):
             span = int((g[-1][0] - g[0][0]).total_seconds())
             clusters.append({"case": cid, "accounts": len(g), "span_seconds": span, "from": ts(g[0][0]),
-                             "player_ids": [pid for _, pid in g[:10]]})
+                             "player_ids": [pid for _, pid in g[:10]],
+                             "players": [{"id": pid, "nickname": nicks.get(pid)} for _, pid in g[:10]]})
             slog.info("suspicious_cluster case=%s accounts=%d span=%ds", cid, len(g), span)
     clusters.sort(key=lambda x: -x["accounts"])
 
-    return {"window_hours": 24, "solves_read": len(rows), "low_depth": low[:LIST_LIMIT], "far_faster": fast[:LIST_LIMIT],
-            "clusters": clusters[:LIST_LIMIT], "note": "flags only; ban with POST /admin/players/{id}/ban"}
+    low, fast, clusters = low[:LIST_LIMIT], fast[:LIST_LIMIT], clusters[:LIST_LIMIT]
+    # who is already banned: the panel shows «بن‌شده» instead of a ban button (one bounded query, the lists are cut above)
+    ids = {x["player_id"] for x in low} | {x["player_id"] for x in fast} | {p["id"] for c in clusters for p in c["players"]}
+    banned = set((await session.execute(select(Player.id).where(Player.id.in_(ids), Player.banned.is_(True)))).scalars()) if ids else set()
+    for x in low + fast:
+        x["banned"] = x["player_id"] in banned
+    for c in clusters:
+        for p in c["players"]:
+            p["banned"] = p["id"] in banned
+    return {"window_hours": hours, "solves_read": len(rows), "low_depth": low, "far_faster": fast,
+            "clusters": clusters, "note": "flags only; ban with POST /admin/players/{id}/ban"}

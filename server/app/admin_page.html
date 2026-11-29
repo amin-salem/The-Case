@@ -321,6 +321,43 @@ async function acRestoreRun(dry) {
   }
   throw new Error('خیلی طول کشید؛ دوباره بزن (کار انجام‌شده سر جایش می‌ماند)');
 }
+
+// suspicious solves card (29 Nov 2026): flags only, the ban button is the same as on the player page
+function susRow(x, kind) {
+  const who = `<a href="#" class="plink" data-p="${esc(x.player_id)}">${esc(x.nickname || String(x.player_id).slice(0, 6))}</a>`;
+  const ban = x.banned ? '<span class="tag banned">بن‌شده</span>' : `<button class="susban" data-p="${esc(x.player_id)}" data-n="${esc(x.nickname || '')}">بن</button>`;
+  const why = kind === 'low' ? (x.why === 'depth' ? `عمق کم (مدرک ${num(x.evidence)} · سؤال ${num(x.questions)})` : 'زمان خیلی کم') : `میانه‌ی همین پرونده ${num(x.median)} ث`;
+  return `<tr><td>${who}</td><td>${esc(x.title || x.case)}</td><td class="num">${num(x.active_seconds)} ث</td><td>${why}</td><td>${ban}</td></tr>`;
+}
+function susHtml(r) {
+  const tbl = (rows, kind) => rows.length ? `<div class="scroll"><table><tr><th>کارآگاه</th><th>پرونده</th><th>زمان فعال</th><th>چرا</th><th></th></tr>${rows.map(x => susRow(x, kind)).join('')}</table></div>` : '<p class="muted">موردی نیست.</p>';
+  const cl = r.clusters.length ? r.clusters.map(c => `<div class="box"><b>${esc(c.case)}</b> · ${num(c.accounts)} حساب در ${num(c.span_seconds)} ثانیه<div class="scroll"><table><tr><th>کارآگاه</th><th></th></tr>${c.players.map(p => `<tr><td><a href="#" class="plink" data-p="${esc(p.id)}">${esc(p.nickname || String(p.id).slice(0, 6))}</a></td><td>${p.banned ? '<span class="tag banned">بن‌شده</span>' : `<button class="susban" data-p="${esc(p.id)}" data-n="${esc(p.nickname || '')}">بن</button>`}</td></tr>`).join('')}</table></div></div>`).join('') : '<p class="muted">خوشه‌ای نیست.</p>';
+  return `<p class="muted">${num(r.solves_read)} حل در ${num(r.window_hours)} ساعت اخیر بررسی شد. فقط نشانه می‌دهد؛ بن را خودت می‌زنی.</p>
+  <h4>خوشه‌ی حساب‌ها (چند حساب با فاصله‌ی چند ثانیه)</h4>${cl}
+  <h4>حل‌های زیر ۶۰ ثانیه یا با عمق کم (${num(r.low_depth.length)})</h4>${tbl(r.low_depth, 'low')}
+  <h4>خیلی سریع‌تر از میانه‌ی همان پرونده (${num(r.far_faster.length)})</h4>${tbl(r.far_faster, 'fast')}`;
+}
+function susCard() {
+  return `<details class="acwrap" id="suscard"><summary>🕵 مشکوک‌ها · حل‌های عجیب و خوشه‌ی حساب‌ها</summary><div class="ac"><div class="row"><button class="susrange on" data-d="1">۲۴ ساعت</button><button class="susrange" data-d="3">۳ روز</button><button class="susrange" data-d="7">۷ روز</button></div><div id="susbox"><p class="muted">باز کن تا بخوانم…</p></div></div></details>`;
+}
+function susWire() {
+  const card = $('#suscard'); if (!card) return;
+  let days = 1;
+  const load = async () => {
+    const box = $('#susbox'); box.innerHTML = '<p class="muted">در حال خواندن…</p>';
+    try {
+      const r = await api('/admin/suspicious-solves?days=' + days);
+      box.innerHTML = susHtml(r);
+      box.querySelectorAll('a.plink').forEach(a => a.onclick = e => { e.preventDefault(); go('players', {id: a.dataset.p}); });
+      box.querySelectorAll('button.susban').forEach(b => b.onclick = async () => {
+        if (!(await ask('بن «' + (b.dataset.n || b.dataset.p) + '»؟'))) return;
+        try { await api(`/admin/players/${b.dataset.p}/ban`, {method: 'POST', body: JSON.stringify({banned: true})}); note('بن شد'); await load(); } catch (e) { note(e.message); }
+      });
+    } catch (e) { box.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; }
+  };
+  card.addEventListener('toggle', () => { if (card.open && !card.dataset.loaded) { card.dataset.loaded = '1'; load(); } });
+  card.querySelectorAll('.susrange').forEach(b => b.onclick = () => { days = +b.dataset.d; card.querySelectorAll('.susrange').forEach(x => x.classList.toggle('on', x === b)); load(); });
+}
 function acWire() {
   const btn = $('#acrestore'); if (!btn) return;
   btn.onclick = async () => {
@@ -359,13 +396,13 @@ const VIEWS = {
     const promoLine = pi ? `<div class="hcard"><h3>🎁 رایگان‌کردن «${esc(pi.title || pi.case_id)}» (${pi.state === 'open' ? 'باز' : 'تمام‌شده'})</h3><p>در ${num(pi.hours)} ساعت: <b>${num(pi.signups)}</b> ثبت‌نام (همان مدت قبل‌تر: ${num(pi.signups_before)}) · <b>${num(pi.opened)}</b> نفر رایگان بازش کردند · ${num(pi.solved)} حل · ${num(pi.buyers)} خریدار سکه. <a href="#" id="qpromo">جزئیات همه‌ی پنجره‌ها</a></p></div>` : '';
     const q = dup ? `امتحان‌کننده ${num(dup.tried)} · نصب بدون پرونده ${num(dup.empty)} · تکراری ${num(dup.duplicate)} · تستر/بن ${num(dup.excluded)} · سکه‌ی در گردش ${num(t.coins_in_circulation)}` : '';
     const src = d.install_sources ? `نصب از: بازار ${num(d.install_sources.bazaar)} · مایکت ${num(d.install_sources.myket)} · مستقیم/نامشخص ${num(d.install_sources.other)}` : '';
-    m.innerHTML = acw + `<div class="quick"><button class="${pend ? 'hot' : ''}" id="qc">نظرهای در انتظار (${num(pend)})</button><button id="qm">پیام / هدیه به همه</button><button id="qp">بازیکن‌ها</button></div>` +
+    m.innerHTML = acw + susCard() + `<div class="quick"><button class="${pend ? 'hot' : ''}" id="qc">نظرهای در انتظار (${num(pend)})</button><button id="qm">پیام / هدیه به همه</button><button id="qp">بازیکن‌ها</button></div>` +
       `<h2>امروز تا الان <span class="muted" style="font-size:13px;font-weight:400">به وقت تهران</span></h2><div class="cards">${kpi('ثبت‌نام جدید', 'new', '#e0a526')}${kpi('بازیکن فعال', 'active', '#5dae7e')}${kpi('پرونده باز شد', 'opened', '#8ab4f8')}${kpi('پرونده حل شد', 'solved', '#5dae7e')}${kpi('خرید موفق', 'purchases', '#e0a526')}</div>` +
       (dup ? `<div class="cards">${card(dup.real, 'کارآگاه واقعی', '🕵️', '#5dae7e')}${card(dup.real_active_7d, 'واقعیِ فعال ۷ روز', '⚡', '#8ab4f8')}${card(t.active_24h, 'فعال ۲۴ ساعت', '📅', '#e0a526')}</div><p class="muted">${q} · <a href="#" id="qdup">فهرست بازیکن‌ها بر اساس گروه</a></p>` : '') + promoLine +
       (days.length ? chart('بازیکن‌های فعال در روز', days, 'active', '#5dae7e') + chart('ثبت‌نام جدید', days, 'new', '#e0a526') + '<details class="more"><summary>نمودار حل‌شده‌ها و خریدها</summary>' + chart('پرونده‌ی حل‌شده', days, 'solved', '#8ab4f8') + chart('خرید موفق', days, 'purchases', '#e0a526') + '</details>' : '') +
       (src ? `<p class="muted">${src}. نسخه‌ی برنامه‌ی بازیکن‌ها در تب «سلامت» است.</p>` : '');
 
-    acWire();
+    acWire(); susWire();
     $('#qc').onclick = () => go('comments'); $('#qm').onclick = () => giftDialog(null, 'همه‌ی بازیکن‌ها'); $('#qp').onclick = () => go('players');
     const qpr = $('#qpromo'); if (qpr) qpr.onclick = e => { e.preventDefault(); go('cases'); };
     const qd = $('#qdup'); if (qd) qd.onclick = e => { e.preventDefault(); VIEWS._pq = Object.assign(VIEWS._pq || {q: '', sort: 'last_seen', banned: false}, {segment: 'real'}); go('players'); };

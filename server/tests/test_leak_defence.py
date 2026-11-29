@@ -305,6 +305,35 @@ async def test_suspicious_report_flags_and_never_bans(client, clock, caplog):
     assert (await client.get("/admin/suspicious-solves")).status_code in (401, 403)
 
 
+async def test_suspicious_report_names_players_marks_the_banned_and_reads_a_longer_window(client, clock):
+    """The panel card (29 Nov 2026): nicknames and titles next to every row, «بن‌شده» for banned accounts, a 1-7 day window."""
+    c = content.by_id("c043")
+    clock(night("c043"))
+    now = utcnow()
+    ps = [await new_player(client, f"srn-{i}", aged=True) for i in range(6)]
+    async with db.SessionLocal() as s:
+        for i, p in enumerate(ps):   # two days ago: outside the default 24 h, inside 3 days
+            s.add(CaseProgress(player_id=p["player_id"], case_id=c.id, solved=True, stars=3, ranked=True, was_daily=True,
+                               finished_at=now - timedelta(hours=40) + timedelta(seconds=5 * i), active_seconds=10,
+                               cards_opened=[], questions_asked=[]))
+        await s.execute(update(Player).where(Player.id == ps[0]["player_id"]).values(banned=True))
+        await s.commit()
+    day1 = (await client.get("/admin/suspicious-solves", headers=ADMIN)).json()
+    assert day1["window_hours"] == 24 and not [x for x in day1["clusters"] if x["case"] == "c043"]
+    r = await client.get("/admin/suspicious-solves?days=3", headers=ADMIN)
+    assert r.status_code == 200
+    rep = r.json()
+    assert rep["window_hours"] == 72
+    cl = [x for x in rep["clusters"] if x["case"] == "c043"]
+    assert len(cl) == 1 and len(cl[0]["players"]) == 6
+    assert all(p["nickname"] for p in cl[0]["players"])
+    assert {p["id"]: p["banned"] for p in cl[0]["players"]}[ps[0]["player_id"]] is True
+    assert sum(p["banned"] for p in cl[0]["players"]) == 1
+    row = next(x for x in rep["low_depth"] if x["player_id"] == ps[1]["player_id"])
+    assert row["nickname"] and row["title"] and row["banned"] is False
+    assert (await client.get("/admin/suspicious-solves?days=8", headers=ADMIN)).status_code == 422
+
+
 def test_draw_is_off_by_default():
     from app.config import Settings
     assert Settings.model_fields["daily_draw_enabled"].default is False
