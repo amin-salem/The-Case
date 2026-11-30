@@ -607,3 +607,14 @@ Opus fixers applied the audit findings (key facts into cards, one meaning per wo
 - Titles changed: «گرد روی بند کیف» named the deciding clue; «وارثی که شکایت نکرد» pointed at the culprit.
 - Name changes: ترگل پاکزاد -> ترگل آیین‌دار, جهانگیر سپهر -> جهانگیر شب‌افروز, سوسن شریفی -> آتوسا مهرگان; فرخنده پورمهر -> رخساره صورتگر, اورنگ دادرس -> اورنگ صورتگر, نیلوفر آذری -> آیسان صورتگر, هامون نیک‌سرشت -> هامون کاردان, مهری روشن‌دل -> مهری شیرین‌کار.
 - Length: c105 about 21k characters and c106 about 19.6k, above the 15-17k hard target (the extra is the facts that close the other suspects).
+
+### 2026-11-30 nightly (Sonnet coordinator, Opus writer): c107, c108 from batch 3 (ideas 25, 26)
+
+| case | publish | type | culprit | blind test |
+|---|---|---|---|---|
+| c107 «دفتر خاطره‌های واگن چهار» | 2027-01-13 | batch 3 idea #25, style S4, puzzle type 1, train / travel, difficulty 4, شکل شب: بازجویی‌محور | s5 جهان‌بخش فروزش | five runs: 2.5, 3, 3-3.5, 3, then 3.5; final run 96%, no single card or tool line decides; last small fixes not retested |
+| c108 «کیف دوخت‌خورده» | 2027-01-14 | batch 3 idea #26, style کلاسیک, puzzle type 9, bazaar_night / crime, difficulty 3, شکل شب: شیءمحور | s4 یزدان شهریاری | four runs: 2.5, 2 (chain rewritten), 2.5, then 3; final run 93%, no single card or tool line decides; last small error fixes not retested |
+
+- Plans: docs/reviews/c107-plan.md, c108-plan.md (all fix rounds listed there). c107 is the light-comedy idea (stays 4); c108 is the Thursday medium (idea said 5).
+- Name changes: پوران -> زرین‌تاج خوش‌نشان, کامیار -> جهان‌بخش فروزش, پگاه وفادار -> غزل سپیدبخت, رادین -> آروین خجسته‌مهر, فریبا مهرآسا -> شهره سرچشمه; شیرین رهنورد -> کیمیا لاجوردی, بامداد دادفر -> فرزین برازنده, گلناز پارسامهر -> هانیه برازنده, هرمز کیانی -> یزدان شهریاری, سروش افراسیابی -> سپند مینایی.
+- Length: both above target (c107 about 18k characters, c108 about 13k for a medium).

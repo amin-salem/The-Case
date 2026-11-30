@@ -1,3 +1,8 @@
+# server 1.102.0: nightly cases c107, c108 (30 Nov 2026)
+
+- c107 «دفتر خاطره‌های واگن چهار» publishes 2027-01-13 (batch 3 idea 25, hard, difficulty 4), c108 «کیف دوخت‌خورده» publishes 2027-01-14 (batch 3 idea 26, medium, difficulty 3), with notification teasers.
+- Server content only: no app change, no migration. Deploy from the Liara panel.
+
 # server 1.101.0: nightly cases c105, c106 (29 Nov 2026)
 
 - c105 «قالبی که در غبار گم شد» publishes 2027-01-11, c106 «پاکت مهرشده‌ی باران‌دخت» publishes 2027-01-12 (batch 3 ideas 23, 24; both hard, difficulty 4), with notification teasers.
