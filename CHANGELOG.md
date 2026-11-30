@@ -1,3 +1,9 @@
+# server 1.103.0: «کی کجا؟» 30 puzzles per level (1 Dec 2026)
+
+- 13 new puzzles per level (e018-e030, m018-m030, h018-h030), appended; the first 17 of each level are byte for byte the same, so no day moves. A test freezes them.
+- Day n is `pool[n-1]` from 29 Nov 2026: with 30 puzzles the last day with a puzzle is 28 Dec 2026 (its puzzles stay until 29 Dec 09:00 Tehran), unless the start day was moved in the admin panel.
+- Server content only: no app change, no migration. Deploy from the Liara panel.
+
 # server 1.102.0: nightly cases c107, c108 (30 Nov 2026)
 
 - c107 «دفتر خاطره‌های واگن چهار» publishes 2027-01-13 (batch 3 idea 25, hard, difficulty 4), c108 «کیف دوخت‌خورده» publishes 2027-01-14 (batch 3 idea 26, medium, difficulty 3), with notification teasers.

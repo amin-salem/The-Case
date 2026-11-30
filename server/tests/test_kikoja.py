@@ -17,12 +17,12 @@ from .test_difficulty_economy import balance, fund
 
 
 _REAL_DAY = kikoja.day
-TEST_DAY = date(2026, 12, 10)   # inside the first 17 days of the game: day 12, so the archive has its full 7 days
+TEST_DAY = date(2026, 12, 10)   # inside the pool: day 12, so the archive has its full 7 days
 
 
 @pytest.fixture(autouse=True)
 def frozen_day(monkeypatch):
-    """The puzzle of a day is fixed (FIRST_DAY + n), so a test must not depend on the real date: the pool ends 17 days after the first day."""
+    """The puzzle of a day is fixed (FIRST_DAY + n), so a test must not depend on the real date: the pool ends 30 days after the first day."""
     monkeypatch.setattr(kikoja, "day", lambda dt=None: TEST_DAY)
 
 
@@ -126,7 +126,7 @@ def true_of(s, paths):
 def test_every_pooled_puzzle_has_one_thief_and_one_lie():
     pool = kikoja.pool()
     assert {lv: [p['id'] for p in pool if p['level'] == lv] for lv in kikoja.LEVELS} == {
-        lv: [f"{lv[0]}{i:03d}" for i in range(1, 18)] for lv in kikoja.LEVELS}      # 17 nights per level, in this order
+        lv: [f"{lv[0]}{i:03d}" for i in range(1, 31)] for lv in kikoja.LEVELS}      # 30 nights per level, in this order
     assert len({p['title'] for p in pool}) == len(pool)
     assert len({p['id'] for p in pool}) == len(pool)
     for pz in pool:
@@ -149,6 +149,76 @@ def test_the_first_ten_puzzles_of_each_level_never_change():
     first = [p for p in kikoja.pool() if int(p["id"][1:]) <= 10]
     digest = hashlib.sha256(json.dumps(first, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     assert len(first) == 30 and digest == "b1b9097f639fb7c4ee19010957d202767151897fa54c77aa431bd26e7df9b221"
+
+
+# Day n of a level is pool[n-1] for ever: the first 17 nights (shipped 29 Nov 2026) are frozen, ids, order and every byte of content.
+FROZEN_FIRST_17 = {
+    "easy": "071335bbbc5d3f7cb17918d2c26dc016c23caa05ee22483000a03f108d30aeef",
+    "medium": "d13a05015d09c8a72d3c10727cc55f51ac1c6395cc4c9d2901aa6b7fc48607fa",
+    "hard": "7cca91704b2b00fe664b0ab7aa9588ac5d74ea39a45929d3d731f2796c2dcfe0",
+}
+
+
+def test_the_first_seventeen_days_of_each_level_are_frozen():
+    import hashlib
+    import json
+    for lv in kikoja.LEVELS:
+        first = kikoja.level_pool(lv)[:17]
+        assert [p["id"] for p in first] == [f"{lv[0]}{i:03d}" for i in range(1, 18)]
+        digest = hashlib.sha256(json.dumps(first, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+        assert digest == FROZEN_FIRST_17[lv], lv
+
+
+def test_the_pool_only_ever_grows_at_the_end_compared_with_main():
+    """Whatever main has must be the beginning of each level here (append only). Skipped where origin/main is not fetched."""
+    import json
+    import subprocess
+    try:
+        r = subprocess.run(["git", "show", "origin/main:server/app/content/kikoja/puzzles.json"], cwd=kikoja.POOL.parent,
+                           capture_output=True, check=False)
+    except OSError:
+        pytest.skip("no git here")
+    if r.returncode != 0:
+        pytest.skip("origin/main is not fetched in this checkout")
+    main = json.loads(r.stdout.decode("utf-8"))
+    for lv in kikoja.LEVELS:
+        old = [p for p in main if p["level"] == lv]
+        assert kikoja.level_pool(lv)[:len(old)] == old, lv
+
+
+def test_no_night_is_repeated_and_the_new_nights_are_spread():
+    import json
+    pool = kikoja.pool()
+    nights = {(p["story"], tuple(c[0] for c in p["cast"])) for p in pool}
+    assert len(nights) == len(pool)
+    assert len({json.dumps(p["S"], sort_keys=True) for p in pool}) == len(pool)
+    assert len({p["story"] for p in pool}) == len(pool)
+    for lv in kikoja.LEVELS:
+        new = kikoja.level_pool(lv)[17:]
+        thieves = [p["cast"][p["answer"]["thief"]][0] for p in new]
+        roles = [p["cast"][p["answer"]["thief"]][1] for p in new]
+        assert max(thieves.count(x) for x in thieves) <= 2 and max(roles.count(x) for x in roles) <= 3, lv
+        assert all(a != b for a, b in zip(thieves, thieves[1:])), lv
+
+
+def test_quality_of_the_later_nights():
+    """From night 11 on the thief never just denies having been near the room; medium and hard always need a witness."""
+    for lv in kikoja.LEVELS:
+        for p in kikoja.level_pool(lv)[10:]:
+            lie = next(s for s in p["S"] if s["id"] == p["answer"]["lie"])
+            assert not (lie["kind"] == "never" and lie["r"] == p["target"]), p["id"]
+            if lv != "easy":
+                assert all(w for w in p["answer"]["cons"].values()), p["id"]
+        for p in kikoja.level_pool(lv):
+            a = p["answer"]
+            assert a["thief"] in a["hints"]["pair"] and len(set(a["hints"]["pair"])) == 2, p["id"]
+            assert 0 <= a["hints"]["time"] < p["T"], p["id"]
+
+
+def test_the_last_night_is_day_thirty():
+    for lv in kikoja.LEVELS:
+        assert kikoja.puzzle_on(lv, date(2026, 12, 28))["id"] == f"{lv[0]}030"
+        assert kikoja.puzzle_on(lv, date(2026, 12, 29)) is None
 
 
 def test_every_accepted_proof_is_sound_and_leaks_nothing_wrong():
@@ -391,7 +461,7 @@ async def test_admin_numbers_count_levels_and_unlocks(client):
     j = (await client.get("/admin/api/kikoja", headers=ADMIN)).json()
     st = j["stats"]
     assert st["by_level"]["easy"]["solved"] == 1 and st["by_level"]["medium"]["unlocked"] == 1 and st["coins_unlock"] - before == 30
-    assert st["by_level"]["hard"]["puzzles"] == 17 and st["by_level"]["hard"]["today"].startswith("h")
+    assert st["by_level"]["hard"]["puzzles"] == 30 and st["by_level"]["hard"]["today"].startswith("h")
 
 
 # ---- the archive (Amin, 25 Nov 2026): the last 7 days, same rules, no coins back for the free level -----------------------------------
