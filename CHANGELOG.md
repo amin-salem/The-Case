@@ -1,3 +1,8 @@
+# server 1.107.0: nightly cases c109, c110 (1 Dec 2026)
+
+- c109 «نامه‌ای که پست نشد» publishes 2027-01-15, c110 «تخت رو به پنجره» publishes 2027-01-16 (batch 3 ideas 27, 28; both hard, difficulty 4), with notification teasers.
+- Server content only: no app change, no migration. Deploy from the Liara panel.
+
 # server 1.106.0 + app 1.54.0+109: «کی کجا؟» variety, portraits per puzzle, daily mission (1 Dec 2026)
 
 - Puzzles 5-30 of every level are redrawn (puzzles 1-4 are byte for byte the same). Every level now uses both houses, 14 places (house + room), at most 3 nights per place, all 8 people as thief (at most 4 nights each), and no two nights running with the same thief or place. New objects and evenings.

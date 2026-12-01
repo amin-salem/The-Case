@@ -618,3 +618,14 @@ Opus fixers applied the audit findings (key facts into cards, one meaning per wo
 - Plans: docs/reviews/c107-plan.md, c108-plan.md (all fix rounds listed there). c107 is the light-comedy idea (stays 4); c108 is the Thursday medium (idea said 5).
 - Name changes: پوران -> زرین‌تاج خوش‌نشان, کامیار -> جهان‌بخش فروزش, پگاه وفادار -> غزل سپیدبخت, رادین -> آروین خجسته‌مهر, فریبا مهرآسا -> شهره سرچشمه; شیرین رهنورد -> کیمیا لاجوردی, بامداد دادفر -> فرزین برازنده, گلناز پارسامهر -> هانیه برازنده, هرمز کیانی -> یزدان شهریاری, سروش افراسیابی -> سپند مینایی.
 - Length: both above target (c107 about 18k characters, c108 about 13k for a medium).
+
+### 2026-12-01 nightly (Sonnet coordinator, Opus writer): c109, c110 from batch 3 (ideas 27, 28)
+
+| case | publish | type | culprit | blind test |
+|---|---|---|---|---|
+| c109 «نامه‌ای که پست نشد» | 2027-01-15 | batch 3 idea #27, style S1, puzzle type 2, lab / science, difficulty 4, شکل شب: غیبت‌محور | s1 بهمن آرا | four runs: 2.5, 3 (hardened), 3 (hardened), then 3.5; final run 97%, no single card or tool line decides; last small wording fixes not retested |
+| c110 «تخت رو به پنجره» | 2027-01-16 | batch 3 idea #28, style S3, puzzle type 6, hotel / medical, difficulty 4, شکل شب: ترتیب‌محور | s3 دارا شادمان | four runs: 2.5, 2.5 (hardened), 3 (hardened), then 3.5; final run 95%, no single card or tool line decides; last small fixes not retested |
+
+- Plans: docs/reviews/c109-plan.md, c110-plan.md (all fix rounds listed there). Ideas said difficulty 5; written at 4 (Friday after a medium Thursday, and Saturday).
+- Name changes: سهرابان نیکزاد -> مسعود کرباسی, فرهادوش رامین -> هوشنگ نیکپور; مهشید آذرپیکر -> فریده آذرپیکر, خسرویار نادری -> شاهرخ کرمی.
+- Length: both about 18k characters, above the 15-17k hard target.
