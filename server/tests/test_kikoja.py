@@ -653,3 +653,13 @@ async def test_a_broken_log_never_breaks_the_game(client, monkeypatch):
     assert (await client.post(url("easy", "hint"), headers=t["headers"], json={"kind": "time"})).status_code == 200
     _, ok = good_accusation()
     assert (await client.post(url("easy", "accuse"), headers=t["headers"], json=ok)).json()["ok"] is True
+
+
+def test_the_movement_rule_is_told_inside_the_story_and_the_answer_stays_hidden():
+    """1 Dec 2026: «۱۵ دقیقه، یک در» is part of the story the page shows (no app change); the stored story and the answer are untouched."""
+    for lv in kikoja.LEVELS:
+        for p in kikoja.level_pool(lv):
+            pub = kikoja.public(p)
+            assert pub["story"].startswith(p["story"]) and kikoja.RULE_NOTE in pub["story"] and "answer" not in pub
+            assert (kikoja.LOCK_NOTE in pub["story"]) == bool(p.get("locks"))
+            assert kikoja.RULE_NOTE not in p["story"]

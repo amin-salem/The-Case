@@ -1,3 +1,7 @@
+# server 1.105.0: the movement rule inside the «کی کجا؟» story (1 Dec 2026)
+
+- Each hour of a puzzle is 15 minutes and a person can pass at most one door per hour (and not a locked one). The page never said so. `kikoja.public()` now adds one sentence (two when the puzzle has a locked door) to the `story` the page already shows, so NO app build is needed. The stored puzzles are unchanged (the day schedule is untouched). Deploy from the Liara panel.
+
 # server 1.104.0: the anti-cheat card tells the strict percent from real cheating (1 Dec 2026)
 
 - The percent on the card is what the OLD strict rules would have done to honest solves of the last N days (a sieve). It rose while the «مشکوک‌ها» list was empty, which looked like a contradiction. `GET /admin/anticheat-watch` now also returns `signs` (the live detectors of the last 24 h: groups of accounts solving within seconds, solves far faster than the case median, very shallow solves) with a verdict `calm` / `watch` / `cheat`.
