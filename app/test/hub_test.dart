@@ -120,6 +120,7 @@ void main() {
       expect(missionTarget('daily_case'), MissionTarget.tonight);
       expect(missionTarget('weekend_talk'), MissionTarget.weekend);
       expect(missionTarget('archive_open'), MissionTarget.archive);
+      expect(missionTarget('kikoja_solve'), MissionTarget.kikoja);
       expect(missionTarget('riddle_play3'), MissionTarget.sheet);
       expect(missionTarget('something_new'), MissionTarget.sheet);
     });

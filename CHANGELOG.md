@@ -1,3 +1,26 @@
+# server 1.106.0 + app 1.54.0+109: «کی کجا؟» variety, portraits per puzzle, daily mission (1 Dec 2026)
+
+- Puzzles 5-30 of every level are redrawn (puzzles 1-4 are byte for byte the same). Every level now uses both houses, 14 places (house + room), at most 3 nights per place, all 8 people as thief (at most 4 nights each), and no two nights running with the same thief or place. New objects and evenings.
+- From puzzle 5 each puzzle stores `faces`: portraits chosen by puzzle id + person from `server/tools/kikoja/faces.json` (20 more existing case portraits; women with a head covering). The new faces need app build 109; older builds show the same puzzles with the old eight portraits. The page grew from 447 KB to 761 KB.
+- New daily mission «یه معمای «کی کجا؟» حل کن»: third place every other mission day from 3 Dec 2026 (never on weekend days), only for players who see the game and while it has a puzzle. Any level counts; no coins of its own (same three missions, same chest).
+- Server + app. No migration. Deploy from the Liara panel **before 3 Dec 09:00 Tehran** (day 5), so that no already played day changes.
+
+# server 1.105.0: the movement rule inside the «کی کجا؟» story (1 Dec 2026)
+
+- Each hour of a puzzle is 15 minutes and a person can pass at most one door per hour (and not a locked one). The page never said so. `kikoja.public()` now adds one sentence (two when the puzzle has a locked door) to the `story` the page already shows, so NO app build is needed. The stored puzzles are unchanged (the day schedule is untouched). Deploy from the Liara panel.
+
+# server 1.104.0: the anti-cheat card tells the strict percent from real cheating (1 Dec 2026)
+
+- The percent on the card is what the OLD strict rules would have done to honest solves of the last N days (a sieve). It rose while the «مشکوک‌ها» list was empty, which looked like a contradiction. `GET /admin/anticheat-watch` now also returns `signs` (the live detectors of the last 24 h: groups of accounts solving within seconds, solves far faster than the case median, very shallow solves) with a verdict `calm` / `watch` / `cheat`.
+- The card words it: «نشانه‌ی تقلب در ۲۴ ساعت اخیر نیست؛ درصد از قانون سخت قدیمی است» (calm, the card stays closed), «نشانه‌ی ملایم» (watch), «⚠ گروه حساب با حل هم‌زمان» (cheat, card open). «کی کجا؟» is not part of this percent (it lives in `KikojaRun`, not `CaseProgress`).
+- Server only. No change in any rule or star. Deploy from the Liara panel.
+
+# server 1.103.0: «کی کجا؟» 30 puzzles per level (1 Dec 2026)
+
+- 13 new puzzles per level (e018-e030, m018-m030, h018-h030), appended; the first 17 of each level are byte for byte the same, so no day moves. A test freezes them.
+- Day n is `pool[n-1]` from 29 Nov 2026: with 30 puzzles the last day with a puzzle is 28 Dec 2026 (its puzzles stay until 29 Dec 09:00 Tehran), unless the start day was moved in the admin panel.
+- Server content only: no app change, no migration. Deploy from the Liara panel.
+
 # server 1.102.0: nightly cases c107, c108 (30 Nov 2026)
 
 - c107 «دفتر خاطره‌های واگن چهار» publishes 2027-01-13 (batch 3 idea 25, hard, difficulty 4), c108 «کیف دوخت‌خورده» publishes 2027-01-14 (batch 3 idea 26, medium, difficulty 3), with notification teasers.

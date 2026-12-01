@@ -62,6 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
     AppUpdate.i.load();
     MainShell.tab.addListener(_onTab);
     WhatsNew.i.homeAction.addListener(_onWhatsNewJump);
+    kikojaPlayed.addListener(_loadExtras); // a solve can finish the daily mission
     Reminders.i.onResume = _onResume;
     _load();
     Sfx.i.ambient('amb_home', volume: Sfx.homeVolume);
@@ -149,6 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
     AppUpdate.i.removeListener(_onUpdate);
     MainShell.tab.removeListener(_onTab);
     WhatsNew.i.homeAction.removeListener(_onWhatsNewJump);
+    kikojaPlayed.removeListener(_loadExtras);
     _tick?.cancel();
     super.dispose();
   }
@@ -250,9 +252,21 @@ class _HomeScreenState extends State<HomeScreen> {
         MainShell.tab.value = MainShell.weekend;
       case MissionTarget.archive:
         _openArchive();
+      case MissionTarget.kikoja:
+        _goKikoja();
       case MissionTarget.sheet:
         _openMissions();
     }
+  }
+
+  /// The «کی کجا؟» mission: the first level that is open and unsolved (never a paid unlock); otherwise the missions sheet.
+  Future<void> _goKikoja() async {
+    final t = await Api.i.kikojaToday();
+    if (!mounted) return;
+    final levels = [for (final x in (t?['levels'] as List? ?? const [])) (x as Map).cast<String, dynamic>()];
+    final l = levels.where((l) => l['open'] == true && l['solved'] != true && l['failed'] != true).firstOrNull;
+    if (l == null) return _openMissions();
+    await openKikojaTile(context, l, coins: (t?['coins'] as int?) ?? Api.i.coins, siblings: levels, reload: () async {});
   }
 
   /// The streak chip: the streak, the insurance held and the next badge, in a small sheet.

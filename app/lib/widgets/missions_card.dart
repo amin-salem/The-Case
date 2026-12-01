@@ -148,7 +148,7 @@ Future<void> showChest(BuildContext context, int coins, int streak) {
 // ---------------------------------------------------------------- the big card on Home
 
 /// What the «ادامه» button of a mission should do.
-enum MissionTarget { tonight, weekend, archive, sheet }
+enum MissionTarget { tonight, weekend, archive, kikoja, sheet }
 
 /// Which screen a mission lives on (an unknown mission opens the missions sheet).
 MissionTarget missionTarget(String id) => switch (id) {
@@ -156,6 +156,7 @@ MissionTarget missionTarget(String id) => switch (id) {
         MissionTarget.tonight,
       'weekend_talk' => MissionTarget.weekend,
       'case_solve2' || 'archive_open' => MissionTarget.archive,
+      'kikoja_solve' => MissionTarget.kikoja,
       _ => MissionTarget.sheet,
     };
 

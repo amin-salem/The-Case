@@ -170,7 +170,11 @@ _watch_cache = TTLCache("anticheat_watch", ttl=60, max_size=8)
 async def anticheat_watch(days: int = Query(7, ge=1, le=30), session: AsyncSession = Depends(get_session)):
     """What the OLD strict anti-cheat rules would do to the solves of the last N days (read-only, no player ids), what
     the live relaxed rules keep, per reason, difficulty and day. Cached 60 s per worker; rows read are capped."""
-    return await _watch_cache.get_or_load(days, lambda: anticheat_admin.watch(session, days))
+    async def load():
+        w = await anticheat_admin.watch(session, days)
+        w["signs"] = await anticheat_admin.signs(session)
+        return w
+    return await _watch_cache.get_or_load(days, load)
 
 
 class RestoreIn(BaseModel):

@@ -338,3 +338,29 @@ async def test_suspicious_report_names_players_marks_the_banned_and_reads_a_long
 def test_draw_is_off_by_default():
     from app.config import Settings
     assert Settings.model_fields["daily_draw_enabled"].default is False
+
+
+async def test_the_anticheat_card_tells_a_sieve_percent_from_real_cheating(client, clock):
+    """Amin, 1 Dec 2026: the strict percent rose while the suspicious list was empty. The card now carries `signs` (the live detectors, 24 h)
+    and the panel words them: calm (only the strict-rule sieve), watch (a few very fast or shallow solves) or cheat (a group of accounts)."""
+    from app import anticheat_admin
+    c = content.by_id("c043")
+    clock(night("c043"))
+    now = utcnow()
+    async with db.SessionLocal() as s:
+        before = await anticheat_admin.signs(s)
+    assert before["verdict"] in ("calm", "watch", "cheat")
+    ps = [await new_player(client, f"sg-{i}", aged=True) for i in range(8)]
+    async with db.SessionLocal() as s:
+        for i, p in enumerate(ps):
+            s.add(CaseProgress(player_id=p["player_id"], case_id=c.id, solved=True, stars=3, ranked=True, was_daily=True,
+                               finished_at=now - timedelta(minutes=30) + timedelta(seconds=4 * i), active_seconds=200,
+                               cards_opened=["a", "b", "c"], questions_asked=["x:0", "y:1"]))
+        await s.commit()
+    async with db.SessionLocal() as s:
+        after = await anticheat_admin.signs(s)
+    assert after["verdict"] == "cheat" and after["clusters"] >= 1                  # eight accounts solving within seconds after a quiet hour
+    r = (await client.get("/admin/anticheat-watch?days=1", headers=ADMIN)).json()
+    assert "signs" in r and r["signs"]["verdict"] in ("calm", "watch", "cheat")
+    html = (await client.get("/admin/panel", headers=ADMIN)).text if False else open("app/admin_page.html", encoding="utf-8").read()
+    assert "acVerdict" in html and "نشانه‌ی تقلب در ۲۴ ساعت اخیر نیست" in html

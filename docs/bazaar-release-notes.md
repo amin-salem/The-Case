@@ -375,3 +375,17 @@ Build 107
 
 ## developer_note
 Build 108
+
+<!-- build: 109 -->
+## changelog_fa
+- تنوع بیشتر در معماهای «کی کجا؟»: مکان‌ها، اشیا و چهره‌های تازه
+- مأموریت روزانه‌ی تازه برای «کی کجا؟»
+- بهبودهای کوچک
+
+## changelog_en
+- More variety in the «کی کجا؟» puzzles: new places, objects and faces
+- A new daily mission for «کی کجا؟»
+- Small improvements
+
+## developer_note
+Build 109

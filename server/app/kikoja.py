@@ -55,6 +55,11 @@ def visible(cfg: dict, player) -> bool:
     return cfg["audience"] == "testers" and bool(getattr(player, "tester", False))
 
 
+def mission_open(cfg: dict, player, mission_day: str) -> bool:
+    """May the daily missions of this day ask this player to solve a puzzle? Only when the game is shown to him and has one that day."""
+    return visible(cfg, player) and puzzle_on("easy", date.fromisoformat(mission_day), first_day(cfg)) is not None
+
+
 def day(dt: datetime | None = None) -> date:
     """The «کی کجا؟» day a moment belongs to: it starts at 09:00 Tehran (named by the date it starts on)."""
     loc = gameclock._local(dt)
@@ -126,9 +131,16 @@ def by_id(pid: str) -> dict | None:
     return next((x for x in pool() if x["id"] == pid), None)
 
 
+# The movement rule, told to the detective inside the story paragraph (Amin, 1 Dec 2026). The page already shows `story`, so no app build is needed.
+RULE_NOTE = "هر ساعت ۱۵ دقیقه‌ست و هر کس تو ۱۵ دقیقه فقط می‌تونه از یه در رد بشه؛ پس از یه اتاق فقط به اتاقِ کناریش می‌رسه."
+LOCK_NOTE = "درِ قفل‌شده هم تو اون ساعت رد شدنی نیست."
+
+
 def public(p: dict) -> dict:
     """What a phone may see before the puzzle is solved: everything except `answer`."""
-    return {k: v for k, v in p.items() if k != "answer"}
+    out = {k: v for k, v in p.items() if k != "answer"}
+    out["story"] = f"{p['story']} {RULE_NOTE}" + (f" {LOCK_NOTE}" if p.get("locks") else "")
+    return out
 
 
 def reveal(p: dict, proof: list | None) -> dict:

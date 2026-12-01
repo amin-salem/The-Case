@@ -1,6 +1,30 @@
+const fs = require('fs');
+const path = require('path');
 const E = require('./engine.js');
-// node generate.js [perLevel=17] > ../../app/content/kikoja/puzzles.json   (three levels; each puzzle carries `level`)
-const PER = +process.argv[2] || 17;
+const FACES = require('./faces.json');
+// node generate.js [perLevel=30] [--keep N]
+// Rewrites ../../app/content/kikoja/puzzles.json in place (three levels; each puzzle carries `level`).
+//
+// «کی کجا؟: تنوع» — the rules for whoever writes puzzles next (Amin, 1 Dec 2026; see docs/operations.md)
+// * Day n is pool[n-1] FOR EVER. A puzzle that may have been played never changes. By default EVERY puzzle already in the file is
+//   kept byte for byte and only new ones are appended: `node generate.js 45` adds 31-45 to each level and touches nothing else.
+//   `--keep N` regenerates everything after puzzle N of each level; use it only for days nobody has reached yet.
+//   After a change update the digests in tests/test_kikoja.py.
+// * Place: a level mixes both houses (never three nights in a row in one). A place = (house, room of the stolen thing):
+//   at most 3 of 30 puzzles of a level, never two nights running. Beyond 30 the cap grows with the pool.
+// * Scenario: every puzzle takes its own SCEN row (object + evening); when a house runs out of rows, add rows (never edit one).
+// * Thief: spread over the eight people, never the same two nights running; same for the thief's role.
+// * Casting, the kind of lie and the kind of statement that exposes it are balanced the same way (score() below).
+// * Faces (from puzzle 5): `faces` is stored with the puzzle, chosen from faces.json by puzzle id + person (never per view).
+//   Women's portraits must have a head covering in docs/art-registry.json. The page embeds exactly the files in faces.json.
+// * The page shipped on phones knows only these two houses, their rooms and these eight people: a new house, room or person
+//   needs an app build first, and old builds would not draw it.
+// The variety test (test_variety_inside_each_level) checks the place, thief and consecutive-day rules.
+const OUT = path.join(__dirname, '../../app/content/kikoja/puzzles.json');
+const argv = process.argv.slice(2);
+const PER = +(argv[0] && !argv[0].startsWith('--') ? argv[0] : 30);
+const KEEP = argv.includes('--keep') ? +argv[argv.indexOf('--keep') + 1] : Infinity;
+const FACES_FROM = 4;   // puzzles 1-4 were published with the eight fixed portraits
 // three women and five men, each with the portrait the page ships (tools/kikoja_page/build.py) and roles that fit his or her age
 const ROLES_OF = {
   mina: ['خواهرزاده', 'همسایه', 'عکاس', 'مهمان'], nasrin: ['نوه', 'خواهرزاده', 'همسایه', 'مهمان'], taraneh: ['خواهرزاده', 'نوه', 'عکاس', 'مهمان'],
@@ -10,15 +34,31 @@ const ROLES_OF = {
 const PEOPLE = Object.keys(ROLES_OF);
 const EXTRA = ['مهمان', 'آشنای خانواده', 'مهمانِ شب', 'دوستِ دوستان', 'همکارِ قدیمی'];
 function assignRoles(r, ids) { const used = new Set(); return ids.map(id => { const free = shuffle(r, ROLES_OF[id].filter(x => x !== 'مهمان')).concat(shuffle(r, EXTRA)).filter(x => !used.has(x)); const role = free[0] || 'مهمان'; used.add(role); return role; }); }
-// level -> house, suspects, hours, engine difficulty, id prefix, numeric difficulty (1..3)
+// level -> suspects, hours, engine difficulty, id prefix, numeric difficulty (1..3)
 const LEVELS = {
-  easy:   { house: 'qolhak', n: 4, T: 4, diff: 'easy',   prefix: 'e', d: 1 },
-  medium: { house: 'qolhak', n: 5, T: 5, diff: 'medium', prefix: 'm', d: 2 },
-  hard:   { house: 'kashan', n: 6, T: 5, diff: 'hard',   prefix: 'h', d: 3 },
+  easy:   { n: 4, T: 4, diff: 'easy',   prefix: 'e', d: 1 },
+  medium: { n: 5, T: 5, diff: 'medium', prefix: 'm', d: 2 },
+  hard:   { n: 6, T: 5, diff: 'hard',   prefix: 'h', d: 3 },
 };
-// the thing that went missing and the evening it went missing in; two lists per house (easy and medium never share a scenario)
+// the thing that went missing and the evening it went missing in, one list per house. A puzzle takes the first unused row of its house.
 const SCEN = {
   qolhak: [
+    ['بادبزن', 'بادبزنِ صدفیِ مادربزرگ', 'شبِ گرمِ تابستانی و هندوانه‌خوری در خانهٔ باغِ قلهک'],
+    ['ساز', 'سنتورِ کوچکِ نوه‌ها', 'شبِ تمرینِ گروهِ موسیقیِ فامیل در خانهٔ باغِ قلهک'],
+    ['دستکش', 'دستکشِ چرمیِ یادگاریِ جدّ', 'شبِ برف‌بازی و آشِ داغ در خانهٔ باغِ قلهک'],
+    ['پیپ', 'پیپِ آبنوسیِ پدربزرگ', 'شبِ مرورِ نامه‌های قدیمی در خانهٔ باغِ قلهک'],
+    ['کیف', 'کیفِ چرمیِ اسناد', 'شبِ جلسه با وکیلِ خانواده در خانهٔ باغِ قلهک'],
+    ['تخته‌نرد', 'تخته‌نردِ منبت‌کاری', 'شبِ مسابقهٔ تخته‌نرد در خانهٔ باغِ قلهک'],
+    ['بلیت', 'بلیتِ برندهٔ قرعه‌کشی', 'شبِ جشنِ برنده شدنِ فامیل در خانهٔ باغِ قلهک'],
+    ['دفترِ شعر', 'دفترِ شعرِ دست‌نویسِ عمه', 'شبِ رونماییِ شعرهای عمه در خانهٔ باغِ قلهک'],
+    ['تمبر', 'تمبرِ کمیابِ قاب‌شده', 'شبِ دیدنِ مجموعه‌ی پدربزرگ در خانهٔ باغِ قلهک'],
+    ['کلاه', 'کلاهِ نمدیِ پدربزرگ', 'شبِ نمایشِ خانگیِ نوه‌ها در خانهٔ باغِ قلهک'],
+    ['لوح', 'لوحِ تقدیرِ نقره‌کوب', 'شبِ بزرگداشتِ سال‌های کارِ پدربزرگ در خانهٔ باغِ قلهک'],
+    ['چراغ', 'چراغِ نفتیِ برنزی', 'شبِ خاموشی و قصه‌گویی در خانهٔ باغِ قلهک'],
+    ['نقاشی', 'نقاشیِ کوچکِ آبرنگ', 'شبِ بازگشتِ دخترعمو از فرنگ در خانهٔ باغِ قلهک'],
+    ['دستبند', 'دستبندِ عقیق', 'شبِ بله‌برونِ نوه‌ی بزرگ در خانهٔ باغِ قلهک'],
+    ['جاسوزنی', 'جاسوزنیِ مخملِ دست‌دوز', 'شبِ دوختنِ رختِ عروسی در خانهٔ باغِ قلهک'],
+    ['سبد', 'سبدِ حصیریِ پر از عکس', 'شبِ چیدنِ آلبومِ خانوادگی در خانهٔ باغِ قلهک'],
     ['ساعتِ جیبی', 'ساعتِ جیبیِ پدربزرگ', 'شامِ تولدِ پدربزرگ در خانهٔ باغِ قلهک'],
     ['انگشتر', 'انگشترِ عقیقِ مادربزرگ', 'مهمانیِ کوچکِ عصرانه در خانهٔ باغِ قلهک'],
     ['نامه', 'نامهٔ وصیت', 'دورهمیِ خانوادگی در خانهٔ باغِ قلهک'],
@@ -39,7 +79,6 @@ const SCEN = {
     ['ساعتِ مچی', 'ساعتِ مچیِ جدّ', 'شامِ بازنشستگیِ عمو در خانهٔ باغِ قلهک'],
     ['گوشواره', 'گوشوارهٔ مروارید', 'جشنِ فارغ‌التحصیلی در خانهٔ باغِ قلهک'],
     ['کتابچه', 'کتابچهٔ یادداشتِ مادربزرگ', 'شبِ یادبودِ مادربزرگ در خانهٔ باغِ قلهک'],
-    // puzzles 11-17: easy (7 rows), then medium (7 rows); each row fits the room its seed picks as the target
     ['تسبیح', 'تسبیحِ شاه‌مقصودِ پدربزرگ', 'شبِ عیددیدنیِ فامیل در خانهٔ باغِ قلهک'],
     ['قالیچه', 'قالیچهٔ ابریشمیِ کوچک', 'شبِ خواستگاری در خانهٔ باغِ قلهک'],
     ['دسته‌چک', 'دسته‌چکِ پدربزرگ', 'شامِ آشتی‌کنانِ فامیل در خانهٔ باغِ قلهک'],
@@ -54,8 +93,58 @@ const SCEN = {
     ['هاون', 'هاونِ برنجیِ قدیمی', 'شبِ ترشی انداختن در خانهٔ باغِ قلهک'],
     ['قوری', 'قوریِ چینیِ گل‌سرخی', 'شبِ برگشتنِ مسافر از سفر در خانهٔ باغِ قلهک'],
     ['قباله', 'قبالهٔ ازدواجِ مادربزرگ', 'شبِ مرورِ خاطراتِ قدیمی در خانهٔ باغِ قلهک'],
+    ['ملاقه', 'ملاقهٔ نقرهٔ مادربزرگ', 'شبِ حلیم‌پزان در خانهٔ باغِ قلهک'],
+    ['دیوان', 'دیوانِ خطیِ حافظ', 'شبِ فال گرفتنِ فامیل در خانهٔ باغِ قلهک'],
+    ['ذره‌بین', 'ذره‌بینِ دسته‌برنجیِ پدربزرگ', 'شبِ وارسیِ تمبرهای قدیمی در خانهٔ باغِ قلهک'],
+    ['زعفران‌دان', 'زعفران‌دانِ نقرهٔ مادربزرگ', 'شبِ شله‌زردِ نذری در خانهٔ باغِ قلهک'],
+    ['کفگیر', 'کفگیرِ مسیِ جهیزیه', 'شبِ آشِ پشتِ پا در خانهٔ باغِ قلهک'],
+    ['شطرنج', 'شطرنجِ خاتمِ پدربزرگ', 'شبِ مسابقهٔ شطرنجِ فامیلی در خانهٔ باغِ قلهک'],
+    ['گلاب‌پاش', 'گلاب‌پاشِ نقره', 'شبِ مولودیِ خانگی در خانهٔ باغِ قلهک'],
+    ['فنجان', 'فنجانِ گل‌مرغیِ قدیمی', 'شبِ فالِ قهوه در خانهٔ باغِ قلهک'],
+    ['تقویم', 'تقویمِ جیبیِ یادگاریِ جدّ', 'شبِ مرتب کردنِ کتاب‌ها در خانهٔ باغِ قلهک'],
+    ['ترازو', 'ترازوی برنجیِ عطاریِ جدّ', 'شبِ مرباپزان در خانهٔ باغِ قلهک'],
+    ['شکرپاش', 'شکرپاشِ بلورِ سرنقره', 'عصرانهٔ همسایه‌ها در خانهٔ باغِ قلهک'],
+    ['دیگچه', 'دیگچهٔ مسیِ یادگاری', 'شبِ تدارکِ ناهارِ عید در خانهٔ باغِ قلهک'],
+    ['عصا', 'عصای دسته‌نقرهٔ پدربزرگ', 'دورهمیِ دوستانِ قدیمی در خانهٔ باغِ قلهک'],
+    ['قاشق', 'قاشقِ نقرهٔ دورانِ نوزادیِ پدربزرگ', 'جشنِ دندانیِ نوزادِ فامیل در خانهٔ باغِ قلهک'],
+    ['نشانِ کتاب', 'نشانِ کتابِ طلاکوب', 'شبِ کتاب‌خوانیِ جمعی در خانهٔ باغِ قلهک'],
+    ['رومیزی', 'رومیزیِ ترمهٔ مادربزرگ', 'شبِ چیدنِ هفت‌سین در خانهٔ باغِ قلهک'],
+    ['مینیاتور', 'مینیاتورِ کوچکِ قاب‌دار', 'شبِ خداحافظی پیش از اسباب‌کشی در خانهٔ باغِ قلهک'],
+    ['رادیو', 'رادیوی چوبیِ پدربزرگ', 'شبِ مرورِ نوارهای قدیمی در خانهٔ باغِ قلهک'],
+    ['صفحه', 'صفحهٔ کمیابِ گرامافون', 'شبِ ترانه‌های قدیمی در خانهٔ باغِ قلهک'],
+    ['دوات', 'دواتِ نقرهٔ جدّ', 'شبِ مشقِ خطِ نوه‌ها در خانهٔ باغِ قلهک'],
+    ['شال', 'شالِ ابریشمیِ مادربزرگ', 'شبِ تولدِ مادربزرگ در خانهٔ باغِ قلهک'],
+    ['قطب‌نما', 'قطب‌نمای برنجیِ پدربزرگ', 'شبِ برنامه‌ریزی برای سفرِ خانوادگی در خانهٔ باغِ قلهک'],
+    ['آلبومِ کارت‌پستال', 'آلبومِ کارت‌پستالِ قدیمی', 'شبِ نوشتنِ کارت‌های تبریک در خانهٔ باغِ قلهک'],
+    ['آجیل‌خوری', 'آجیل‌خوریِ نقره', 'مهمانیِ برگشتن از مشهد در خانهٔ باغِ قلهک'],
+    ['نمکدان', 'نمکدانِ فیروزه‌نشان', 'شبِ کوفته‌پزانِ فامیل در خانهٔ باغِ قلهک'],
+    ['سنجاقِ سینه', 'سنجاقِ سینهٔ یاقوت', 'جشنِ قبولیِ دانشگاه در خانهٔ باغِ قلهک'],
   ],
   kashan: [
+    ['پردهٔ قلمکار', 'پردهٔ قلمکارِ قدیمی', 'شبِ آویختنِ پرده‌های شسته‌شده در خانهٔ تاریخیِ کاشان'],
+    ['منقل', 'منقلِ برنجیِ کنده‌کاری', 'شبِ چله‌نشینی در خانهٔ تاریخیِ کاشان'],
+    ['مجمع', 'مجمعِ مسیِ بزرگ', 'شبِ پختِ نانِ محلی در خانهٔ تاریخیِ کاشان'],
+    ['عطردان', 'عطردانِ بلورِ کهنه', 'شبِ گلاب‌گیری در خانهٔ تاریخیِ کاشان'],
+    ['فرش', 'قالیچهٔ نقشِ شکارگاه', 'شبِ پهن کردنِ فرش‌های مرمت‌شده در خانهٔ تاریخیِ کاشان'],
+    ['دفترِ وقف', 'دفترِ وقف‌نامه', 'شبِ خواندنِ وقف‌نامه برای وارثان در خانهٔ تاریخیِ کاشان'],
+    ['نی', 'نیِ قدیمیِ استاد', 'شبِ مثنوی‌خوانی در خانهٔ تاریخیِ کاشان'],
+    ['آفتابه‌لگن', 'آفتابه‌لگنِ برنجی', 'شبِ مهمانیِ رسمی به رسمِ قدیم در خانهٔ تاریخیِ کاشان'],
+    ['گوی', 'گویِ فیروزه‌ایِ تزیینی', 'شبِ عکاسی برای مجله در خانهٔ تاریخیِ کاشان'],
+    ['ترنج', 'ترنجِ سوزن‌دوزی', 'شبِ نمایشگاهِ صنایعِ دستی در خانهٔ تاریخیِ کاشان'],
+    ['نقاره', 'نقارهٔ کوچکِ مسی', 'شبِ جشنِ نیمهٔ ماه در خانهٔ تاریخیِ کاشان'],
+    ['لوحِ کاشی', 'لوحِ کاشیِ وقف', 'شبِ بازدیدِ اهالیِ دانشگاه در خانهٔ تاریخیِ کاشان'],
+    ['قاب', 'قابِ آینهٔ منبت', 'شبِ آینه‌کاریِ دوباره در خانهٔ تاریخیِ کاشان'],
+    ['خورجین', 'خورجینِ دست‌بافِ قدیمی', 'شبِ بازگشت از کویرگردی در خانهٔ تاریخیِ کاشان'],
+    ['جعبه', 'جعبهٔ مارکتریِ مهره‌ها', 'شبِ بازی‌های قدیمی در خانهٔ تاریخیِ کاشان'],
+    ['سکه‌دان', 'کیسهٔ سکه‌های قدیمی', 'شبِ شمارشِ یادگاری‌ها در خانهٔ تاریخیِ کاشان'],
+    ['طومار', 'طومارِ شجره‌نامه', 'شبِ دیدارِ فامیل‌های دور در خانهٔ تاریخیِ کاشان'],
+    ['بخوردان', 'بخوردانِ مشبک', 'شبِ مهمانیِ مهمان‌های خارج از شهر در خانهٔ تاریخیِ کاشان'],
+    ['گلیم', 'گلیمِ نقشِ ماهی', 'شبِ رنگرزی در خانهٔ تاریخیِ کاشان'],
+    ['کتیبه', 'کتیبهٔ چوبیِ کوچک', 'شبِ نصبِ سردرِ تازه در خانهٔ تاریخیِ کاشان'],
+    ['شمشیر', 'شمشیرِ تشریفاتیِ قدیمی', 'شبِ تعزیه‌خوانیِ محله در خانهٔ تاریخیِ کاشان'],
+    ['میناچه', 'جعبهٔ مینای کوچک', 'شبِ فروشِ خیریه در خانهٔ تاریخیِ کاشان'],
+    ['ساعتِ شنی', 'ساعتِ شنیِ برنجی', 'شبِ قرعه‌کشیِ مهمانان در خانهٔ تاریخیِ کاشان'],
+    ['دوربین', 'دوربینِ شکاریِ قدیمی', 'شبِ رصدِ ستاره‌ها از بام در خانهٔ تاریخیِ کاشان'],
     ['سینیِ نقره', 'سینیِ نقرهٔ قاجاری', 'شبِ پیش از حراج در خانهٔ تاریخیِ کاشان'],
     ['قلمدان', 'قلمدانِ لاکی', 'شبِ بازدیدِ کارشناسان در خانهٔ تاریخیِ کاشان'],
     ['فرمان', 'فرمانِ قدیمی', 'شبِ افتتاحِ موزه در خانهٔ تاریخیِ کاشان'],
@@ -66,7 +155,6 @@ const SCEN = {
     ['دستنویس', 'دستنویسِ خطی', 'شبِ رونمایی در خانهٔ تاریخیِ کاشان'],
     ['خنجر', 'خنجرِ قدیمیِ قاب‌گرفته', 'شبِ بازدیدِ مجموعه‌داران در خانهٔ تاریخیِ کاشان'],
     ['بقچه', 'بقچهٔ ترمهٔ عروس', 'شبِ مراسمِ سالگرد در خانهٔ تاریخیِ کاشان'],
-    // puzzles 11-17
     ['کوبه', 'کوبهٔ برنجیِ درِ قدیمی', 'شبِ جشنِ پایانِ مرمت در خانهٔ تاریخیِ کاشان'],
     ['پارچه', 'پارچهٔ زریِ دست‌باف', 'شبِ نمایشِ پارچه‌های قدیمی در خانهٔ تاریخیِ کاشان'],
     ['قندیل', 'قندیلِ مسیِ فیروزه‌کوب', 'شبِ چراغانیِ خانه در خانهٔ تاریخیِ کاشان'],
@@ -74,9 +162,21 @@ const SCEN = {
     ['صندوقچه', 'صندوقچهٔ خاتم‌کاری', 'شبِ اقامتِ مهمان‌های نوروزی در خانهٔ تاریخیِ کاشان'],
     ['تُنگ', 'تُنگِ بلورِ تراش‌خورده', 'شبِ ضیافتِ بزرگ در خانهٔ تاریخیِ کاشان'],
     ['کاسه', 'کاسهٔ مسیِ قلم‌زده', 'شبِ آشپزی به سبکِ قدیم در خانهٔ تاریخیِ کاشان'],
+    ['لاله', 'لالهٔ بلورِ قاجاری', 'شبِ بیرون آوردنِ وسایلِ زمستانی در خانهٔ تاریخیِ کاشان'],
+    ['جام', 'جامِ برنجیِ چهل‌کلید', 'شبِ آشِ نذریِ محله در خانهٔ تاریخیِ کاشان'],
+    ['شاهنامه', 'شاهنامهٔ مصور', 'شبِ شاهنامه‌خوانی در خانهٔ تاریخیِ کاشان'],
+    ['جعبهٔ جواهر', 'جعبهٔ جواهرِ میناکاری', 'شبِ بله‌برون در خانهٔ تاریخیِ کاشان'],
+    ['فانوس', 'فانوسِ برنجیِ قدیمی', 'شبِ قصه‌گویی روی ایوان در خانهٔ تاریخیِ کاشان'],
+    ['کمربند', 'کمربندِ نقرهٔ قاجاری', 'شبِ نمایشِ لباس‌های قدیمی در خانهٔ تاریخیِ کاشان'],
+    ['ساعتِ رومیزی', 'ساعتِ رومیزیِ فرنگی', 'شبِ پذیرایی از گردشگرانِ خارجی در خانهٔ تاریخیِ کاشان'],
+    ['بشقاب', 'بشقابِ مینای اصفهان', 'مهمانیِ اهالیِ محله در خانهٔ تاریخیِ کاشان'],
+    ['اسطرلاب', 'اسطرلابِ برنجی', 'شبِ فهرست‌برداری از وسایلِ خانه در خانهٔ تاریخیِ کاشان'],
+    ['قفل', 'قفلِ رمزیِ فولادی', 'شبِ تحویلِ خانه به مدیرِ تازه در خانهٔ تاریخیِ کاشان'],
+    ['کاشی', 'کاشیِ نقش‌برجسته', 'شبِ نصبِ کاشی‌های مرمت‌شده در خانهٔ تاریخیِ کاشان'],
+    ['کشکول', 'کشکولِ کنده‌کاری‌شده', 'شبِ نقالی در خانهٔ تاریخیِ کاشان'],
+    ['پیمانه', 'پیمانهٔ مسیِ وقفی', 'شبِ سحریِ دسته‌جمعی در خانهٔ تاریخیِ کاشان'],
   ],
 };
-const NOT_TARGET = ['court', 'hall', 'yard', 'r1', 'r2', 'r3'];
 function rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 function shuffle(r, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -85,30 +185,44 @@ function unsatSet(list, X, P) {
   cons.push([X, P.k, P.target, false]); for (let q = 0; q < P.n; q++) if (q !== X) cons.push([q, P.k, P.target, true]);
   return !E.feasible(cons, P.n, P.T, P.roomIds, P.nb, P.lockSet);
 }
-// Which SCEN row puzzle i of a level uses. Shipped puzzles must never change, so the rows are only appended:
-// qolhak 0-9 easy 1-10, 10-19 medium 1-10, 20-26 easy 11-17, 27-33 medium 11-17; kashan 0-16 hard 1-17.
-function scenarioIndex(level, i) {
-  if (level === 'easy') return i < 10 ? i : (i < 17 ? i + 10 : 34 + 2 * (i - 17));
-  if (level === 'medium') return i < 10 ? i + 10 : (i < 17 ? i + 17 : 35 + 2 * (i - 17));
-  return i;
+
+const HOUSE_IDS = ['qolhak', 'kashan'];
+const placesOf = h => E.HOUSES[h].rooms.map(x => x.id).filter(x => x !== 'court');   // «حیاط و حوض» does not fit the room label
+const thiefOf = p => p.cast[p.answer.thief];
+const lieOf = p => p.S.find(s => s.id === p.answer.lie);
+const placeOf = p => p.house + '/' + p.target;
+// the kind of statement that exposes the lie (the first accepted one)
+const conOf = p => { const c = p.S.find(s => s.id === Object.keys(p.answer.cons)[0]); return c ? c.kind : ''; };
+const count = (list, fn, v) => list.filter(x => fn(x) === v).length;
+function hash(text) { let h = 2166136261; for (const ch of text) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function facesFor(id, ids) {
+  const used = new Set();
+  return ids.map(person => {
+    const g = FACES.groups.find(x => x.people.includes(person));
+    const free = g.pool.filter(f => !used.has(f));
+    const face = free[hash(id + ':' + person) % free.length]; used.add(face); return face;
+  });
 }
-function build(level, i, tried) {
-  const LV = LEVELS[level], seed = 1000 + tried * 37 + LV.d * 7919, r = E.rng ? E.rng(seed) : rng(seed);
+// the first row of the house no puzzle has used yet (titles are unique per row and house)
+function row(house, all) {
+  const used = new Set(all.map(p => p.title + '|' + p.story.split('. ')[0]));
+  const titles = new Set(all.map(p => p.title));
+  const ob = SCEN[house].find(o => !titles.has(o[1]) && !used.has(o[1] + '|' + o[2]));
+  if (!ob) throw new Error(`no scenario left for ${house}: add rows to SCEN`);
+  return ob;
+}
+
+// one night: `plan` fixes the place, the thief and the cast; the seed draws everything else
+function build(level, i, plan, tried, all) {
+  const LV = LEVELS[level], seed = 1000 + tried * 37 + LV.d * 7919 + i * 613, r = rng(seed);
   for (let w = 0; w < 12; w++) r();   // warm up: neighbouring seeds must not make the same first picks
-  const house = LV.house, rooms = E.HOUSES[house].rooms.map(x => x.id);
-  const T = LV.T, n = LV.n;
-  const target = pick(r, rooms.filter(x => !NOT_TARGET.includes(x)));
+  const { house, target } = plan, T = LV.T, n = LV.n;
   const k = 1 + Math.floor(r() * (T - 2));
-  const ob = SCEN[house][scenarioIndex(level, i)];
-  if (!ob) throw new Error(`no scenario for ${level} puzzle ${i + 1}: add rows to SCEN`);
-  const ids = shuffle(r, PEOPLE).slice(0, n), roles = assignRoles(r, ids);
   const cfg = { house, n, T, k, target, diff: LV.diff };
-  let g = E.generate(cfg, seed); if (!g) return null;
-  // puzzles 11 on: a thief who denies ever going near the target room gives himself away. Draw the night again (same room, same
-  // cast, so the scenario row still fits); puzzles 1-10 are shipped and must stay as they are.
-  const bareDenial = x => { const l = x.S.find(s => s.id === x.lie); return l.kind === 'never' && l.r === target; };
-  for (let again = 1; i >= 10 && bareDenial(g) && again <= 20; again++) { g = E.generate(cfg, seed + again * 100003); if (!g) return null; }
-  if (i >= 10 && bareDenial(g)) return null;
+  const g = E.generate(cfg, seed); if (!g) return null;
+  // a thief who denies ever going near the target room gives himself away
+  const own = g.S.find(s => s.id === g.lie);
+  if (own.kind === 'never' && own.r === target) return null;
   const P = E.ctx(g);
   // the engine favours low person numbers as thief: relabel the people at random so the order says nothing
   const perm = shuffle(r, [...Array(n).keys()]), mp = x => (x >= 0 ? perm[x] : x);
@@ -131,18 +245,72 @@ function build(level, i, tried) {
     if (wits.length) cons[c.id] = wits;
   }
   if (!Object.keys(cons).length) return null;
+  if (level !== 'easy' && !Object.values(cons).every(w => w.length)) return null;   // medium and hard always need a witness
   const hintTime = L.t != null && L.kind !== 'never' ? L.t : g.k;
   const c0 = S.find(s => s.p >= 0 && s.p !== g.thief && E.pairUnsat(L, s, P));
+  if (!c0) return null;
   const pair = (seed % 2) ? [g.thief, c0.p] : [c0.p, g.thief];
-  return { id: LV.prefix + String(i + 1).padStart(3, '0'), level, house, diff: LV.d, n, T, k, target, locks: g.locks || [],
+  // the cast: the planned thief sits where the night put its thief
+  const ids = shuffle(r, plan.others); ids.splice(g.thief, 0, plan.thief);
+  const roles = assignRoles(r, ids);
+  const ob = row(house, all), id = LV.prefix + String(i + 1).padStart(3, '0');
+  const out = { id, level, house, diff: LV.d, n, T, k, target, locks: g.locks || [],
     title: ob[1], obj: ob[0], story: `${ob[2]}. ${ob[1]} توی ${E.HOUSES[house].rooms.find(x => x.id === target).n} بود.`,
-    cast: ids.map((id, j) => [id, roles[j]]), S,
+    cast: ids.map((p, j) => [p, roles[j]]), S,
     answer: { thief: g.thief, lie: g.lie, paths: g.paths, cons, hints: { time: hintTime, pair } } };
+  if (i >= FACES_FROM) out.faces = facesFor(id, ids);
+  return out;
 }
-const out = [];
+
+// lower is better: what this night would repeat too often
+function score(p, mine) {
+  const prev = mine[mine.length - 1];
+  return 10 * count(mine, x => lieOf(x).kind, lieOf(p).kind) + 4 * count(mine, conOf, conOf(p)) + 6 * count(mine, x => thiefOf(x)[1], thiefOf(p)[1])
+    + (prev && lieOf(prev).kind === lieOf(p).kind ? 40 : 0) + (prev && thiefOf(prev)[1] === thiefOf(p)[1] ? 100 : 0);
+}
+
+function next(level, i, mine, all) {
+  const LV = LEVELS[level], r = rng(31 + LV.d * 1009 + i * 97);
+  for (let w = 0; w < 12; w++) r();
+  const prev = mine[mine.length - 1];
+  const cap = Math.max(3, Math.ceil(PER / 12));                       // nights one place may get in a level
+  const places = [];
+  for (const h of HOUSE_IDS) {
+    if (mine.length >= 2 && mine.slice(-2).every(x => x.house === h)) continue;   // never three nights running in one house
+    for (const t of placesOf(h)) {
+      const used = count(mine, placeOf, h + '/' + t);
+      if (used >= cap || (prev && placeOf(prev) === h + '/' + t)) continue;
+      places.push({ house: h, target: t, w: used * 100 + count(mine, x => x.house, h) * 12 + count(all, placeOf, h + '/' + t) * 5 + r() * 20 });
+    }
+  }
+  places.sort((a, b) => a.w - b.w);
+  // the same day in the other levels should not have the same thief either
+  const sameDay = all.filter(x => x.level !== level && +x.id.slice(1) === i + 1).map(x => thiefOf(x)[0]);
+  const rank = PEOPLE.map(p => ({ p, w: count(mine, x => thiefOf(x)[0], p) * 100 + (sameDay.includes(p) ? 40 : 0) + r() * 30 }))
+    .filter(x => !prev || thiefOf(prev)[0] !== x.p).sort((a, b) => a.w - b.w);
+  const thief = rank[0].p;
+  const others = PEOPLE.filter(p => p !== thief)
+    .map(p => ({ p, w: mine.filter(x => x.cast.some(c => c[0] === p)).length * 10 + r() * 25 }))
+    .sort((a, b) => a.w - b.w).slice(0, LV.n - 1).map(x => x.p);
+  for (const place of places) {
+    const found = [];
+    for (let tried = 0; tried < 150 && found.length < 24; tried++) {
+      const p = build(level, i, { ...place, thief, others }, tried, all);
+      if (p && !all.some(x => JSON.stringify(x.S) === JSON.stringify(p.S))) found.push(p);
+    }
+    if (found.length) return found.sort((a, b) => score(a, mine) - score(b, mine))[0];
+  }
+  throw new Error(`${level} puzzle ${i + 1}: no night found`);
+}
+
+const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : [];
+const levels = Object.fromEntries(Object.keys(LEVELS).map(lv => [lv, old.filter(p => p.level === lv).slice(0, KEEP)]));
 for (const level of Object.keys(LEVELS)) {
-  let made = 0, tried = 0;
-  while (made < PER && tried < PER * 60) { const p = build(level, made, tried++); if (p) { out.push(p); made++; } }
-  process.stderr.write(`${level}: ${made}/${PER} (tried ${tried})\n`);
+  const mine = levels[level];
+  while (mine.length < PER) {
+    const p = next(level, mine.length, mine, Object.values(levels).flat());
+    mine.push(p);
+    process.stderr.write(`${p.id} ${p.house}/${p.target} ${thiefOf(p)[0]} ${lieOf(p).kind}/${conOf(p)}\n`);
+  }
 }
-process.stdout.write(JSON.stringify(out));
+fs.writeFileSync(OUT, JSON.stringify(Object.values(levels).flat()));

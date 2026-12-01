@@ -14,10 +14,11 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from . import achievements, album, avatars, content, missions, tools
+from . import achievements, album, avatars, content, kikoja, missions, tools
 from .config import get_settings
 from . import economy as eco
 from .models import MissionDay, Player, PlayerAchievement
+from .services.remote_config import load_config
 from .util import add_coins
 
 
@@ -63,6 +64,14 @@ async def mission_day(session: AsyncSession, player: Player, day: str | None = N
     return md
 
 
+async def missions_of(session: AsyncSession, player: Player, day: str) -> list[missions.Mission]:
+    """The three missions of `day` for this player (those who see «کی کجا؟» sometimes get it as the third)."""
+    cfg = kikoja.config(await load_config(session))
+    if kikoja.mission_open(cfg, player, day):
+        return missions.for_day(day, kikoja=True)
+    return missions.for_day(day)
+
+
 def add_warrants(player: Player, n: int, gains: Gains) -> None:
     """Story-mode warrants «حکم بازرسی»: the caller commits."""
     if n > 0:
@@ -86,6 +95,14 @@ async def record(session: AsyncSession, player: Player, xp: int = 0, warrants: i
     if events.get("case_solved"):
         await album.refresh_stat(session, player)  # completed album groups unlock the album frames below
     await check_achievements(session, player, gains)
+    return gains
+
+
+async def mission_event(session: AsyncSession, player: Player, **events: int) -> Gains:
+    """Counts something for today's missions only: no experience, no lifetime stats, no achievements, no coins. Call before commit,
+    under the player's row lock."""
+    gains = Gains()
+    await _missions(session, player, events, gains)
     return gains
 
 
@@ -128,7 +145,7 @@ async def _missions(session: AsyncSession, player: Player, events: dict[str, int
     for k, v in events.items():
         after[k] = after.get(k, 0) + v
     md.counts = after  # a new dict, so the change is saved
-    for m in missions.for_day(md.day):
+    for m in await missions_of(session, player, md.day):
         if before.get(m.event, 0) < m.target <= after.get(m.event, 0):
             gains.missions_done.append(m.title)
     # (until 17 Oct 2026 finishing all of a day's missions also paid a warrant; free warrants are scarce now)

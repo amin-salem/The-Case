@@ -29,10 +29,10 @@ def _streak_if_opened(player: Player, day: str) -> int:
     return (player.chest_streak + 1) if player.last_chest_day == yesterday else 1
 
 
-def missions_out(player: Player, md: MissionDay | None, day: str) -> MissionsOut:
+def missions_out(player: Player, md: MissionDay | None, day: str, picked: list[missions.Mission]) -> MissionsOut:
     counts = (md.counts if md else None) or {}
     rows = [MissionRow(id=m.id, title=m.title, target=m.target, progress=min(m.target, int(counts.get(m.event, 0))),
-                       done=int(counts.get(m.event, 0)) >= m.target) for m in missions.for_day(day)]
+                       done=int(counts.get(m.event, 0)) >= m.target) for m in picked]
     now = content.now_local()
     next_at = int(content.mission_next_at(now).timestamp())
     shown_streak = player.chest_streak if player.last_chest_day in (
@@ -46,14 +46,15 @@ def missions_out(player: Player, md: MissionDay | None, day: str) -> MissionsOut
 async def today(player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
     day = content.mission_day_str()
     md = await progress.mission_day(session, player, day, create=False)
-    return missions_out(player, md, day)
+    return missions_out(player, md, day, await progress.missions_of(session, player, day))
 
 
 @router.post("/claim", response_model=ChestOut)
 async def claim(player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
     day = content.mission_day_str()
     md = await progress.mission_day(session, player, day, create=False)
-    out = missions_out(player, md, day)
+    picked = await progress.missions_of(session, player, day)
+    out = missions_out(player, md, day, picked)
     if md is None or not out.all_done:
         raise HTTPException(409, "missions_not_done")
     if md.claimed:
@@ -72,4 +73,4 @@ async def claim(player: Player = Depends(current_player), session: AsyncSession 
         await tools.grant(session, player.id, tool, 1, why="chest")
     gains = await progress.record(session, player, xp=eco.XP_CHEST, chest=1)
     await session.commit()
-    return ChestOut(missions=missions_out(player, md, day), reward=reward, tool=tool, gains=GainsOut(**gains.out()))
+    return ChestOut(missions=missions_out(player, md, day, picked), reward=reward, tool=tool, gains=GainsOut(**gains.out()))

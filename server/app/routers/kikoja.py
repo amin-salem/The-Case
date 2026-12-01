@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .. import kikoja, kikoja_log
+from .. import kikoja, kikoja_log, progress
 from ..db import get_session, lock_players
 from ..models import KikojaRun, Player, utcnow
 from ..security import current_player
@@ -216,9 +216,10 @@ async def accuse(body: AccuseIn, level: str = LEVEL, back: int = BACK, player: P
     row.updated_at = utcnow()
     kikoja_log.record(session, player.id, "kj_solve", **_lp(level, p, back, row, stars=row.stars, secs=row.secs, mistakes=row.mistakes,
                                                           hints=len(row.hints or []) or None, paid=paid or None, reopened=row.reopened or None))
+    gains = await progress.mission_event(session, player, kikoja_solved=1)   # the daily mission: only a real, first solve gets here
     await session.commit()
     log.info("kikoja solved player=%s puzzle=%s level=%s stars=%s paid=%s", player.id[:6], p["id"], level, row.stars, paid)
-    return _answer(player, level, p, row) | {"ok": True}
+    return _answer(player, level, p, row) | {"ok": True, "gains": gains.out()}
 
 
 @router.post("/{level}/reopen")

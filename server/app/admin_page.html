@@ -334,6 +334,14 @@ function healthHtml(h, lb) {
   ${liaraHtml(lb)}
 </div>`;
 }
+// the percent is a sieve of honest solves with the OLD strict rules; the real signs (groups of accounts, solves far faster than the median) decide the words
+function acVerdict(w) {
+  const g = w.signs || {};
+  if (g.verdict === 'cheat') return `⚠ ${num(g.clusters)} گروه حساب با حل هم‌زمان در ۲۴ ساعت اخیر؛ در «مشکوک‌ها» ببین`;
+  if (g.verdict === 'watch') return `نشانه‌ی ملایم: ${num(g.far_faster)} حل خیلی سریع، ${num(g.low_depth)} عمق کم در ۲۴ ساعت`;
+  if (w.level === 'green') return 'سالم';
+  return g.verdict === 'calm' ? 'نشانه‌ی تقلب در ۲۴ ساعت اخیر نیست؛ درصد از قانون سخت قدیمی است' : 'نیاز به نگاه';
+}
 function acHtml(w) {
   const t = w.total_solves, st = w.strict, r = st.by_reason, lr = w.live_rules;
   const head = t ? `آنتی‌چیت: ${num(st.pct)} درصد حل‌ها با قانون سخت ۱ ستاره می‌شدند` : 'آنتی‌چیت: در این بازه هنوز پرونده‌ی حل‌شده‌ای نیست';
@@ -420,7 +428,7 @@ const VIEWS = {
   async overview(m) {
     const d = await api('/admin/api/overview?days=14'), t = d.totals || {};
     const pend = await api('/admin/api/comments/cases').then(x => x.pending).catch(() => 0);
-    const acw = await api('/admin/anticheat-watch?days=7').then(w => `<details class="acwrap" ${w.level === 'green' ? '' : 'open'}><summary>🛡 آنتی‌چیت · ${w.total_solves ? num(w.strict.pct) + '٪ حل‌ها با قانون سخت آسیب می‌دیدند' : 'در این بازه حلی نیست'} (${w.level === 'green' ? 'سالم' : 'نیاز به نگاه'})</summary>${acHtml(w)}</details>`).catch(() => '<div class="ac"><h3>آنتی‌چیت: الان خوانده نشد</h3><p class="muted">چند لحظه بعد دوباره بزن.</p></div>');
+    const acw = await api('/admin/anticheat-watch?days=7').then(w => `<details class="acwrap" ${w.level === 'green' || (w.signs && w.signs.verdict === 'calm') ? '' : 'open'}><summary>🛡 آنتی‌چیت · ${w.total_solves ? num(w.strict.pct) + '٪ حل‌ها با قانون سخت آسیب می‌دیدند' : 'در این بازه حلی نیست'} (${acVerdict(w)})</summary>${acHtml(w)}</details>`).catch(() => '<div class="ac"><h3>آنتی‌چیت: الان خوانده نشد</h3><p class="muted">چند لحظه بعد دوباره بزن.</p></div>');
     const dup = await api('/admin/api/real-users').catch(() => null);
     const pi = await api('/admin/api/promo/impact').then(x => (x.items || [])[0]).catch(() => null);
     const days = Array.isArray(d.days) ? d.days : [];
