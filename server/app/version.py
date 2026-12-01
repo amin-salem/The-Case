@@ -23,7 +23,8 @@
 # server 1.103.0: «کی کجا؟» 30 puzzles per level (1 Dec 2026)
 # server 1.104.0: the anti-cheat card separates the strict-rule percent from real signs of cheating (1 Dec 2026)
 # server 1.105.0: the 15-minute / one-door rule is told inside the «کی کجا؟» story (1 Dec 2026)
-VERSION = "1.105.0"
+# server 1.106.0: «کی کجا؟» more varied puzzles from day 5, portraits per puzzle, a daily mission (1 Dec 2026)
+VERSION = "1.106.0"
 # server 1.82.0: weekend case w011 (20 Nov 2026)
 # server 1.81.0: «آخر هفته» tag on the weekly board (20 Nov 2026)
 # server 1.80.0: weekend case w010 (20 Nov 2026)

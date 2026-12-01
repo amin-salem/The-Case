@@ -40,12 +40,17 @@ POOL = [
     Mission("hint_use", "یک سرنخ بخر", "hint", 1, "extra_paid"),
     Mission("archive_open", "یک پرونده‌ی بایگانی را باز کن", "case_unlock", 1, "extra_paid"),
     Mission("riddle_unlock", "یک معمای قفل را باز کن", "riddle_unlock", 1, "extra_paid"),
+    # only for players who see «کی کجا؟» (app/kikoja.py): any level solved; the free level is enough
+    Mission("kikoja_solve", "یه معمای «کی کجا؟» حل کن", "kikoja_solved", 1, "kikoja"),
 ]
 BY_ID = {m.id: m for m in POOL}
 
 
 # Quick riddles are hidden in the app for now (owner's call, 2026-10-07): no riddle missions.
 RIDDLES_ON = False
+
+# «کی کجا؟» takes the third place every other mission day from this one on (weekend days keep the weekend case).
+KIKOJA_FROM = date(2026, 12, 3)
 
 
 def _weekend_open(day: str) -> bool:
@@ -56,9 +61,10 @@ def _weekend_open(day: str) -> bool:
     return content.current_weekly(datetime.combine(d, time(12), tzinfo=content.now_local().tzinfo)) is not None
 
 
-def for_day(day: str) -> list[Mission]:
+def for_day(day: str, kikoja: bool = False) -> list[Mission]:
     """Three missions: tonight's case, one about how you solve, one about the investigation
-    (on weekend days: the weekend case). No mission makes you spend coins."""
+    (on weekend days: the weekend case). With `kikoja` (the player sees «کی کجا؟» and it has a puzzle that day) every other
+    day's third mission is solving one; still three missions and the same chest, so nothing extra is paid. No mission makes you spend coins."""
     rnd = random.Random(f"missions-{day}")
     if RIDDLES_ON:
         extra = [m for m in POOL if m.group in ("extra", "extra_paid")]
@@ -66,4 +72,7 @@ def for_day(day: str) -> list[Mission]:
                 rnd.choice([m for m in POOL if m.group in ("core", "case")]), rnd.choice(extra)]
     skill = rnd.choice([m for m in POOL if m.group == "case"])
     third = BY_ID["weekend_talk"] if _weekend_open(day) else rnd.choice([m for m in POOL if m.group == "extra"])
+    since = (date.fromisoformat(day) - KIKOJA_FROM).days
+    if kikoja and third.group != "weekend" and since >= 0 and since % 2 == 0:
+        third = BY_ID["kikoja_solve"]
     return [BY_ID["daily_case"], skill, third]

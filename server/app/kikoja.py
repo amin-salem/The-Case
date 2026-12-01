@@ -55,6 +55,11 @@ def visible(cfg: dict, player) -> bool:
     return cfg["audience"] == "testers" and bool(getattr(player, "tester", False))
 
 
+def mission_open(cfg: dict, player, mission_day: str) -> bool:
+    """May the daily missions of this day ask this player to solve a puzzle? Only when the game is shown to him and has one that day."""
+    return visible(cfg, player) and puzzle_on("easy", date.fromisoformat(mission_day), first_day(cfg)) is not None
+
+
 def day(dt: datetime | None = None) -> date:
     """The «کی کجا؟» day a moment belongs to: it starts at 09:00 Tehran (named by the date it starts on)."""
     loc = gameclock._local(dt)

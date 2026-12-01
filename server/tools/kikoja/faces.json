@@ -1,0 +1,13 @@
+{
+  "default": {"mina": "f_neutral_27_coils", "nasrin": "f_neutral_20_pixie", "taraneh": "f_neutral_29_square", "kaveh": "m_neutral_29_coils", "bahram": "m_neutral_24_freckles", "mansour": "m_neutral_62_soft", "farhad": "m_neutral_41_oval", "reza": "m_neutral_45_waves"},
+  "groups": [
+    {"name": "young_women", "gender": "f", "ages": [18, 36], "people": ["mina", "nasrin", "taraneh"],
+     "pool": ["f_neutral_27_coils", "f_neutral_20_pixie", "f_neutral_29_square", "f_neutral_36_round", "f_young_artist", "f_young_student", "f_young_bookworm"]},
+    {"name": "young_men", "gender": "m", "ages": [18, 34], "people": ["kaveh", "bahram"],
+     "pool": ["m_neutral_29_coils", "m_neutral_24_freckles", "m_neutral_20_round", "m_neutral_29_long", "m_neutral_34_dimples", "m_young_casual", "m_young_it", "m_young_designer"]},
+    {"name": "mid_men", "gender": "m", "ages": [35, 55], "people": ["farhad", "reza"],
+     "pool": ["m_neutral_41_oval", "m_neutral_45_waves", "m_neutral_44_long", "m_neutral_39_broad", "m_neutral_45_freckles", "m_neutral_38_coils", "m_neutral_46_angular", "m_neutral_41_shaved"]},
+    {"name": "old_men", "gender": "m", "ages": [56, 75], "people": ["mansour"],
+     "pool": ["m_neutral_62_soft", "m_neutral_56_round", "m_neutral_56_angular", "m_neutral_64_lined", "m_neutral_57_reserve09"]}
+  ]
+}

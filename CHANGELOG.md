@@ -1,3 +1,10 @@
+# server 1.106.0 + app 1.54.0+109: «کی کجا؟» variety, portraits per puzzle, daily mission (1 Dec 2026)
+
+- Puzzles 5-30 of every level are redrawn (puzzles 1-4 are byte for byte the same). Every level now uses both houses, 14 places (house + room), at most 3 nights per place, all 8 people as thief (at most 4 nights each), and no two nights running with the same thief or place. New objects and evenings.
+- From puzzle 5 each puzzle stores `faces`: portraits chosen by puzzle id + person from `server/tools/kikoja/faces.json` (20 more existing case portraits; women with a head covering). The new faces need app build 109; older builds show the same puzzles with the old eight portraits. The page grew from 447 KB to 761 KB.
+- New daily mission «یه معمای «کی کجا؟» حل کن»: third place every other mission day from 3 Dec 2026 (never on weekend days), only for players who see the game and while it has a puzzle. Any level counts; no coins of its own (same three missions, same chest).
+- Server + app. No migration. Deploy from the Liara panel **before 3 Dec 09:00 Tehran** (day 5), so that no already played day changes.
+
 # server 1.105.0: the movement rule inside the «کی کجا؟» story (1 Dec 2026)
 
 - Each hour of a puzzle is 15 minutes and a person can pass at most one door per hour (and not a locked one). The page never said so. `kikoja.public()` now adds one sentence (two when the puzzle has a locked door) to the `story` the page already shows, so NO app build is needed. The stored puzzles are unchanged (the day schedule is untouched). Deploy from the Liara panel.

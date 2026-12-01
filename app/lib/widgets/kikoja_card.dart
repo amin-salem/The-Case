@@ -6,6 +6,9 @@ import '../services/api.dart';
 import '../theme.dart';
 import 'kikoja_archive.dart' show MiniPlan;
 
+/// Bumped whenever a «کی کجا؟» game screen closes: the home card and the daily missions reload.
+final ValueNotifier<int> kikojaPlayed = ValueNotifier(0);
+
 /// «کی کجا؟» on the home screen (Amin, 25 Nov 2026): three tiles for today (easy, medium, hard). Easy is free, the other two
 /// open for coins. Shown only when the server shows the game to this player (testers first). It asks the server for the
 /// tiles itself and reloads them every time a game screen closes.
@@ -22,7 +25,14 @@ class _KikojaHomeCardState extends State<KikojaHomeCard> {
   @override
   void initState() {
     super.initState();
+    kikojaPlayed.addListener(_load);
     _load();
+  }
+
+  @override
+  void dispose() {
+    kikojaPlayed.removeListener(_load);
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -106,6 +116,7 @@ Future<void> openKikojaTile(BuildContext context, Map<String, dynamic> l,
     {required int coins, required List<Map<String, dynamic>> siblings, required Future<void> Function() reload, int back = 0}) async {
   Future<void> play(String level) async {
     final r = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => KikojaScreen(level: level, back: back)));
+    kikojaPlayed.value++;
     await reload();
     if (r != 'next' || !context.mounted) return;
     final i = siblings.indexWhere((x) => x['level'] == level);

@@ -921,6 +921,7 @@ class Api extends ChangeNotifier {
     }
     final j = (await _call('POST', '/v1/kikoja/$level/$action${back > 0 ? '?back=$back' : ''}', body: body) as Map).cast<String, dynamic>();
     if (j['coins'] is int) _setCoins(j['coins'] as int);
+    _emitGains(j['gains']); // a solve can finish the daily mission
     return j;
   }
 

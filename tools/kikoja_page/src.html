@@ -140,7 +140,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 <div id="app"><div class="spin">…</div></div>
 <script>
 'use strict';
-const IMG = /*__IMG__*/;
+const IMG = /*__IMG__*/;          // portrait id -> data URI
+const FACE = /*__FACE__*/;       // person -> default portrait id (a puzzle's `faces` overrides it)
 const PLANS = /*__PLANS__*/;
 const NAMES = {mina:'مینا',nasrin:'نسرین',taraneh:'ترانه',kaveh:'کاوه',bahram:'بهرام',mansour:'منصور',farhad:'فرهاد',reza:'رضا'};
 const HOUSES = {
@@ -180,7 +181,7 @@ let sheet = null, busy = false, acc = {step: 0, who: -1, lie: null, con: null, w
 const P = () => D.puzzle, H = () => HOUSES[P().house];
 const clockStart = () => (P().T === 5 ? 20 * 60 + 45 : 21 * 60);
 const TT = () => [...Array(P().T)].map((_, i) => { const m = clockStart() + 15 * i; return fa(Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0')); });
-const person = p => ({id: P().cast[p][0], role: P().cast[p][1], name: NAMES[P().cast[p][0]] || '؟', img: IMG[P().cast[p][0]]});
+const person = p => ({id: P().cast[p][0], role: P().cast[p][1], name: NAMES[P().cast[p][0]] || '؟', img: IMG[(P().faces || [])[p]] || IMG[FACE[P().cast[p][0]]]});
 const byId = id => P().S.find(s => s.id === id);
 const whoName = s => s.p >= 0 ? person(s.p).name : 'مدرک';
 const roomN = (id, short) => { const r = H().rooms[id]; return r ? (short ? r[0] : r[1]) : id; };
