@@ -1,3 +1,9 @@
+# server 1.104.0: the anti-cheat card tells the strict percent from real cheating (1 Dec 2026)
+
+- The percent on the card is what the OLD strict rules would have done to honest solves of the last N days (a sieve). It rose while the «مشکوک‌ها» list was empty, which looked like a contradiction. `GET /admin/anticheat-watch` now also returns `signs` (the live detectors of the last 24 h: groups of accounts solving within seconds, solves far faster than the case median, very shallow solves) with a verdict `calm` / `watch` / `cheat`.
+- The card words it: «نشانه‌ی تقلب در ۲۴ ساعت اخیر نیست؛ درصد از قانون سخت قدیمی است» (calm, the card stays closed), «نشانه‌ی ملایم» (watch), «⚠ گروه حساب با حل هم‌زمان» (cheat, card open). «کی کجا؟» is not part of this percent (it lives in `KikojaRun`, not `CaseProgress`).
+- Server only. No change in any rule or star. Deploy from the Liara panel.
+
 # server 1.103.0: «کی کجا؟» 30 puzzles per level (1 Dec 2026)
 
 - 13 new puzzles per level (e018-e030, m018-m030, h018-h030), appended; the first 17 of each level are byte for byte the same, so no day moves. A test freezes them.

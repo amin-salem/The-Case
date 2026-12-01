@@ -123,6 +123,19 @@ async def watch(session: AsyncSession, days: int = 7) -> dict:
     }
 
 
+async def signs(session: AsyncSession) -> dict:
+    """Real signs of cheating in the last 24 h, from the live-rule detectors of cheatreport (read only). The strict percent above is a
+    sieve of honest solves; this is the part that says if somebody is really cheating (Amin, 1 Dec 2026: the percent rose while the list was empty)."""
+    from . import cheatreport
+    try:
+        r = await cheatreport.suspicious_solves(session, hours=24)
+    except Exception:                                                   # fail open: the card still shows the percent
+        return {"verdict": "unknown", "clusters": None, "far_faster": None, "low_depth": None}
+    c, f, d = len(r["clusters"]), len(r["far_faster"]), len(r["low_depth"])
+    return {"verdict": "cheat" if c else "watch" if (f or d) else "calm", "clusters": c, "far_faster": f, "low_depth": d,
+            "solves_read": r["solves_read"]}
+
+
 # ---------------------------------------------------------------- the star restore
 def _paid_retry(p: CaseProgress) -> bool:
     """Today's case replayed after a loss (same test as accuse(): was_daily and unlocked). It never gets a board place."""

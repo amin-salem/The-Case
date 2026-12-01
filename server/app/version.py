@@ -21,7 +21,8 @@
 # server 1.101.0: nightly cases c105, c106 (29 Nov 2026)
 # server 1.102.0: nightly cases c107, c108 (30 Nov 2026)
 # server 1.103.0: «کی کجا؟» 30 puzzles per level (1 Dec 2026)
-VERSION = "1.103.0"
+# server 1.104.0: the anti-cheat card separates the strict-rule percent from real signs of cheating (1 Dec 2026)
+VERSION = "1.104.0"
 # server 1.82.0: weekend case w011 (20 Nov 2026)
 # server 1.81.0: «آخر هفته» tag on the weekly board (20 Nov 2026)
 # server 1.80.0: weekend case w010 (20 Nov 2026)

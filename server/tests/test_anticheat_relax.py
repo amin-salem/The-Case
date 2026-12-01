@@ -147,6 +147,8 @@ async def test_watcher_needs_admin_and_reports_without_player_ids(client, live_r
     s = d["strict"]
     assert s["affected"] == 3 and s["pct"] == 75.0 and d["level"] == "red"
     assert s["by_reason"] == {"time": 1, "suspects": 1, "depth": 1}
+    g = d["signs"]                                                       # 1 Dec 2026: the card says if somebody is REALLY cheating
+    assert g["verdict"] in ("calm", "watch", "cheat") and isinstance(g["clusters"], int) and isinstance(g["far_faster"], int)
     assert s["one_star"] == 2 and s["kept_full_stars_by_relaxed"] == 3 and s["still_hurt_by_relaxed"] == 0
     assert s["by_difficulty"]["3"]["solves"] == 2 and s["by_difficulty"]["3"]["time"] == 1
     assert d["median_active_seconds"]["3"] in (170, 171) and d["per_day"][-1]["solves"] == 4
