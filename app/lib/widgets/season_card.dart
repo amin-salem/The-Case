@@ -14,7 +14,9 @@ class SeasonCard extends StatelessWidget {
   final EdgeInsetsGeometry margin;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(listenable: Api.i, builder: (context, _) => _card(context));
+
+  Widget _card(BuildContext context) {
     final p = Api.i.seasonPass;
     if (p == null || !p.open) return const SizedBox.shrink();
     return Padding(
