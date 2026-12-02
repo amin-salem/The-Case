@@ -372,11 +372,14 @@ class _PassScreenState extends State<PassScreen> {
                     ? Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         name,
                         if (r.value > 0)
-                          Row(mainAxisSize: MainAxisSize.min, children: [
-                            const CoinIcon(size: 11),
-                            const SizedBox(width: 3),
-                            Text(fa(r.value), style: tBody(11, color: K.kraft)),
-                          ]),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(mainAxisSize: MainAxisSize.min, children: [
+                              const CoinIcon(size: 11),
+                              const SizedBox(width: 3),
+                              Text(fa(r.value), style: tBody(11, color: K.kraft)),
+                            ]),
+                          ),
                       ])
                     : name,
               ),
