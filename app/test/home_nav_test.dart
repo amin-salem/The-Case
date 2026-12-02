@@ -198,7 +198,7 @@ void main() {
       await t.scrollUntilVisible(find.byKey(const ValueKey('home-missions')), 200, scrollable: find.byType(Scrollable).first);
       await t.scrollUntilVisible(find.text('مأموریت‌های امروز'), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text('مأموریت‌های امروز'), findsOneWidget);
-      expect(find.text('۱ از ۳'), findsOneWidget);
+      expect(find.text('۱ / ۳'), findsOneWidget);
       expect(find.byKey(const ValueKey('home-solved')), findsNothing);
     });
 

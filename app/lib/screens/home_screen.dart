@@ -33,6 +33,7 @@ import '../data/whats_new.dart';
 import '../services/whats_new.dart';
 import 'archive_screen.dart';
 import 'main_shell.dart';
+import 'pass_screen.dart';
 import 'shop_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -207,7 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// The smaller daily things on the home page (missions); a failure just hides them.
   /// (Quick riddles are hidden for now.)
   Future<void> _loadExtras() async {
-    unawaited(Api.i.shopOffers().then((_) {
+    unawaited(Future.wait<Object?>([Api.i.shopOffers(), Api.i.loadSeasonPass()]).then((_) {
       if (mounted) setState(() {});
     }));
     try {
@@ -660,6 +661,35 @@ class _HomeScreenState extends State<HomeScreen> {
   // ---------------------------------------------------------------- missions, streak, news
 
   /// Compact missions: done x of 3, a progress bar, the next mission and one button.
+  /// The last line of the missions card: how far «دفتر کارآگاه» is; a tap opens it.
+  Widget _passLine() {
+    final p = Api.i.seasonPass;
+    if (p == null || !p.open) return const SizedBox.shrink();
+    return InkWell(
+      key: const ValueKey('home-pass'),
+      onTap: () async {
+        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PassScreen()));
+        if (mounted) setState(() {});
+      },
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 40),
+        decoration: const BoxDecoration(border: Border(top: BorderSide(color: K.night3))),
+        child: Row(children: [
+          Expanded(child: Text('دفتر کارآگاه', style: tBody(12, color: K.textSoft))),
+          SizedBox(
+            width: 90,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: LinearProgressIndicator(value: p.inLevel / p.step, minHeight: 4, backgroundColor: K.night3, color: K.kraft),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text('مرحله‌ی ${fa(p.current)}', style: tBody(12, color: K.textSoft)),
+        ]),
+      ),
+    );
+  }
+
   Widget _missionsCompact(MissionsDay d) {
     final total = d.missions.length;
     MissionRow? next;
@@ -672,32 +702,34 @@ class _HomeScreenState extends State<HomeScreen> {
     final ready = d.allDone && !d.claimed;
     return Container(
       key: const ValueKey('home-missions'),
-      padding: const EdgeInsets.fromLTRB(14, 10, 10, 8),
-      decoration: BoxDecoration(
-        color: K.night2,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: K.kraft.withValues(alpha: 0.55)),
-      ),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+      decoration: BoxDecoration(color: K.night2, borderRadius: BorderRadius.circular(18)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _openMissions,
-          child: Row(children: [
-            const Icon(Icons.assignment_turned_in_rounded, color: K.brass, size: 22),
-            const SizedBox(width: 8),
-            Expanded(child: Text('مأموریت‌های امروز', style: tBody(14, w: FontWeight.w900))),
-            Text('${fa(d.done)} از ${fa(total)}', style: tBody(13, color: K.brass, w: FontWeight.w900)),
+          child: Column(children: [
+            Row(children: [
+              Expanded(child: Text('مأموریت‌های امروز', style: tBody(15, w: FontWeight.w900))),
+              Text('${fa(d.done)} / ${fa(total)}', style: tBody(12, color: K.textSoft)),
+              const SizedBox(width: 6),
+              const Icon(Icons.chevron_right_rounded, color: K.textSoft, size: 18),
+            ]),
+            const SizedBox(height: 10),
+            // one piece per mission, filled from the right
+            Row(key: const ValueKey('missions-bar'), children: [
+              for (var n = 0; n < total; n++) ...[
+                if (n > 0) const SizedBox(width: 6),
+                Expanded(
+                  child: Container(
+                    height: 6,
+                    decoration: BoxDecoration(
+                        color: n < d.done ? (d.allDone ? K.ok : K.brass) : K.night3, borderRadius: BorderRadius.circular(3)),
+                  ),
+                ),
+              ],
+            ]),
           ]),
-        ),
-        const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-              key: const ValueKey('missions-bar'),
-              value: total == 0 ? 0 : d.done / total,
-              minHeight: 6,
-              backgroundColor: K.night3,
-              color: d.allDone ? K.ok : K.brass),
         ),
         const SizedBox(height: 4),
         Row(children: [
@@ -723,6 +755,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
         ]),
+        _passLine(),
       ]),
     );
   }

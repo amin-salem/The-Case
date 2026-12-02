@@ -11,6 +11,8 @@ import '../widgets/glyphs.dart';
 import '../widgets/kit_card.dart';
 import '../widgets/offline.dart';
 import '../widgets/shop_buy.dart';
+import '../widgets/vip_sheet.dart';
+import 'pass_screen.dart';
 import '../widgets/state_view.dart';
 import 'dialogs.dart';
 
@@ -73,6 +75,7 @@ class _ShopScreenState extends State<ShopScreen> {
   void initState() {
     super.initState();
     unawaited(Api.i.shopOffers());
+    unawaited(Api.i.loadSeasonPass());
   }
 
   Future<void> _buy(String productId) async {
@@ -130,6 +133,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     ListenableBuilder(listenable: Listenable.merge([api, Billing.i]), builder: (_, __) => _packs()),
                     ListenableBuilder(listenable: Listenable.merge([api, Billing.i]), builder: (_, __) => _popular()),
                     const SizedBox(height: 20),
+                    ListenableBuilder(listenable: api, builder: (_, __) => _passBanner()),
                     ListenableBuilder(listenable: Listenable.merge([api, Billing.i]), builder: (_, __) => _vipHero()),
                     ListenableBuilder(listenable: api, builder: (_, __) => _tools()),
                     if (api.adsEnabled) ...[
@@ -457,16 +461,50 @@ class _ShopScreenState extends State<ShopScreen> {
     return left <= 0 ? 0 : (left / Duration.millisecondsPerDay).ceil();
   }
 
+  /// The way into «دفتر کارآگاه», with how far the season is.
+  Widget _passBanner() {
+    final p = Api.i.seasonPass;
+    if (p == null || !p.open) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Material(
+        color: K.night2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFF34363B))),
+        child: InkWell(
+          key: const ValueKey('shop-pass'),
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PassScreen())),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text('دفتر کارآگاه · ${p.title}', style: tBody(16, w: FontWeight.w900)),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(3),
+                    child: LinearProgressIndicator(value: p.progress, minHeight: 6, backgroundColor: K.night3, color: K.brass),
+                  ),
+                ]),
+              ),
+              const SizedBox(width: 12),
+              const Icon(Icons.chevron_right_rounded, color: K.textSoft),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// The VIP card; a first month costs half.
   Widget _vipHero() {
     final o = Api.i.offers;
     final first = (o?.vipFirst ?? false) && _priceOf('vip_first_month').isNotEmpty;
-    final id = first ? 'vip_first_month' : 'vip_monthly';
     final vip = Api.i.profile?.vip ?? false;
     final full = o?.vipFull ?? false;
     return GestureDetector(
       key: const ValueKey('shop-vip'),
-      onTap: () => _buy(id),
+      onTap: () => showVipSheet(context),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: K.night2, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFF34363B))),
@@ -491,10 +529,6 @@ class _ShopScreenState extends State<ShopScreen> {
                   if (full) 'کل بایگانی بازه' else if (o != null && o.vipActive) '${fa(o.vipPicksLeft)} انتخاب مانده',
                 ].join(' · '),
                 style: tBody(12.5, color: K.brass, w: FontWeight.w700)),
-          ],
-          if (_priceOf(id).isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(_priceOf(id), style: tBody(15, color: K.brass, w: FontWeight.w900)),
           ],
         ]),
       ),

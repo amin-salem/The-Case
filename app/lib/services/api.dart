@@ -20,9 +20,11 @@ import 'case_clock.dart';
 import 'store_rating.dart';
 import 'claim_note_store.dart';
 import 'offers.dart';
+import 'season.dart';
 import 'reminders.dart';
 
 export 'offers.dart';
+export 'season.dart';
 
 /// Server address (Liara). Another server for testing:
 ///   flutter run --dart-define=API_URL=http://192.168.1.5:8000
@@ -1183,6 +1185,41 @@ class Api extends ChangeNotifier {
     }
   }
 
+  SeasonPass? _pass;
+  String? _passOf;
+
+  /// The last season pass seen for this account (null: not asked yet, a server without it, or switched off).
+  SeasonPass? get seasonPass => _passOf == _playerId && (_pass?.enabled ?? false) ? _pass : null;
+
+  SeasonPass? _keepPass(Object? j) {
+    if (j is! Map || j['levels'] is! List) return seasonPass;
+    _pass = SeasonPass(j.cast<String, dynamic>());
+    _passOf = _playerId;
+    if (j['coins'] is int) _setCoins(j['coins'] as int);
+    notifyListeners();
+    return seasonPass;
+  }
+
+  /// Quiet: the last one (or null) on an old server or without a connection.
+  Future<SeasonPass?> loadSeasonPass() async {
+    if (!online) return seasonPass;
+    final account = _playerId;
+    try {
+      final j = await _call('GET', '/v1/pass');
+      return account == _playerId ? _keepPass(j) : seasonPass;
+    } catch (e) {
+      debugPrint('season pass: $e');
+      return seasonPass;
+    }
+  }
+
+  Future<void> buyPassLevel(int level) async => _keepPass(await _call('POST', '/v1/pass/level', body: {'level': level}));
+
+  Future<void> claimPass(int level, String track, {String? caseId}) async {
+    _keepPass(await _call('POST', '/v1/pass/claim', body: {'level': level, 'track': track, if (caseId != null) 'case_id': caseId}));
+    await _refreshProfileQuietly(); // a frame, an avatar or coins
+  }
+
   /// The starter pack was bought (an older purchase also switched the ads off).
   bool get starterOwned => flag('starter_owned_$_playerId') || (profile?.noAds ?? false) || (offers?.starterOwned ?? false);
 
@@ -1210,6 +1247,7 @@ class Api extends ChangeNotifier {
       await _markBought();
       if (productId == 'starter_pack') await setFlag('starter_owned_$_playerId');
       await shopOffers();
+      await loadSeasonPass();
     }
     return (status, j['added'] as int? ?? 0);
   }

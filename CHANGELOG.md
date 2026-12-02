@@ -1,6 +1,11 @@
-# unreleased: API docs closed in production (2 Dec 2026)
+# server 1.109.0 + app 1.56.0+111: new offers, «دفتر کارآگاه», VIP of ten cases (2 Dec 2026)
 
+- Shop: «پیشنهاد امروز», «جعبه‌ی کارآگاه», «محبوب کارآگاه‌ها», double coins on the first purchase of each pack; the starter pack no longer promises «no ads».
+- Season pass «دفتر کارآگاه» (فصل آذر, until 21 Dec): ten levels, free and paid columns; a running VIP card includes the paid column.
+- «کارآگاه ویژه»: ten archive cases of the player's choice in 30 days (earlier buyers and builds up to 110 keep the whole archive); first month half price.
+- App: home offer slot, glowing help button when stuck, closed-case second chance, new «سکه کمه» sheet. Boards 1-7.
 - `ENV=prod` closes `/docs`, `/redoc` and `/openapi.json`. Liara must have `ENV=prod`.
+- Migrations 0043, 0044 (additive). New Cafe Bazaar products: see docs/operations.md.
 
 # server 1.108.0 + app 1.55.0+110: «کی کجا؟» clearer design, new places and names (2 Dec 2026)
 

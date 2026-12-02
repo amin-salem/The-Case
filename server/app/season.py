@@ -1,6 +1,6 @@
 """«دفتر کارآگاه», the season pass (board 6, 2 Dec 2026): ten levels of 100 points. A solved case gives 40, a finished
 daily mission 20, a solved «کی کجا؟» 20. The free column is everybody's; the paid column needs the season pass
-(product season_pass, app/shop.py). A level can also be bought with 60 coins.
+(product season_pass, app/shop.py) or a running VIP card. A level can also be bought with 60 coins.
 
 Points change only by an atomic upsert; a reward is a row of shop_claims, claimed once under the player lock."""
 from __future__ import annotations
@@ -12,7 +12,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from . import avatars, content, economy as eco, shop, tools
+from . import avatars, content, economy as eco, shop, tools, vip
 from .config import get_settings
 from .models import CaseProgress, Player, SeasonProgress, utcnow
 from .util import add_coins
@@ -78,7 +78,7 @@ async def state(session: AsyncSession, player: Player) -> dict:
     done = level_of(pts)
     return {"enabled": get_settings().season_pass_enabled, "id": sid, "title": shop.SEASON["title"], "name": NAME,
             "days_left": shop.days_left(), "open": shop.season_open(), "points": pts, "level": done,
-            "in_level": STEP if done >= LEVELS else pts % STEP, "step": STEP, "premium": f"season_pass:{sid}" in mine,
+            "in_level": STEP if done >= LEVELS else pts % STEP, "step": STEP, "premium": f"season_pass:{sid}" in mine or vip.active(player),
             "level_cost": LEVEL_COST, "paid_value": sum(r["value"] for r in PAID), "earn": dict(POINTS),
             "levels": [{"n": i + 1, "free": FREE[i], "paid": PAID[i], "free_claimed": f"pass:{sid}:free:{i + 1}" in mine,
                         "paid_claimed": f"pass:{sid}:paid:{i + 1}" in mine} for i in range(LEVELS)]}
@@ -118,7 +118,7 @@ async def claim(session: AsyncSession, player: Player, level: int, track: str, c
         return
     if level_of(await points(session, player.id)) < level:
         raise Refused(409, "level_not_reached")
-    if track == "paid" and f"season_pass:{sid}" not in mine:
+    if track == "paid" and f"season_pass:{sid}" not in mine and not vip.active(player):   # VIP includes it (board 7)
         raise Refused(403, "pass_needed")
     reward = TRACKS[track][level - 1]
     kind = reward["kind"]

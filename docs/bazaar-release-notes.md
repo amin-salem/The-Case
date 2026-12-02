@@ -405,3 +405,21 @@ Build 109
 
 ## developer_note
 Build 110
+
+<!-- build: 111 -->
+## changelog_fa
+- فروشگاه تازه: پیشنهاد امروز، جعبه‌ی کارآگاه، پرونده‌های محبوب و دو برابر سکه در اولین خرید هر بسته
+- دفتر کارآگاه، فصل آذر: با حل پرونده، مأموریت و «کی کجا؟» مرحله‌ها باز می‌شوند
+- کارآگاه ویژه: ده پرونده‌ی بایگانی در ماه به انتخاب خودت و سرنخ اول رایگان
+- وقتی گیر می‌کنی، کمک کارآگاه نزدیک‌تر است و پرونده‌ی بسته‌شده فرصت دوباره دارد
+- ظاهر تازه‌ی صفحه‌ی «سکه کمه» و بهبودهای کوچک
+
+## changelog_en
+- New shop: today's offer, the detective box, popular cases and double coins on the first purchase of each pack
+- Detective's book, Azar season: solve cases, missions and «Who was where?» to open levels
+- Special detective: ten archive cases of your choice per month and a free first hint
+- Help is closer when you are stuck, and a closed case offers a second chance
+- A refreshed low-coins sheet and small improvements
+
+## developer_note
+Build 111

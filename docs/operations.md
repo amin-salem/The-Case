@@ -233,6 +233,7 @@ How to test before resubmitting:
 
 ### Season pass and the new VIP (2 Dec 2026, `app/season.py`, `app/vip.py`)
 - «دفتر کارآگاه»: 10 levels × 100 points (case 40, mission 20, «کی کجا؟» 20); a level also costs 60 coins. Rewards are claimed with `POST /v1/pass/claim`. Season ends 21 Dec 2026. Kill switch: `SEASON_PASS_ENABLED=false`.
+- A running VIP card also opens the paid column; the shop then reports the pass as owned.
 - VIP: ten archive cases of the player's choice in any 30 days. VIPs at the time of migration 0044, and months bought on app builds below 111, keep the whole archive until that time ends.
 
 ## Case comments (12 Oct 2026)

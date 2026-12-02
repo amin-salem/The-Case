@@ -169,6 +169,19 @@ jobs:
           retention-days: 1
           path: app/test_previews/home_*.png
           if-no-files-found: error
+      - name: Render shop and season previews (widget tests only)
+        working-directory: app
+        run: |
+          rm -rf test_previews
+          flutter test test/revenue_offers_test.dart --dart-define=REVENUE_PREVIEWS=true
+      - name: Shop and season UI previews
+        uses: actions/upload-artifact@v4
+        continue-on-error: true  # a full GitHub artifact quota must not skip the tests that follow
+        with:
+          name: revenue-previews
+          retention-days: 1
+          path: app/test_previews/rev_*.png
+          if-no-files-found: error
       - name: Report preview failure
         if: failure()
         run: echo "::error title=flutter::$(tail -c 6000 flutter.log | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')"

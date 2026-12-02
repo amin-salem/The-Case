@@ -153,3 +153,15 @@ async def test_an_old_vip_and_an_old_build_keep_the_whole_archive(client):
         await client.post("/v1/purchases/verify", headers=q["headers"], json={"product_id": "vip_monthly", "purchase_token": f"test-{name}"})
         o = (await client.get("/v1/shop/offers", headers=q["headers"])).json()["vip"]
         assert (o["full"], o["picks_left"]) == (full, 0 if full else vip.PICKS), name
+
+
+async def test_a_running_vip_card_includes_the_paid_column(client):
+    p = await player(client, "vip-pass", vip_until=utcnow() + timedelta(days=30))
+    await give(p, 100)
+    assert (await state(client, p))["premium"] is True
+    assert (await claim(client, p, 1, "paid")).status_code == 200
+    o = (await client.get("/v1/shop/offers", headers=p["headers"])).json()["season"]
+    assert (o["owned"], o["available"]) == (True, False)
+    await set_player(p, vip_until=utcnow() - timedelta(minutes=1))
+    await give(p, 100)
+    assert (await claim(client, p, 2, "paid")).status_code == 403
