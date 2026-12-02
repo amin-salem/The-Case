@@ -4,7 +4,6 @@ import '../screens/dialogs.dart';
 import '../screens/kikoja_screen.dart';
 import '../services/api.dart';
 import '../theme.dart';
-import 'kikoja_archive.dart' show MiniPlan;
 
 /// Bumped whenever a «کی کجا؟» game screen closes: the home card and the daily missions reload.
 final ValueNotifier<int> kikojaPlayed = ValueNotifier(0);
@@ -65,46 +64,27 @@ class _KikojaHomeCardState extends State<KikojaHomeCard> {
     return Container(
       key: const ValueKey('kikoja-card'),
       margin: const EdgeInsets.only(bottom: 10),
-      clipBehavior: Clip.antiAlias,
+      padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(18),
         gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF3A2E14), Color(0xFF221E16), K.night2]),
-        border: Border.all(color: K.brass.withValues(alpha: 0.7), width: 1.5),
-        boxShadow: const [BoxShadow(color: Color(0x73000000), blurRadius: 20, offset: Offset(0, 10))],
+        border: Border.all(color: K.brass.withValues(alpha: 0.55)),
       ),
-      child: Stack(children: [
-        // the house of the first puzzle, faint, behind the title (a hint of what the game is)
-        Positioned(
-          left: -24,
-          top: -10,
-          child: Opacity(
-            opacity: 0.35,
-            child: Transform.rotate(angle: -0.14, child: SizedBox(width: 130, child: MiniPlan(house: '${ls.first['house']}', target: '${ls.first['target']}', grid: ls.first['grid'] as List?))),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Text('کی کجا؟', style: tDisplay(27)),
-              if (fresh) ...[
-                const SizedBox(width: 10),
-                Container(key: const ValueKey('kikoja-dot'), width: 9, height: 9, decoration: const BoxDecoration(shape: BoxShape.circle, color: K.brass)),
-              ],
-            ]),
-            const SizedBox(height: 14),
-            Row(children: [
-              for (var i = 0; i < ls.length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(child: _Tile(l: ls[i], onTap: () => _tap(ls[i]))),
-              ],
-            ]),
-            if (foot.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Center(child: Text(foot, style: tBody(12, color: K.textSoft))),
-            ],
-          ]),
-        ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        // one slim row: the title and three level pills (the whole card is about 60 px tall)
+        Row(children: [
+          Text('کی کجا؟', style: tDisplay(20)),
+          if (fresh) ...[
+            const SizedBox(width: 8),
+            Container(key: const ValueKey('kikoja-dot'), width: 8, height: 8, decoration: const BoxDecoration(shape: BoxShape.circle, color: K.brass)),
+          ],
+          const Spacer(),
+          for (var i = 0; i < ls.length; i++) ...[
+            if (i > 0) const SizedBox(width: 6),
+            _Tile(l: ls[i], onTap: () => _tap(ls[i])),
+          ],
+        ]),
+        if (foot.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(foot, style: tBody(11.5, color: K.textSoft))),
       ]),
     );
   }
@@ -152,26 +132,24 @@ class _Tile extends StatelessWidget {
     final solved = l['solved'] == true, failed = l['failed'] == true, open = l['open'] == true;
     final price = (l['price'] as int?) ?? 0;
     final stars = (l['stars'] as int?) ?? 0;
+    // status by the pill itself: solved = dim with its shields, free/open = lit brass, closed = the price
     Widget status;
     if (solved) {
-      status = Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        for (var i = 0; i < 3; i++) Icon(Icons.shield_rounded, size: 15, color: i < stars ? K.brass : K.night3),
+      status = Row(mainAxisSize: MainAxisSize.min, children: [
+        for (var i = 0; i < 3; i++) Icon(Icons.shield_rounded, size: 9, color: i < stars ? K.brass : K.night3),
       ]);
     } else if (failed) {
-      status = Text('بسته شد', style: tBody(12, color: K.stamp, w: FontWeight.w900));
+      status = Icon(Icons.lock_rounded, size: 11, color: K.stamp);
     } else if (open) {
-      status = Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 1),
-        decoration: BoxDecoration(color: K.brass, borderRadius: BorderRadius.circular(99)),
-        child: Text(price == 0 ? 'رایگان' : 'باز شده', style: tBody(12.5, color: K.night, w: FontWeight.w900)),
-      );
+      status = const SizedBox(height: 11);
     } else {
-      status = Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        const CoinIcon(size: 15),
-        const SizedBox(width: 4),
-        Text(fa(price), style: tBody(13, color: K.brass, w: FontWeight.w900)),
+      status = Row(mainAxisSize: MainAxisSize.min, children: [
+        const CoinIcon(size: 11),
+        const SizedBox(width: 3),
+        Text(fa(price), style: tBody(11, color: K.brass, w: FontWeight.w900)),
       ]);
     }
+    final lit = open && !solved && !failed;
     return Semantics(
       button: true,
       label: '${_levelFa[level]}',
@@ -179,17 +157,16 @@ class _Tile extends StatelessWidget {
         key: ValueKey('kikoja-tile-$level'),
         onTap: onTap,
         child: Container(
-          height: 78,
+          width: 64,
+          height: 44,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: solved ? const Color(0xFF25231E) : price == 0 && open ? const Color(0x29E0A526) : const Color(0x9917181A),
-            border: Border.all(color: solved ? Colors.transparent : price == 0 && open && !failed ? K.brass : K.brass.withValues(alpha: 0.25), width: price == 0 && open && !solved ? 1.5 : 1),
+            borderRadius: BorderRadius.circular(12),
+            color: lit ? K.brass.withValues(alpha: 0.18) : solved ? const Color(0xFF25231E) : const Color(0x9917181A),
+            border: Border.all(color: lit ? K.brass : K.brass.withValues(alpha: 0.22), width: lit ? 1.5 : 1),
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            DifficultyBar(kikojaDifficulty[level], compact: true),
-            const SizedBox(height: 6),
-            Text(_levelFa[level] ?? '', style: tBody(15, w: FontWeight.w900, color: solved ? K.textSoft : K.text)),
-            const SizedBox(height: 4),
+            Text(_levelFa[level] ?? '', style: tBody(13, w: FontWeight.w900, color: solved ? K.textSoft : K.text)),
+            const SizedBox(height: 2),
             status,
           ]),
         ),

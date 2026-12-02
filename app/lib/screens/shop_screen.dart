@@ -7,12 +7,12 @@ import '../services/api.dart';
 import '../services/billing.dart';
 import '../services/shop_value.dart';
 import '../theme.dart';
+import '../widgets/season_card.dart';
 import '../widgets/glyphs.dart';
 import '../widgets/kit_card.dart';
 import '../widgets/offline.dart';
 import '../widgets/shop_buy.dart';
 import '../widgets/vip_sheet.dart';
-import 'pass_screen.dart';
 import '../widgets/state_view.dart';
 import 'dialogs.dart';
 
@@ -459,40 +459,8 @@ class _ShopScreenState extends State<ShopScreen> {
     return left <= 0 ? 0 : (left / Duration.millisecondsPerDay).ceil();
   }
 
-  /// The way into «دفتر کارآگاه», with how far the season is.
-  Widget _passBanner() {
-    final p = Api.i.seasonPass;
-    if (p == null || !p.open) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
-      child: Material(
-        color: K.night2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFF34363B))),
-        child: InkWell(
-          key: const ValueKey('shop-pass'),
-          borderRadius: BorderRadius.circular(18),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PassScreen())),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text('دفتر کارآگاه · ${p.title}', style: tBody(16, w: FontWeight.w900)),
-                  const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(value: p.progress, minHeight: 6, backgroundColor: K.night3, color: K.brass),
-                  ),
-                ]),
-              ),
-              const SizedBox(width: 12),
-              const Icon(Icons.chevron_right_rounded, color: K.textSoft),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
+  /// The way into «دفتر کارآگاه»: the bold gold card, also on the home screen.
+  Widget _passBanner() => const SeasonCard(cardKey: ValueKey('shop-pass'), margin: EdgeInsets.only(bottom: 20));
 
   /// The VIP card; a first month costs half.
   Widget _vipHero() {

@@ -263,29 +263,13 @@ void main() {
         await toBottom(t);
       }
 
-      testWidgets('streak row: at risk (tonight open, 4 nights) is shown', (t) async {
+      testWidgets('streak chip: always in the top bar, with the streak number', (t) async {
         await seedHome(streak: 4);
         await showHome(t);
-        expect(streakRow(), findsOneWidget);
-      });
-
-      testWidgets('streak row: solved tonight with the next step 3 nights away hides it', (t) async {
-        await seedHome(streak: 4, tonight: 'solved');
-        await showHome(t);
-        expect(streakRow(), findsNothing);
-      });
-
-      testWidgets('streak row: a short streak with the next step 2 nights away hides it', (t) async {
-        await seedHome(streak: 1);
-        await showHome(t);
-        expect(streakRow(), findsNothing);
-      });
-
-      testWidgets('streak row: the next step one night away shows it even when tonight is solved', (t) async {
-        await seedHome(streak: 2, tonight: 'solved'); // the ladder starts 3, 7, ...
-        await showHome(t);
-        expect(streakRow(), findsOneWidget);
-        expect(find.text('۱ شب مونده تا «${kMilestoneNames[3]}»'), findsOneWidget);
+        await t.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+        await t.pump(const Duration(milliseconds: 300));
+        expect(find.byKey(const ValueKey('home-streak-chip')), findsOneWidget);
+        expect(streakRow(), findsNothing); // the middle card is gone
       });
 
       testWidgets('secure row: hidden before the 3rd solve', (t) async {

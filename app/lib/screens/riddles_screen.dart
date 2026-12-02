@@ -115,7 +115,7 @@ class _RiddlesScreenState extends State<RiddlesScreen> {
               children: [
                 Row(children: [
                   if (!widget.embedded)
-                    IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_forward_rounded, color: K.text)),
+                    IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: K.text)),
                   Expanded(child: Text(widget.embedded ? 'کارهای روزانه' : 'معمای سریع', style: tDisplay(24))),
                   ListenableBuilder(listenable: Api.i, builder: (_, __) => CoinChip(coins: Api.i.coins)),
                 ]),
@@ -311,7 +311,7 @@ class _RiddlePlayScreenState extends State<RiddlePlayScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
             children: [
               Row(children: [
-                IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_forward_rounded, color: K.text)),
+                IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: K.text)),
                 Expanded(child: Text('معمای ${fa(_item.slot)}: ${_item.title}', style: tDisplay(19), overflow: TextOverflow.ellipsis)),
               ]),
               const SizedBox(height: 6),

@@ -235,7 +235,7 @@ class _SuspectSheetState extends State<_SuspectSheet> {
             tooltip: 'برگشت',
             style: IconButton.styleFrom(backgroundColor: K.night3),
             onPressed: () => Navigator.pop(context, _mark),
-            icon: const Icon(Icons.arrow_forward_rounded, color: K.text, size: 22),
+            icon: const Icon(Icons.arrow_back_rounded, color: K.text, size: 22),
           ),
         ),
         const SizedBox(width: 10),

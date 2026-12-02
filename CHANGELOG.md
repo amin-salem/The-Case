@@ -1,3 +1,11 @@
+# app 1.57.0+112: streak chip, bold season card, compact «کی کجا؟», back arrows (2 Dec 2026)
+
+- Streak moved from the middle of the home page to a flame chip beside the coins (green dot = insurance held, red glow = streak at risk); it opens the existing streak sheet. Only the repair offer still shows as a card.
+- «دفتر کارآگاه»: one bold gold card (progress ring turning counter-clockwise, level, moon frame) on home and in the shop.
+- «کی کجا؟» home card is a slim row (~60 px). Starter-pack home card: no countdown, «فقط یک بار» only.
+- Back arrows fixed in 9 places (`arrow_back_rounded` shows → in RTL); `rtl_icons_test` and the CLAUDE.md rule corrected.
+- App only, no server change, no push to `main`.
+
 # server 1.109.0 + app 1.56.0+111: new offers, «دفتر کارآگاه», VIP of ten cases (2 Dec 2026)
 
 - Shop: «پیشنهاد امروز», «جعبه‌ی کارآگاه», «محبوب کارآگاه‌ها», double coins on the first purchase of each pack; the starter pack no longer promises «no ads».

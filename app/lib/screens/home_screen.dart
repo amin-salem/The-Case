@@ -9,6 +9,7 @@ import '../services/api.dart';
 import '../services/app_update.dart';
 import '../services/billing.dart';
 import '../services/home_rules.dart';
+import '../widgets/season_card.dart';
 import '../widgets/kikoja_card.dart';
 import '../services/reminders.dart';
 import '../services/sound.dart';
@@ -33,7 +34,6 @@ import '../data/whats_new.dart';
 import '../services/whats_new.dart';
 import 'archive_screen.dart';
 import 'main_shell.dart';
-import 'pass_screen.dart';
 import 'shop_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -386,10 +386,8 @@ class _HomeScreenState extends State<HomeScreen> {
       // only what asks something of the player now (a streak at risk, an account worth securing) ...
       _streakRow(cs),
       _secureRow(),
-      if (_missions != null) ...[
-        const SizedBox(height: 10),
-        _missionsCompact(_missions!),
-      ],
+      const SeasonCard(cardKey: ValueKey('home-pass')),
+      if (_missions != null) _missionsCompact(_missions!),
     ];
   }
 
@@ -455,8 +453,44 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         const SizedBox(width: 6),
+        _streakChip(),
+        const SizedBox(width: 6),
         CoinChip(coins: Api.i.coins, onTap: _openShop),
       ]),
+    );
+  }
+
+  /// The streak lives in the top bar next to the coins: the flame and the number; a green dot when insurance is held,
+  /// a red glow when tonight is open and a streak of 3+ nights is at risk. A tap opens the streak sheet.
+  Widget _streakChip() {
+    final p = Api.i.profile;
+    if (p == null) return const SizedBox.shrink();
+    final t = _cases?.today;
+    final risk = p.streak >= 3 && t != null && !t.solved && !t.failed;
+    final color = p.streak == 0 ? K.textSoft : (risk ? K.stamp : K.brass);
+    return GestureDetector(
+      key: const ValueKey('home-streak-chip'),
+      behavior: HitTestBehavior.opaque,
+      onTap: _openStreak,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 36, minWidth: 48),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: K.night3,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: color.withValues(alpha: risk ? 0.9 : 0.5)),
+          boxShadow: risk ? [BoxShadow(color: K.stamp.withValues(alpha: 0.45), blurRadius: 10)] : null,
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.local_fire_department_rounded, color: color, size: 18),
+          const SizedBox(width: 4),
+          Text(fa(p.streak), style: tBody(15, w: FontWeight.w900)),
+          if (p.streakFreezes > 0) ...[
+            const SizedBox(width: 5),
+            Container(key: const ValueKey('streak-insured'), width: 6, height: 6, decoration: const BoxDecoration(color: K.ok, shape: BoxShape.circle)),
+          ],
+        ]),
+      ),
     );
   }
 
@@ -661,35 +695,6 @@ class _HomeScreenState extends State<HomeScreen> {
   // ---------------------------------------------------------------- missions, streak, news
 
   /// Compact missions: done x of 3, a progress bar, the next mission and one button.
-  /// The last line of the missions card: how far «دفتر کارآگاه» is; a tap opens it.
-  Widget _passLine() {
-    final p = Api.i.seasonPass;
-    if (p == null || !p.open) return const SizedBox.shrink();
-    return InkWell(
-      key: const ValueKey('home-pass'),
-      onTap: () async {
-        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PassScreen()));
-        if (mounted) setState(() {});
-      },
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 40),
-        decoration: const BoxDecoration(border: Border(top: BorderSide(color: K.night3))),
-        child: Row(children: [
-          Expanded(child: Text('دفتر کارآگاه', style: tBody(12, color: K.textSoft))),
-          SizedBox(
-            width: 90,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(2),
-              child: LinearProgressIndicator(value: p.inLevel / p.step, minHeight: 4, backgroundColor: K.night3, color: K.kraft),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text('مرحله‌ی ${fa(p.current)}', style: tBody(12, color: K.textSoft)),
-        ]),
-      ),
-    );
-  }
-
   Widget _missionsCompact(MissionsDay d) {
     final total = d.missions.length;
     MissionRow? next;
@@ -755,7 +760,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
         ]),
-        _passLine(),
       ]),
     );
   }
@@ -767,14 +771,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (p == null) return const SizedBox.shrink();
     final offer = p.streakRepair;
     final showOffer = offer != null && !Api.i.repairOfferClosed(offer);
-    final t = cs.today;
-    final next = nextStreakMilestone(p.streak, Api.i.streakMilestones);
-    final due = HomeRules.streakDue(
-        streak: p.streak,
-        tonightOpen: t != null && !t.solved && !t.failed,
-        nightsToNext: next == null ? null : next - p.streak,
-        repairOffer: showOffer);
-    if (!due) return const SizedBox.shrink();
+    if (!showOffer) return const SizedBox.shrink(); // the streak itself is the chip in the top bar
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Container(

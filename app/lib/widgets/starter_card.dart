@@ -5,8 +5,8 @@ import '../services/starter_offer.dart';
 import '../theme.dart';
 import 'shop_buy.dart';
 
-/// The home page's one offer slot (only while there is no gift case): the starter pack with the countdown the server
-/// started for this detective. The ✕ closes it for good; the shop keeps selling the pack.
+/// The home page's one offer slot (only while there is no gift case): the starter pack for the first 24 hours (no countdown shown: the pack
+/// stays in the shop, so a ticking clock would be fake urgency). The ✕ closes it for good; the shop keeps selling the pack.
 class StarterHomeCard extends StatelessWidget {
   const StarterHomeCard({super.key, required this.end, required this.onOpen, required this.onClose});
   final DateTime end;
@@ -50,7 +50,7 @@ class StarterHomeCard extends StatelessWidget {
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                           Text('${fa(Api.i.productCoins(kStarterId))} سکه', style: tBody(16, w: FontWeight.w900)),
-                          OfferCountdown(end, prefix: 'بسته‌ی شروع · ', style: tBody(12, color: K.kraft)),
+                          Text('بسته‌ی شروع · فقط یک بار', style: tBody(12, color: K.kraft)),
                         ]),
                       ),
                       const SizedBox(width: 8),

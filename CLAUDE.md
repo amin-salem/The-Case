@@ -115,7 +115,7 @@ and "back" arrows point right. In Flutter use the ambient `Directionality` (neve
 ## Arrows in RTL (Amin, 12 Nov 2026) — a mistake I keep repeating
 Flutter mirrors direction icons in RTL, so the names are reversed. In this app:
 - forward / «open this row» chevron at the end of a row: `Icons.chevron_right_rounded` (it SHOWS «<»). Never `chevron_left` there.
-- back button: `Icons.arrow_forward_rounded` (it shows «→»). Never `arrow_back`.
+- back button: `Icons.arrow_back_rounded` (in RTL it SHOWS «→», pointing right). Never `arrow_forward` (it shows «←»). The 12 Nov rule had this reversed; fixed 2 Dec 2026 from real screenshots.
 - `chevron_left` only means «previous» (e.g. the wizard step back).
 `app/test/rtl_icons_test.dart` fails the build if the natural names are used. Before finishing ANY UI change, grep the new
 code for `chevron_`, `arrow_` and `Icons.*left|right`, and check each against the rows above (see commit fd299a6, where

@@ -978,7 +978,7 @@ class _CaseScreenState extends State<CaseScreen> {
             child: IconButton(
               style: IconButton.styleFrom(backgroundColor: K.night2),
               onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.arrow_forward_rounded, color: K.text, size: 22),
+              icon: const Icon(Icons.arrow_back_rounded, color: K.text, size: 22),
             ),
           ),
           const SizedBox(width: 10),

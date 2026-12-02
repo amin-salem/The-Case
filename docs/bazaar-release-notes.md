@@ -423,3 +423,19 @@ Build 110
 
 ## developer_note
 Build 111
+
+<!-- build: 112 -->
+## changelog_fa
+- زنجیره‌ی شبانه کنار سکه‌ها آمد و با یک لمس باز می‌شود
+- دفتر کارآگاه در صفحه‌ی اصلی و فروشگاه پررنگ‌تر و واضح‌تر شد
+- «کی کجا؟» جمع‌وجورتر شد
+- فلش برگشت در همه‌ی صفحه‌ها درست شد
+
+## changelog_en
+- The nightly streak now sits next to your coins and opens with one tap
+- The detective's book is bolder on the home screen and in the shop
+- «Who was where?» is more compact
+- The back arrow is fixed on every screen
+
+## developer_note
+Build 112

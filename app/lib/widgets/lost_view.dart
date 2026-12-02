@@ -57,7 +57,7 @@ class _LostViewState extends State<LostView> {
                 tooltip: 'برگشت',
                 onPressed: () => Navigator.of(context).pop(),
                 style: IconButton.styleFrom(backgroundColor: K.night2, minimumSize: const Size(44, 44)),
-                icon: const Icon(Icons.arrow_forward_rounded, color: K.text, size: 20),
+                icon: const Icon(Icons.arrow_back_rounded, color: K.text, size: 20),
               ),
               const Spacer(),
               const Plaques(count: 0, size: 20),

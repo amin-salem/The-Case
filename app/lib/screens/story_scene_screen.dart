@@ -88,7 +88,7 @@ class _StorySceneScreenState extends State<StorySceneScreen> {
               IconButton(
                 tooltip: 'بازگشت',
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.chevron_right_rounded, size: 30, color: K.text),
+                icon: const Icon(Icons.arrow_back_rounded, size: 26, color: K.text),
               ),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
