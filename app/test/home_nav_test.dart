@@ -5,7 +5,6 @@ import 'package:http/testing.dart';
 import 'package:the_case/screens/archive_screen.dart';
 import 'package:the_case/screens/main_shell.dart';
 import 'package:the_case/services/api.dart';
-import 'package:the_case/widgets/engagement.dart' show kMilestoneNames;
 import 'home_fixtures.dart';
 
 const _navHeight = 66.0;
