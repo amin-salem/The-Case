@@ -94,12 +94,12 @@ void main() {
   });
 
   for (final scale in [1.0, 1.3, 2.0]) {
-    testWidgets('sheet: 1000 coins, no ads, real price, one tap closes (text scale $scale)', (t) async {
+    testWidgets('sheet: 1000 coins, real price, one tap closes (text scale $scale)', (t) async {
       await t.pumpWidget(_app(Builder(builder: (c) => Scaffold(body: TextButton(onPressed: () => maybeShowStarterSheet(c, StarterMoment.firstSolve), child: const Text('go')))), scale: scale));
       await t.tap(find.text('go'));
       await t.pumpAndSettle();
       expect(find.text('۱٬۰۰۰ سکه'), findsOneWidget);
-      expect(find.text('+ همیشه بدون تبلیغ'), findsOneWidget);
+      expect(find.textContaining('بدون تبلیغ'), findsNothing);
       expect(find.text('فقط یک بار برای هر حساب'), findsOneWidget);
       expect(find.textContaining('۷۹٬۰۰۰ تومان'), findsOneWidget);
       expect(find.text('اولین پرونده‌ات رو حل کردی'), findsOneWidget);
@@ -158,7 +158,7 @@ void main() {
     await t.tap(find.text('باز کن · ۱۸۰ سکه (۹۵ سکه کم داری)'));
     await _settle(t);
     expect(find.byKey(const ValueKey('starter-sheet')), findsOneWidget);
-    expect(find.text('برای باز کردن این پرونده ۹۵ سکه لازم داری'), findsOneWidget);
+    expect(find.text('برای باز کردن این پرونده ۱۸۰ سکه لازم داری'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('starter-later')));
     await _settle(t);
     expect(find.byKey(const ValueKey('starter-sheet')), findsNothing);

@@ -13,6 +13,7 @@ import '../widgets/character.dart';
 import '../widgets/engagement.dart';
 import '../widgets/first_guess.dart';
 import '../widgets/fx.dart';
+import '../widgets/lost_view.dart';
 import '../widgets/mistakes_card.dart';
 import '../widgets/partner_card.dart';
 import '../widgets/rate_card.dart';
@@ -99,8 +100,14 @@ class _ResultScreenState extends State<ResultScreen> {
     }
   }
 
+  bool _later = false; // «بعداً» on the closed-case moment: show the rest of the result
+
   @override
   Widget build(BuildContext context) {
+    // a case that just closed with its answer still hidden: first the second chance, alone on the screen
+    if (!solved && result.story == null && result.culprit == null && !_later) {
+      return LostView(caseId: caseData.id, onLater: () => setState(() => _later = true));
+    }
     final culprit = result.culprit == null ? null : caseData.suspect(result.culprit!);
     return Scaffold(
       body: Stack(children: [
@@ -303,8 +310,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 coins: Api.i.coins,
                 onOpen: () => openCaseRow(context, row),
                 onShort: () async {
-                  final need = suggestedPrice(row) - Api.i.coins;
-                  await showNeedCoins(context, need, what: 'باز کردن این پرونده', starter: true);
+                  await showNeedCoins(context, suggestedPrice(row), what: 'باز کردن این پرونده', starter: true);
                 },
                 onMore: () {
                   MainShell.tab.value = MainShell.archive;

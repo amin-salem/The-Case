@@ -1,8 +1,7 @@
+import 'dart:async';
 import 'dart:math';
 
-import 'account_sheets.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../services/api.dart';
 import '../services/billing.dart';
@@ -11,6 +10,7 @@ import '../theme.dart';
 import '../widgets/glyphs.dart';
 import '../widgets/kit_card.dart';
 import '../widgets/offline.dart';
+import '../widgets/shop_buy.dart';
 import '../widgets/state_view.dart';
 import 'dialogs.dart';
 
@@ -43,7 +43,7 @@ class _ShopScreenState extends State<ShopScreen> {
   Future<void> _buyTools(String key, String title, int price, Future<void> Function(String requestId) send) async {
     if (_toolBusy || !needOnline(context)) return;
     if (Api.i.coins < price) {
-      await showNeedCoins(context, price, what: title, starter: true);
+      await showNeedCoins(context, price, what: title, starter: true, tools: true);
       return;
     }
     final ok = await confirm(context, title, '${fa(price)} سکه (الان ${fa(Api.i.coins)} سکه داری).', 'بخر');
@@ -57,7 +57,7 @@ class _ShopScreenState extends State<ShopScreen> {
       _reqs.remove(key);
       if (!mounted) return;
       if (e.code == 'not_enough_coins') {
-        await showNeedCoins(context, e.need > 0 ? e.need : price, what: title, starter: true);
+        await showNeedCoins(context, e.need > 0 ? e.need : price, what: title, starter: true, tools: true);
       } else {
         toast(context, Api.friendly(e));
       }
@@ -69,70 +69,20 @@ class _ShopScreenState extends State<ShopScreen> {
     }
   }
 
-  Future<void> _buy(String productId, String title) async {
-    if (!needOnline(context)) return;
-    if (!await offerSecure(context, afterSolve: false)) return;
-    if (!mounted) return;
-    _lastId = productId;
-    _lastTitle = title;
+  @override
+  void initState() {
+    super.initState();
+    unawaited(Api.i.shopOffers());
+  }
+
+  Future<void> _buy(String productId) async {
+    if (_busy) return;
     setState(() => _busy = true);
     try {
-      final (result, added) = await Billing.i.buy(productId);
-      if (!mounted) return;
-      switch (result) {
-        case BuyResult.granted:
-          toast(context, added > 0 ? '${fa(added)} سکه اضافه شد!' : 'خرید انجام شد!');
-        case BuyResult.pending:
-          toast(context, 'پرداخت انجام شد؛ به‌محض وصل شدن اینترنت، خریدت اضافه می‌شه.');
-        case BuyResult.cancelled:
-          break;
-        case BuyResult.unavailable:
-          await _explainProblem();
-        case BuyResult.failed:
-          toast(context, 'خرید انجام نشد. اگه پولی کم شده، نگران نباش؛ برمی‌گرده یا خریدت اضافه می‌شه.');
-      }
+      await buyProduct(context, productId);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  /// Tells WHY the purchase could not start (not just "install Bazaar"): missing, too old, no answer, other.
-  Future<void> _explainProblem() async {
-    final problem = Billing.i.problem;
-    final text = billingProblemText(problem) ?? billingProblemText(BillingProblem.other)!;
-    final openStore = problem == BillingProblem.notInstalled || problem == BillingProblem.tooOld;
-    final retry = problem == BillingProblem.timeout || problem == BillingProblem.other;
-    final choice = await showDialog<String>(
-      context: context,
-      builder: (ctx) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          backgroundColor: K.night,
-          title: Text('خرید شروع نشد', style: tDisplay(18)),
-          content: Text(text),
-          actions: [
-            if (openStore) TextButton(onPressed: () => Navigator.pop(ctx, 'store'), child: Text('باز کردن $kStoreName')),
-            if (retry) TextButton(onPressed: () => Navigator.pop(ctx, 'retry'), child: const Text('دوباره امتحان کن')),
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('بستن')),
-          ],
-        ),
-      ),
-    );
-    if (!mounted) return;
-    if (choice == 'store') {
-      for (final u in ['bazaar://details?id=com.farsitel.bazaar', 'https://cafebazaar.ir/app/com.farsitel.bazaar']) {
-        try {
-          if (await launchUrl(Uri.parse(u), mode: LaunchMode.externalApplication)) break;
-        } catch (_) {}
-      }
-    } else if (choice == 'retry') {
-      await _buyAgain();
-    }
-  }
-
-  String? _lastId, _lastTitle;
-  Future<void> _buyAgain() async {
-    if (_lastId != null) await _buy(_lastId!, _lastTitle ?? '');
   }
 
   @override
@@ -171,13 +121,16 @@ class _ShopScreenState extends State<ShopScreen> {
                           : const SizedBox.shrink(),
                     ),
                     ListenableBuilder(listenable: api, builder: (_, __) => _balance()),
+                    ListenableBuilder(listenable: Listenable.merge([api, Billing.i]), builder: (_, __) => _daily()),
                     ListenableBuilder(listenable: api, builder: (_, __) => _starterHero()),
-                    const SizedBox(height: 18),
+                    ListenableBuilder(listenable: Listenable.merge([api, Billing.i]), builder: (_, __) => _box()),
+                    const SizedBox(height: 20),
                     Text('سکه', style: tBody(17, w: FontWeight.w900)),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 16),
                     ListenableBuilder(listenable: Listenable.merge([api, Billing.i]), builder: (_, __) => _packs()),
-                    const SizedBox(height: 18),
-                    ListenableBuilder(listenable: api, builder: (_, __) => _vipHero()),
+                    ListenableBuilder(listenable: Listenable.merge([api, Billing.i]), builder: (_, __) => _popular()),
+                    const SizedBox(height: 20),
+                    ListenableBuilder(listenable: Listenable.merge([api, Billing.i]), builder: (_, __) => _vipHero()),
                     ListenableBuilder(listenable: api, builder: (_, __) => _tools()),
                     if (api.adsEnabled) ...[
                       const SizedBox(height: 18),
@@ -220,7 +173,7 @@ class _ShopScreenState extends State<ShopScreen> {
     return v == null || v <= 0 ? null : v;
   }
 
-  String _priceOf(String id) => Billing.i.price(id) ?? Api.i.price(id);
+  String _priceOf(String id) => productPrice(id);
 
   /// The bag with the most coins per toman (real prices); null when unknown or tied.
   String? get _bestPackId => ShopValue.bestValueId({
@@ -230,9 +183,156 @@ class _ShopScreenState extends State<ShopScreen> {
   /// Archive cases a coin amount opens at the middle difficulty price (150).
   int _cases(int coins) => ShopValue.cases(coins);
 
+  /// «پیشنهاد امروز»: two archive cases the server picked for today.
+  Widget _daily() {
+    final o = Api.i.offers;
+    final price = _priceOf('daily_offer');
+    if (o == null || !o.dailyAvailable || o.dailyCases.length < 2 || price.isEmpty) return const SizedBox.shrink();
+    final end = o.dailyEndsAt;
+    Widget cover(Color fill, Color edge) => Container(
+          width: 54,
+          height: 72,
+          decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(7), border: Border.all(color: edge)),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: GestureDetector(
+        key: const ValueKey('shop-daily'),
+        onTap: () => _buy('daily_offer'),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: kOfferCard,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Expanded(child: Text('پیشنهاد امروز', style: tBody(13, color: K.kraft, w: FontWeight.w900))),
+              if (end != null) OfferCountdown(end, style: tBody(12, color: K.kraft), onDone: () => unawaited(Api.i.shopOffers())),
+            ]),
+            const SizedBox(height: 12),
+            Row(children: [
+              SizedBox(
+                width: 86,
+                height: 78,
+                child: Stack(children: [
+                  PositionedDirectional(start: 0, top: 3, child: cover(const Color(0xFF2E3238), const Color(0xFF4A4E55))),
+                  PositionedDirectional(
+                      start: 32, top: 3, child: Transform.rotate(angle: -0.087, child: cover(const Color(0xFF3A3226), const Color(0xFF5A4E3A)))),
+                ]),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${fa(o.dailyCases.length)} پرونده‌ی بایگانی', style: tBody(18, w: FontWeight.w900)),
+                  Text(o.dailyCases.map((c) => c.title).join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: tBody(12, color: K.textSoft)),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            GoldButton(price),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _box() {
+    final price = _priceOf('detective_box');
+    if (!(Api.i.offers?.boxAvailable ?? false) || price.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Material(
+        color: K.night2,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          key: const ValueKey('shop-box'),
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => _buy('detective_box'),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(children: [
+              for (final k in kBoxMarks) Padding(padding: const EdgeInsetsDirectional.only(end: 4), child: ToolGlyph(k, size: 20)),
+              const SizedBox(width: 8),
+              Expanded(child: Text('جعبه‌ی کارآگاه', style: tBody(15, w: FontWeight.w900))),
+              const SizedBox(width: 8),
+              Container(
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: K.night3, borderRadius: BorderRadius.circular(12)),
+                child: Text(price, style: tBody(13, w: FontWeight.w900)),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// «محبوب کارآگاه‌ها»: four cases this detective has not opened, with what they would cost in coins one by one.
+  Widget _popular() {
+    final o = Api.i.offers;
+    final price = _priceOf('popular_bundle');
+    if (o == null || !o.popularAvailable || o.popularCases.isEmpty || price.isEmpty) return const SizedBox.shrink();
+    const covers = [Color(0xFF26303A), Color(0xFF3A3226), Color(0xFF23342C), Color(0xFF2E2638)];
+    final cases = o.popularCases;
+    return Padding(
+      padding: const EdgeInsets.only(top: 20),
+      child: GestureDetector(
+        key: const ValueKey('shop-popular'),
+        onTap: () => _buy('popular_bundle'),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: K.night2, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFF34363B))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
+              Text('محبوب کارآگاه‌ها', style: tBody(17, w: FontWeight.w900)),
+              Text('${fa(cases.length)} پرونده که هنوز باز نکردی', style: tBody(12, color: K.textSoft)),
+            ]),
+            const SizedBox(height: 12),
+            for (var i = 0; i < cases.length; i++)
+              Container(
+                margin: EdgeInsets.only(top: i == 0 ? 0 : 6),
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(color: K.night, borderRadius: BorderRadius.circular(12)),
+                child: Row(children: [
+                  Container(
+                    width: 36,
+                    height: 48,
+                    decoration: BoxDecoration(
+                        color: covers[i % covers.length],
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: K.text.withValues(alpha: 0.18))),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(cases[i].title, style: tBody(13.5, w: FontWeight.w700))),
+                  if (cases[i].solvePct != null) ...[
+                    const SizedBox(width: 8),
+                    Text('${fa(cases[i].solvePct!)}٪ حل', style: tBody(11.5, color: K.kraft)),
+                  ],
+                ]),
+              ),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (o.popularCoinsValue > 0)
+                    Text('${fa(o.popularCoinsValue)} سکه جدا',
+                        style: tBody(12, color: K.textSoft).copyWith(decoration: TextDecoration.lineThrough)),
+                  Text('هر ${fa(cases.length)} با هم', style: tBody(15, w: FontWeight.w900)),
+                ]),
+              ),
+              const SizedBox(width: 8),
+              GoldButton(price, height: 48, size: 15, wide: false),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+
   Widget _starterHero() {
     final api = Api.i;
-    if (api.profile?.noAds ?? false) return const SizedBox.shrink(); // bought (or VIP): nothing to sell here
+    if (api.starterOwned) return const SizedBox.shrink(); // bought: nothing to sell here
     const id = 'starter_pack';
     final coins = api.productCoins(id);
     if (coins <= 0) return const SizedBox.shrink();
@@ -240,7 +340,7 @@ class _ShopScreenState extends State<ShopScreen> {
       padding: const EdgeInsets.only(top: 18),
       child: GestureDetector(
         key: const ValueKey('shop-starter'),
-        onTap: () => _buy(id, 'بسته‌ی شروع'),
+        onTap: () => _buy(id),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -262,7 +362,6 @@ class _ShopScreenState extends State<ShopScreen> {
             Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
               const CoinIcon(size: 28),
               Text(fa(coins), style: tBody(30, w: FontWeight.w900).copyWith(height: 1.3)),
-              Text('+ بدون تبلیغ', style: tBody(13)),
             ]),
             if (_cases(coins) > 0) ...[
               const SizedBox(height: 6),
@@ -282,23 +381,27 @@ class _ShopScreenState extends State<ShopScreen> {
   }
 
   Widget _packs() {
-    final best = _bestPackId;
+    final anyTwice = ['coins_small', 'coins_medium', 'coins_large'].any((id) => Api.i.offers?.x2(id) ?? false);
+    final best = anyTwice ? 'coins_medium' : _bestPackId;
     return IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Expanded(child: _pack('coins_small', 'کیسه‌ی کوچیک', 1, best: best == 'coins_small')),
+        Expanded(child: _pack('coins_small', 1, best: best == 'coins_small')),
         const SizedBox(width: 8),
-        Expanded(child: _pack('coins_medium', 'کیسه‌ی بزرگ', 2, best: best == 'coins_medium')),
+        Expanded(child: _pack('coins_medium', 2, best: best == 'coins_medium')),
         const SizedBox(width: 8),
-        Expanded(child: _pack('coins_large', 'گاوصندوق', 3, best: best == 'coins_large')),
+        Expanded(child: _pack('coins_large', 3, best: best == 'coins_large')),
       ]),
     );
   }
 
-  Widget _pack(String id, String title, int size, {required bool best}) {
+  Widget _pack(String id, int size, {required bool best}) {
     final api = Api.i;
+    final base = api.productCoins(id);
+    final twice = api.offers?.x2(id) ?? false;
+    final shown = twice ? base * 2 : base;
     return GestureDetector(
       key: ValueKey('pack-$id'),
-      onTap: () => _buy(id, title),
+      onTap: () => _buy(id),
       child: Stack(clipBehavior: Clip.none, children: [
         Container(
           padding: const EdgeInsets.fromLTRB(6, 16, 6, 10),
@@ -316,10 +419,8 @@ class _ShopScreenState extends State<ShopScreen> {
               ]),
             ),
             const SizedBox(height: 4),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(fa(api.productCoins(id)), maxLines: 1, style: tBody(19, w: FontWeight.w900))),
-            Text(title, textAlign: TextAlign.center, maxLines: 2, style: tBody(11.5, color: K.textSoft)),
-            if (_cases(api.productCoins(id)) > 0)
-              Text('≈ ${fa(_cases(api.productCoins(id)))} پرونده', textAlign: TextAlign.center, style: tBody(11, color: const Color(0xFFC9A15E))),
+            if (twice) Text(fa(base), style: tBody(12, color: K.textSoft).copyWith(decoration: TextDecoration.lineThrough)),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(fa(shown), maxLines: 1, style: tBody(19, w: FontWeight.w900))),
             const Spacer(),
             const SizedBox(height: 8),
             Container(
@@ -332,7 +433,7 @@ class _ShopScreenState extends State<ShopScreen> {
             ),
           ]),
         ),
-        if (best)
+        if (twice || best)
           Positioned(
             top: -10,
             left: 0,
@@ -342,7 +443,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(color: K.brass, borderRadius: BorderRadius.circular(99)),
-                  child: Text('بیشترین ارزش', maxLines: 1, style: tBody(10.5, color: K.ink, w: FontWeight.w900)),
+                  child: Text(twice ? '×۲ اولین بار' : 'بیشترین ارزش', maxLines: 1, style: tBody(10.5, color: K.ink, w: FontWeight.w900)),
                 ),
               ),
             ),
@@ -358,36 +459,45 @@ class _ShopScreenState extends State<ShopScreen> {
     return left <= 0 ? 0 : (left / Duration.millisecondsPerDay).ceil();
   }
 
-  /// The 30-day VIP card.
+  /// The VIP card; a first month costs half.
   Widget _vipHero() {
-    const id = 'vip_monthly';
+    final o = Api.i.offers;
+    final first = (o?.vipFirst ?? false) && _priceOf('vip_first_month').isNotEmpty;
+    final id = first ? 'vip_first_month' : 'vip_monthly';
     final vip = Api.i.profile?.vip ?? false;
+    final full = o?.vipFull ?? false;
     return GestureDetector(
       key: const ValueKey('shop-vip'),
-      onTap: () => _buy(id, 'کارآگاه ویژه'),
+      onTap: () => _buy(id),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: K.night2, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFF34363B))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Expanded(child: Text('کارآگاه ویژه', style: tBody(17, w: FontWeight.w900))),
-            Text('۳۰ روز', style: tBody(12, color: K.textSoft)),
+          Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
+            Text('کارآگاه ویژه', style: tBody(17, w: FontWeight.w900)),
+            if (first)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                decoration: BoxDecoration(color: const Color(0xFF2B2412), borderRadius: BorderRadius.circular(99)),
+                child: Text('ماه اول نصف قیمت', style: tBody(12, color: K.brass, w: FontWeight.w900)),
+              ),
           ]),
-          const SizedBox(height: 6),
-          Text('کل بایگانی باز، بدون سکه', style: tBody(13)),
-          Text('سرنخ اول هر پرونده رایگان', style: tBody(13)),
+          const SizedBox(height: 8),
+          Text('۱۰ پرونده‌ی بایگانی در ماه · سرنخ اول رایگان · بدون تبلیغ', style: tBody(13, color: K.textSoft).copyWith(height: 1.8)),
           if (vip) ...[
-            const SizedBox(height: 4),
-            Text('الان کارآگاه ویژه‌ای${_vipDaysLeft() > 0 ? ' · ${fa(_vipDaysLeft())} روز مانده' : ''}؛ با خرید دوباره ۳۰ روز اضافه می‌شه.',
+            const SizedBox(height: 6),
+            Text(
+                [
+                  'الان کارآگاه ویژه‌ای',
+                  if (_vipDaysLeft() > 0) '${fa(_vipDaysLeft())} روز مانده',
+                  if (full) 'کل بایگانی بازه' else if (o != null && o.vipActive) '${fa(o.vipPicksLeft)} انتخاب مانده',
+                ].join(' · '),
                 style: tBody(12.5, color: K.brass, w: FontWeight.w700)),
           ],
-          const SizedBox(height: 10),
-          Container(
-            height: 46,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: K.brass, width: 1.5)),
-            child: Text(_priceOf(id), style: tBody(15, color: K.brass, w: FontWeight.w900)),
-          ),
+          if (_priceOf(id).isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(_priceOf(id), style: tBody(15, color: K.brass, w: FontWeight.w900)),
+          ],
         ]),
       ),
     );

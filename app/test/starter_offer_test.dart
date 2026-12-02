@@ -77,13 +77,13 @@ void main() {
       expect(archiveCasesFor(1000, const []), 0);
     });
 
-    test('tiles: no tile for a number that is zero or unknown; ads tile always', () {
+    test('tiles: no tile for a number that is zero or unknown; no promise about ads', () {
       final t = starterTiles(coins: 1000, archive: [for (var i = 0; i < 6; i++) row('r$i', i + 1, cost: 250)], cheapestHint: 40);
-      expect(t.map((e) => e.$2), ['پرونده‌ی بایگانی', 'سرنخ', 'تبلیغ، برای همیشه']);
+      expect(t.map((e) => e.$2), ['پرونده‌ی بایگانی', 'سرنخ']);
       expect(t[0].$1, '≈ ۴');
       expect(t[1].$1, '≈ ۲۵');
       final none = starterTiles(coins: 1000, archive: const [], cheapestHint: 0);
-      expect(none.map((e) => e.$2), ['تبلیغ، برای همیشه']);
+      expect(none, isEmpty);
     });
   });
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../widgets/state_view.dart';
 
@@ -54,12 +56,21 @@ Future<bool> unlockQuotedCase(BuildContext context, CaseRow row, {bool confirmed
     final rewards = row.baseSolveRewards;
     final rewardText = rewards.isEmpty ? '' : '\nپاداش پایه‌ی حل: ${fa(rewards[1] ?? 0)} تا ${fa(rewards[3] ?? 0)} سکه؛ بسته به پلاک‌ها.';
     final lost = row.failed;
+    // free because of the ten monthly picks of the VIP card, not because of a gift: say so, and how many are left
+    var picks = 0;
+    if (quote == 0 && !lost && row.freeUntil == null && (Api.i.profile?.vip ?? false)) {
+      final o = Api.i.offers ?? await Api.i.shopOffers();
+      if (o != null && o.vipActive && !o.vipFull) picks = o.vipPicksLeft;
+      if (!context.mounted) return false;
+    }
     final ok = confirmed && !changed || await confirm(context,
         changed ? 'قیمت پرونده تغییر کرده' : lost ? 'فرصت دوباره' : row.weekend ? 'باز کردن پرونده‌ی آخر هفته' : 'باز کردن پرونده‌ی قدیمی',
         lost
             ? (row.weekend
                 ? 'این پرونده رو باختی و بسته شده. با ${fa(quote)} سکه دوباره باز می‌شه و ${fa(3)} فرصت تازه داری؛ این دور تو جدول هفته حساب نمی‌شه.$rewardText'
                 : 'این پرونده رو باختی و بسته شده. با ${fa(quote)} سکه (دو برابر قیمت عادی) دوباره باز می‌شه و ${fa(3)} فرصت تازه داری؛ این دور تو رتبه‌بندی شبانه حساب نمی‌شه.$rewardText')
+            : picks > 0
+                ? 'یکی از انتخاب‌های ماهانه‌ی کارآگاه ویژه. ${fa(picks)} انتخاب برات مونده.$rewardText'
             : quote == 0
                 ? 'این پرونده برای کارآگاه‌های تازه، برای چند ساعت رایگانه. بازش کن و دنبال مجرم بگرد.$rewardText'
                 : '${row.weekend ? 'همه‌ی فصل‌های این پرونده‌ی بسته‌شده با هم باز می‌شن.' : 'این پرونده مال روزهای قبله.'} با ${fa(quote)} سکه بازش کن.$rewardText',
@@ -67,6 +78,7 @@ Future<bool> unlockQuotedCase(BuildContext context, CaseRow row, {bool confirmed
     if (!ok || !context.mounted || Api.i.account != account) return false;
     try {
       await Api.i.unlockCase(row.id, expectedCost: quote);
+      if (picks > 0) unawaited(Api.i.shopOffers());
       return true;
     } on ApiException catch (e) {
       if (!context.mounted) return false;

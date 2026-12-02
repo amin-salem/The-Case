@@ -148,3 +148,22 @@ async def test_the_kill_switch_hides_the_offers_but_still_delivers_what_was_paid
     o = await offers(client, p)
     assert not (o["daily"]["available"] or o["popular"]["available"] or o["box"]["available"] or o["vip_first"] or o["season"]["available"])
     assert (await buy(client, p, "detective_box", "off-1"))["status"] == "granted"
+
+
+async def test_the_starter_window_starts_once_and_ends_for_good(client):
+    p = await player(client, "shop-window")
+    a, b = await asyncio.gather(offers(client, p), offers(client, p))
+    ends = a["starter"]["ends_at"]
+    assert a["starter"]["available"] and b["starter"]["ends_at"] == ends
+    assert (await offers(client, p))["starter"]["ends_at"] == ends                         # looking again does not restart it
+    async with db.SessionLocal() as s:
+        row = await s.get(ShopClaim, (p["player_id"], "starter_window"))
+        row.data = {"ends": 1}
+        await s.commit()
+    assert (await offers(client, p))["starter"] == {"available": False, "ends_at": 1}
+
+
+async def test_an_owner_of_the_starter_pack_gets_no_window(client):
+    p = await player(client, "shop-owner")
+    await buy(client, p, "starter_pack", "starter-1")
+    assert (await offers(client, p))["starter"]["available"] is False

@@ -226,6 +226,7 @@ How to test before resubmitting:
 5. Logs: `adb logcat | grep -i billing` shows `billing: connect attempt N/3 -> notInstalled | tooOld | timeout | none`.
 
 ### Offers (2 Dec 2026, `app/shop.py`, `GET /v1/shop/offers`)
+- `starter.ends_at`: the home page shows the starter pack for 24 hours from the first look at the offers (`shop_claims` key `starter_window`); after that only the shop sells it.
 - Contents and limits are the server's. A paid purchase that hits a limit pays a substitute: second daily offer of a day 300 coins, season pass owned or season over 800, missing bundle cases 150 each, second `vip_first_month` 15 days.
 - The first purchase of each coin pack is doubled (coin log `x2:<pack>`). `starter_pack` no longer removes ads (earlier buyers keep it).
 - Season «فصل آذر» sells until 21 Dec 2026. Kill switch: `SHOP_OFFERS_ENABLED=false` (hides offers; paid ones are still delivered).

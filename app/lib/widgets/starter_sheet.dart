@@ -16,7 +16,6 @@ import 'offline.dart';
 List<(String, String)> starterTiles({required int coins, required List<CaseRow> archive, required int cheapestHint}) => [
       if (archiveCasesFor(coins, archive) > 0) ('≈ ${fa(archiveCasesFor(coins, archive))}', 'پرونده‌ی بایگانی'),
       if (cheapestHint > 0 && coins ~/ cheapestHint > 0) ('≈ ${fa(coins ~/ cheapestHint)}', 'سرنخ'),
-      ('۰', 'تبلیغ، برای همیشه'),
     ];
 
 int _cheapestHint() {
@@ -157,7 +156,6 @@ class _StarterSheetState extends State<StarterSheet> {
                 const SizedBox(height: 8),
                 Text('بسته‌ی شروع', style: tBody(13, color: K.inkSoft, w: FontWeight.w800)),
                 Text('${fa(coins)} سکه', style: tDisplay(26, color: K.kraftDark)),
-                Text('+ همیشه بدون تبلیغ', style: tBody(13, color: K.ink, w: FontWeight.w800)),
                 const SizedBox(height: 10),
                 IntrinsicHeight(
                   child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

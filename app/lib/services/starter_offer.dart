@@ -78,7 +78,7 @@ class StarterOffer {
     final api = Api.i;
     return starterMayShow(
       shown: shown(),
-      bought: api.profile?.noAds ?? false,
+      bought: api.starterOwned,
       productExists: api.productCoins(kStarterId) > 0 && api.price(kStarterId).isNotEmpty,
       online: api.online,
     );

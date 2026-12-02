@@ -19,7 +19,10 @@ import 'archive_picks.dart';
 import 'case_clock.dart';
 import 'store_rating.dart';
 import 'claim_note_store.dart';
+import 'offers.dart';
 import 'reminders.dart';
+
+export 'offers.dart';
 
 /// Server address (Liara). Another server for testing:
 ///   flutter run --dart-define=API_URL=http://192.168.1.5:8000
@@ -1156,6 +1159,33 @@ class Api extends ChangeNotifier {
 
   // ---------------------------------------------------------------- shop
 
+  ShopOffers? _offers;
+  String? _offersOf;
+
+  /// The last offers seen for this account (null: not asked yet, or a server without them).
+  ShopOffers? get offers => _offersOf == _playerId ? _offers : null;
+
+  /// Asks the server what the shop offers now. Quiet: null on an old server or without a connection.
+  Future<ShopOffers?> shopOffers() async {
+    if (!online) return offers;
+    final account = _playerId;
+    try {
+      final j = await _call('GET', '/v1/shop/offers');
+      if (account != _playerId || j is! Map || j['daily'] is! Map) return offers;
+      _offers = ShopOffers(j.cast<String, dynamic>());
+      _offersOf = _playerId;
+      if (_offers!.starterOwned) await setFlag('starter_owned_$_playerId');
+      notifyListeners();
+      return _offers;
+    } catch (e) {
+      debugPrint('shop offers: $e');
+      return offers;
+    }
+  }
+
+  /// The starter pack was bought (an older purchase also switched the ads off).
+  bool get starterOwned => flag('starter_owned_$_playerId') || (profile?.noAds ?? false) || (offers?.starterOwned ?? false);
+
   String price(String productId) {
     final p = config['prices'];
     return p is Map && p[productId] is String ? p[productId] as String : '';
@@ -1176,7 +1206,11 @@ class Api extends ChangeNotifier {
         .cast<String, dynamic>();
     await _refreshProfileQuietly();
     final status = '${j['status']}';
-    if (status == 'granted' || status == 'already_granted') await _markBought();
+    if (status == 'granted' || status == 'already_granted') {
+      await _markBought();
+      if (productId == 'starter_pack') await setFlag('starter_owned_$_playerId');
+      await shopOffers();
+    }
     return (status, j['added'] as int? ?? 0);
   }
 

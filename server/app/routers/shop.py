@@ -15,4 +15,6 @@ router = APIRouter(prefix="/v1/shop", tags=["shop"])
 
 @router.get("/offers")
 async def offers(player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
-    return await shop.offers(session, player, get_settings().shop_offers_enabled)
+    out = await shop.offers(session, player, get_settings().shop_offers_enabled)
+    await session.commit()          # the starter window starts on the first look
+    return out

@@ -20,6 +20,7 @@ import '../widgets/missions_card.dart';
 import '../widgets/notifications_card.dart';
 import '../widgets/name_sheet.dart';
 import '../services/name_ideas.dart';
+import '../widgets/starter_card.dart';
 import '../widgets/state_view.dart';
 import '../widgets/store_rating_card.dart';
 import '../widgets/update_card.dart';
@@ -206,6 +207,9 @@ class _HomeScreenState extends State<HomeScreen> {
   /// The smaller daily things on the home page (missions); a failure just hides them.
   /// (Quick riddles are hidden for now.)
   Future<void> _loadExtras() async {
+    unawaited(Api.i.shopOffers().then((_) {
+      if (mounted) setState(() {});
+    }));
     try {
       final m = await Api.i.missions();
       if (mounted) setState(() => _missions = m);
@@ -806,13 +810,30 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _giftCard(CasesList cs) {
     final c = giftCase(cs.archive, DateTime.now());
     final key = '${c?.id}:${Api.i.playerId}';
-    if (c == null || _giftHidden.contains(key)) return const SizedBox.shrink();
+    if (c == null) return _starterSlot();
+    if (_giftHidden.contains(key)) return const SizedBox.shrink(); // just closed: no offer jumps into its place
     return GiftCaseCard(
       row: c,
       onClose: () => setState(() => _giftHidden.add(key)),
       onOpen: () async {
         await openCaseRow(context, c);
         if (mounted) _load();
+      },
+    );
+  }
+
+  Widget _starterSlot() {
+    final end = StarterHomeCard.visibleUntil(DateTime.now());
+    if (end == null) return const SizedBox.shrink();
+    return StarterHomeCard(
+      end: end,
+      onOpen: () async {
+        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ShopScreen()));
+        if (mounted) _load();
+      },
+      onClose: () async {
+        await Api.i.setFlag(StarterHomeCard.closedFlag());
+        if (mounted) setState(() {});
       },
     );
   }

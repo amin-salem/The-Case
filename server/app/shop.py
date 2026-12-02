@@ -29,6 +29,7 @@ DAILY_CASES = 2
 BUNDLE_CASES = 4
 FALLBACK_COINS = {"daily_offer": 300, "popular_bundle": 600, "season_pass": 800}   # about 10 coins per 1,000 toman
 VIP_AGAIN_DAYS = 15                       # a second «first month» (half price) gives half a month
+STARTER_WINDOW_HOURS = 24               # how long the home page shows the starter pack (once per detective)
 X2_PACKS = ("coins_small", "coins_medium", "coins_large")
 SEASON = {"id": "azar1405", "title": "فصل آذر", "last_day": date(2026, 12, 21)}      # 30 Azar 1405
 
@@ -99,6 +100,17 @@ def _case_row(c, pct: int | None = None) -> dict:
     return {"id": c.id, "title": c.data.get("title", ""), "cost": eco.archive_unlock_cost(c.data.get("difficulty")), "solve_pct": pct}
 
 
+async def starter_window(session: AsyncSession, player_id: str, enabled: bool) -> dict:
+    """The home page's countdown for the starter pack: it starts the first time the offers are asked for and never starts
+    again. After it ends the pack stays in the shop; only the home card goes away. The caller commits."""
+    if not enabled or await bought(session, player_id, "starter_pack"):
+        return {"available": False, "ends_at": 0}
+    await claim(session, player_id, "starter_window", {"ends": ts(utcnow() + timedelta(hours=STARTER_WINDOW_HOURS))})
+    data = await session.scalar(select(ShopClaim.data).where(ShopClaim.player_id == player_id, ShopClaim.key == "starter_window"))
+    ends = int((data or {}).get("ends", 0))
+    return {"available": ends > ts(utcnow()), "ends_at": ends}
+
+
 async def offers(session: AsyncSession, player: Player, enabled: bool) -> dict:
     mine = await claimed(session, player.id)
     daily = await daily_cases(session, player.id)
@@ -120,6 +132,7 @@ async def offers(session: AsyncSession, player: Player, enabled: bool) -> dict:
         "vip": {"active": vip.active(player), "full": vip.full_archive(player), "picks_left": await vip.picks_left(session, player),
                 "picks": vip.PICKS},
         "starter_owned": await bought(session, player.id, "starter_pack"),
+        "starter": await starter_window(session, player.id, enabled),
     }
 
 

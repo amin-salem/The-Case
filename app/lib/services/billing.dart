@@ -18,8 +18,14 @@ String get kStoreName => 'کافه‌بازار';
 /// The RSA public key from the Cafe Bazaar developer panel (--dart-define=BAZAAR_RSA_KEY=...).
 const String kBazaarRsa = String.fromEnvironment('BAZAAR_RSA_KEY');
 
-const List<String> kProductIds = ['coins_small', 'coins_medium', 'coins_large', 'starter_pack', 'vip_monthly'];
-const Set<String> _consumable = {'coins_small', 'coins_medium', 'coins_large', 'vip_monthly'};
+const List<String> kProductIds = [
+  'coins_small', 'coins_medium', 'coins_large', 'starter_pack', 'vip_monthly',
+  'detective_box', 'daily_offer', 'popular_bundle', 'season_pass', 'vip_first_month',
+];
+const Set<String> _consumable = {
+  'coins_small', 'coins_medium', 'coins_large', 'vip_monthly',
+  'detective_box', 'daily_offer', 'popular_bundle', 'season_pass', 'vip_first_month',
+};
 
 enum BuyResult { granted, cancelled, pending, unavailable, failed }
 

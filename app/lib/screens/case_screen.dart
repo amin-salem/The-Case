@@ -341,7 +341,7 @@ class _CaseScreenState extends State<CaseScreen> {
 
   // ---------------------------------------------------------------- «کمک کارآگاه» (one button for hints and tools)
   final _helpKey = GlobalKey();
-  String? _nudge; // 'wrong_accusation' | 'half_finished' | 'idle' while the strip shows (at most once per case per player)
+  String? _nudge; // 'wrong_accusation' | 'half_finished' | 'idle' while «کمک کارآگاه» glows (at most once per case per player)
   Timer? _idleTimer;
   DateTime _lastActive = DateTime.now();
   int _activity = 0;
@@ -438,7 +438,8 @@ class _CaseScreenState extends State<CaseScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.code == 'not_enough_coins') {
-        await showNeedCoins(context, e.need, what: 'این ابزار', starter: true);
+        await showNeedCoins(context, e.need, what: 'این ابزار', starter: true, tools: true);
+        await _loadTools();
       } else {
         toast(context, e.code == 'already_used' || e.code == 'no_tool' ? 'وضعیت ابزارها به‌روز شد.' : Api.friendly(e));
         unawaited(_loadTools());
@@ -586,7 +587,8 @@ class _CaseScreenState extends State<CaseScreen> {
       _kitReq = null;
       if (!mounted) return;
       if (e.code == 'not_enough_coins') {
-        await showNeedCoins(context, e.need > 0 ? e.need : k.price, what: 'کیف کارآگاه', starter: true);
+        await showNeedCoins(context, e.need > 0 ? e.need : k.price, what: 'کیف کارآگاه', starter: true, tools: true);
+        await _loadTools();
       } else {
         toast(context, Api.friendly(e));
       }
@@ -605,7 +607,8 @@ class _CaseScreenState extends State<CaseScreen> {
     return null;
   }
 
-  /// A small strip above the bottom bar. At most once per case per player, never a dialog, never blocks anything.
+  /// The detective looks stuck: the help button lights up. At most once per case per player, never a dialog, never blocks
+  /// anything.
   void _maybeNudge(String kind) {
     if (!mounted || _nudge != null || _coach != null || _teach || _intro) return;
     if (Api.i.flag(_nudgeFlag) || _nudgeTarget(kind) == null) return;
@@ -634,34 +637,6 @@ class _CaseScreenState extends State<CaseScreen> {
     _openHelp(preselect: target);
   }
 
-  void _nudgeClosed() {
-    final kind = _nudge;
-    if (kind == null) return;
-    unawaited(Api.i.track('help_nudge_closed', {'kind': kind}));
-    setState(() => _nudge = null);
-  }
-
-  Widget _nudgeStrip() {
-    final kind = _nudge!;
-    final target = _nudgeTarget(kind);
-    final text = switch (kind) {
-      'wrong_accusation' => 'اتهام درست نبود. یه مدرک بی‌ربط رو کنار بذار.',
-      'half_finished' => 'برگشتی سراغ پرونده. یه سرنخ شاید کمک کنه.',
-      _ => 'یه مدت‌ه چیز تازه‌ای ندیدی. کمک می‌خوای؟',
-    };
-    final tool = target == 'magnifier' ? _tray?.byKind('magnifier') : null;
-    final p = _progress!;
-    final free = tool != null ? tool.hasOne : (Api.i.profile?.vip ?? false) && p.hints.isEmpty;
-    final price = tool?.price ?? p.nextHintCost ?? 0;
-    return HelpNudgeStrip(
-        text: text,
-        kind: tool?.kind,
-        title: tool?.title ?? kHintNames.first,
-        action: free || price == 0 ? 'رایگان' : '${fa(price)} سکه',
-        onTap: _nudgeTapped,
-        onClose: _nudgeClosed);
-  }
-
   /// The first case: after about three cards, a spotlight on the help button and the free magnifier (once).
   void _maybeTeach() {
     if (!mounted || _teach || _coach != null || _intro || _seen.length < 3) return;
@@ -685,7 +660,12 @@ class _CaseScreenState extends State<CaseScreen> {
   Widget _actions(Progress p) {
     final nothing = buildHelpOptions(p, _tray).every((o) => !o.selectable);
     return CaseActions(
-        helpKey: _helpKey, accuseKey: _accuseKey, tools: _helpTools, onHelp: nothing ? null : () => _openHelp(), onAccuse: _accuse);
+        helpKey: _helpKey,
+        accuseKey: _accuseKey,
+        tools: _helpTools,
+        glow: _nudge != null && !nothing,
+        onHelp: nothing ? null : () => _nudge != null ? _nudgeTapped() : _openHelp(),
+        onAccuse: _accuse);
   }
 
   Future<void> _accuse() async {
@@ -1623,7 +1603,6 @@ class _CaseScreenState extends State<CaseScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            if (_nudge != null) _nudgeStrip(),
             _actions(p),
           ]),
         ),
