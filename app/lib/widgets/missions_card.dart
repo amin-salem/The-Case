@@ -82,8 +82,12 @@ class MissionsCard extends StatelessWidget {
   Widget _row(MissionRow m) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Row(children: [
-          Icon(m.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-              size: 20, color: m.done ? K.ok : K.textSoft),
+          Icon(
+              m.done
+                  ? Icons.check_circle_rounded
+                  : (m.id == 'kikoja_solve' ? Icons.door_front_door_outlined : Icons.radio_button_unchecked_rounded),
+              size: 20,
+              color: m.done ? K.ok : (m.id == 'kikoja_solve' ? K.brass : K.textSoft)),
           const SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -346,8 +350,13 @@ class _HomeMissionsCardState extends State<HomeMissionsCard> with SingleTickerPr
   Widget _mission(MissionRow m) => Padding(
         padding: const EdgeInsets.only(bottom: 9),
         child: Row(children: [
-          Icon(m.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-              key: ValueKey('mission-${m.done ? 'done' : 'open'}-${m.id}'), size: 22, color: m.done ? K.ok : K.textSoft),
+          Icon(
+              m.done
+                  ? Icons.check_circle_rounded
+                  : (m.id == 'kikoja_solve' ? Icons.door_front_door_outlined : Icons.radio_button_unchecked_rounded), // «کی کجا؟» has its own sign
+              key: ValueKey('mission-${m.done ? 'done' : 'open'}-${m.id}'),
+              size: 22,
+              color: m.done ? K.ok : (m.id == 'kikoja_solve' ? K.brass : K.textSoft)),
           const SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

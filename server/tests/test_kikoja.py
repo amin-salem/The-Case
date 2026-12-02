@@ -73,8 +73,13 @@ def wrong_who(pz):
     return (pz["answer"]["thief"] + 1) % pz["n"]
 
 
-def url(level, action=""):
-    return f"/v1/kikoja/{level}" + (f"/{action}" if action else "")
+def url(level, action="", back=0, pv=2):
+    """A call as the current app makes it (?pv=2); pv=None is a build from before 110."""
+    query = ([f"pv={pv}"] if pv else []) + ([f"back={back}"] if back else [])
+    return f"/v1/kikoja/{level}" + (f"/{action}" if action else "") + (("?" + "&".join(query)) if query else "")
+
+
+HOME, ARCHIVE = "/v1/kikoja?pv=2", "/v1/kikoja/archive?pv=2"
 
 
 # ---- the pool itself: a small independent solver (the page and the generator are JavaScript) ---------------------------------
@@ -105,9 +110,7 @@ def feasible(cons, n, T, nb, rooms, locks):
 
 
 def house_graph(pz):
-    import json
-    from pathlib import Path
-    doors = json.loads((Path(kikoja.__file__).parent / "content" / "kikoja" / "houses.json").read_text(encoding="utf-8"))[pz["house"]]
+    doors = kikoja.houses()[pz["house"]]
     rooms = [r["id"] for r in doors["rooms"]]
     nb = {r: {r} for r in rooms}
     for a, b in doors["doors"]:
@@ -132,12 +135,12 @@ def true_of(s, paths):
 
 
 def test_every_pooled_puzzle_has_one_thief_and_one_lie():
-    pool = kikoja.pool()
-    assert {lv: [p['id'] for p in pool if p['level'] == lv] for lv in kikoja.LEVELS} == {
-        lv: [f"{lv[0]}{i:03d}" for i in range(1, 31)] for lv in kikoja.LEVELS}      # 30 nights per level, in this order
-    assert len({p['title'] for p in pool}) == len(pool)
-    assert len({p['id'] for p in pool}) == len(pool)
-    for pz in pool:
+    for pool, suffix in ((kikoja.pool(), "n"), (kikoja.classic_pool(), "")):     # 30 nights per level, in this order
+        assert {lv: [p['id'] for p in pool if p['level'] == lv] for lv in kikoja.LEVELS} == {
+            lv: [f"{lv[0]}{i:03d}" + (suffix if i > 6 else "") for i in range(1, 31)] for lv in kikoja.LEVELS}
+        assert len({p['title'] for p in pool}) == len(pool)
+        assert len({p['id'] for p in pool}) == len(pool)
+    for pz in [*kikoja.pool(), *kikoja.classic_pool()]:
         rooms, nb, locks = house_graph(pz)
         a = pz["answer"]
         ok = [x for x in range(pz["n"]) if candidate_ok(pz, x, rooms, nb, locks)]
@@ -157,10 +160,21 @@ FROZEN_FIRST_4 = {
     "medium": "f4d4c1d9e2e9ed1ef590a8eb31f864bbebb59aefa89d09a2b2a745b7b6251f28",
     "hard": "9cf11166ebc18d9beef7f7d774859ff00221c52bcbfb406c677c183a026de80b"
 }
-FROZEN_30 = {
+FROZEN_30_CLASSIC = {
     "easy": "b8da6be2d212c680def19b0cda0b3e5b1d6f3386c01a0ad58ee2a965b21f91c8",
     "medium": "d27e1bdb59d82fc29da0bc34450e5bd1c01d45a820c87568dfd938787d98ea5c",
     "hard": "bc5ccd88f718e509728dc80122cffab4b187dea3e465a967af7e7cee2998e0c1"
+}
+# 2 Dec 2026: places and names became varied from night 7. Nights 1-6 of both pools are the same bytes.
+FROZEN_FIRST_6 = {
+    "easy": "c0116e83f0afd1beb1ca225a8fea08ffe3599dcaad8d9780858263fb9518dfd2",
+    "medium": "f7ed0c06c61667d8ff0fade460a8bdd4f33b8155b37d30261f8f8166d4b5f3e2",
+    "hard": "b1fc081e5f078f56f9c7a371934fb20aeac83177db3f422d1679d37b054cf0d4"
+}
+FROZEN_30 = {
+    "easy": "2132b00af3b1afd834267847e59ff55c9c8c0f06b73feb241027ca909a4efe42",
+    "medium": "e18de007535a081de9195643c1e583c270395f6070da40759bec1c850521b70c",
+    "hard": "e447c3b1c45c7aaa5e6a5a8785b3e1aa7897be6249bb8fddf181cc7d9e9a2ee8"
 }
 
 
@@ -174,14 +188,17 @@ def raw_puzzles(text):
     return out
 
 
-def digest(level, n):
-    rows = [x for o, x in raw_puzzles(kikoja.POOL.read_text(encoding="utf-8")) if o["level"] == level]
-    return hashlib.sha256("".join(rows[:n]).encode()).hexdigest()
+def rows_of(path, level):
+    return [x for o, x in raw_puzzles(path.read_text(encoding="utf-8")) if o["level"] == level]
 
 
-def main_pool_text():
+def digest(level, n, path=None):
+    return hashlib.sha256("".join(rows_of(path or kikoja.POOL, level)[:n]).encode()).hexdigest()
+
+
+def main_pool_text(name="puzzles.json"):
     try:
-        r = subprocess.run(["git", "show", "origin/main:server/app/content/kikoja/puzzles.json"], cwd=kikoja.POOL.parent,
+        r = subprocess.run(["git", "show", f"origin/main:server/app/content/kikoja/{name}"], cwd=kikoja.POOL.parent,
                            capture_output=True, check=False)
     except OSError:
         return None
@@ -190,55 +207,68 @@ def main_pool_text():
 
 def test_the_days_already_played_are_byte_for_byte_what_shipped():
     for lv in kikoja.LEVELS:
-        assert [p["id"] for p in kikoja.level_pool(lv)[:4]] == [f"{lv[0]}{i:03d}" for i in range(1, 5)]
+        assert [p["id"] for p in kikoja.level_pool(lv)[:6]] == [f"{lv[0]}{i:03d}" for i in range(1, 7)]
         assert digest(lv, 4) == FROZEN_FIRST_4[lv], lv
+        assert rows_of(kikoja.POOL, lv)[:6] == rows_of(kikoja.CLASSIC, lv)[:6], lv
+        assert digest(lv, 6) == FROZEN_FIRST_6[lv], lv
         assert not any("faces" in p for p in kikoja.level_pool(lv)[:4]), lv
 
 
-def test_the_thirty_puzzles_of_each_level_are_frozen():
+def test_both_pools_are_frozen():
     for lv in kikoja.LEVELS:
         assert digest(lv, 30) == FROZEN_30[lv], lv
+        assert digest(lv, 30, kikoja.CLASSIC) == FROZEN_30_CLASSIC[lv], lv
 
 
-def test_compared_with_main_the_first_four_are_identical_and_later_work_only_appends():
-    """Skipped where origin/main is not fetched. A main that still has the pool from before 1 Dec 2026 only shares days 1-4."""
+def test_compared_with_main_the_played_nights_are_identical_and_later_work_only_appends():
+    """Skipped where origin/main is not fetched. A main from before 2 Dec 2026 (no «n» ids) only shares nights 1-6."""
     text = main_pool_text()
     if text is None:
         pytest.skip("origin/main is not fetched in this checkout")
-    mine = raw_puzzles(kikoja.POOL.read_text(encoding="utf-8"))
+    redrawn = not any(o["id"].endswith("n") for o, _ in raw_puzzles(text))
     for lv in kikoja.LEVELS:
-        old = [(o, x) for o, x in raw_puzzles(text) if o["level"] == lv]
-        redrawn = all("faces" not in o for o, _ in old)
-        keep = 4 if redrawn else len(old)
-        assert [x for o, x in mine if o["level"] == lv][:keep] == [x for _, x in old][:keep], lv
+        old = [x for o, x in raw_puzzles(text) if o["level"] == lv]
+        keep = 6 if redrawn else len(old)
+        assert rows_of(kikoja.POOL, lv)[:keep] == old[:keep], lv
+    classic = text if redrawn else main_pool_text("puzzles_classic.json")
+    assert [x for _, x in raw_puzzles(kikoja.CLASSIC.read_text(encoding="utf-8"))] == [x for _, x in raw_puzzles(classic)]
 
 
 def test_no_night_is_repeated():
-    pool = kikoja.pool()
-    nights = {(p["story"], tuple(c[0] for c in p["cast"])) for p in pool}
-    assert len(nights) == len(pool)
-    assert len({json.dumps(p["S"], sort_keys=True) for p in pool}) == len(pool)
-    assert len({p["story"] for p in pool}) == len(pool)
+    for pool in (kikoja.pool(), kikoja.classic_pool()):
+        nights = {(p["story"], tuple(c[0] for c in p["cast"])) for p in pool}
+        assert len(nights) == len(pool)
+        assert len({json.dumps(p["S"], sort_keys=True) for p in pool}) == len(pool)
+        assert len({p["story"] for p in pool}) == len(pool)
 
 
 def test_variety_inside_each_level():
-    """«کی کجا؟: تنوع» (docs/operations.md). A place is (house, room of the stolen thing)."""
+    """«کی کجا؟: تنوع» (docs/operations.md): the 24 redrawn nights (7-30) of every level."""
+    names = faces_config()["names"]
+    classic_houses = {"qolhak", "kashan"}
+    assert len(set(kikoja.houses()) - classic_houses) >= 6
+    plans = {tuple(sorted((r["x"], r["y"], r["w"], r["h"]) for r in h["rooms"])) for h in kikoja.houses().values()}
+    assert len(plans) >= 6
     for lv in kikoja.LEVELS:
         pl = kikoja.level_pool(lv)[:30]
-        places = [(p["house"], p["target"]) for p in pl]
-        thieves = [p["cast"][p["answer"]["thief"]][0] for p in pl]
-        roles = [p["cast"][p["answer"]["thief"]][1] for p in pl]
-        lies = [next(s for s in p["S"] if s["id"] == p["answer"]["lie"])["kind"] for p in pl]
-        exposing = [next(s for s in p["S"] if s["id"] == next(iter(p["answer"]["cons"])))["kind"] for p in pl]
-        assert max(Counter(places).values()) <= 3 and len(set(places)) >= 12, lv
-        assert max(Counter(thieves).values()) <= math.ceil(26 / pl[0]["n"]) + 1 and len(set(thieves)) == 8, lv
-        assert max(Counter(roles).values()) <= 6, lv
-        assert len(set(lies)) >= 4 and max(Counter(lies).values()) <= 12, (lv, Counter(lies))
-        assert len(set(exposing)) >= 6, (lv, Counter(exposing))
-        assert min(Counter(p["house"] for p in pl).values()) >= 10, lv
-        for i in range(4, 30):          # days 1-4 were already played and stay as they were
-            assert places[i] != places[i - 1] and thieves[i] != thieves[i - 1], (lv, i + 1)
-            assert not (i >= 5 and pl[i]["house"] == pl[i - 1]["house"] == pl[i - 2]["house"]), (lv, i + 1)
+        new = pl[6:]
+        assert max(Counter(p["house"] for p in new).values()) <= 4, lv
+        assert len({p["house"] for p in new} - classic_houses) >= 6, lv
+        thieves = [p["cast"][p["answer"]["thief"]][1] for p in new]
+        assert max(Counter(thieves).values()) <= 3, lv
+        for i in range(6, 30):                     # also across the border between night 6 and night 7
+            a, b = pl[i - 1], pl[i]
+            assert a["house"] != b["house"], (lv, i + 1)
+            assert not {c[0] for c in a["cast"]} & {c[0] for c in b["cast"]}, (lv, i + 1)
+            assert a["cast"][a["answer"]["thief"]][1] != b["cast"][b["answer"]["thief"]][1], (lv, i + 1)
+        cast = {c[0] for p in new for c in p["cast"]}
+        assert len(cast) >= 24, lv
+        for p in new:
+            assert p["names"] == [names.get(c[0], p["names"][i]) for i, c in enumerate(p["cast"])] and len(set(p["names"])) == p["n"], p["id"]
+            assert p["place"] == kikoja.houses()[p["house"]]["name"] and p["night"] and p["obj"], p["id"]
+        assert len({p["obj"] for p in new}) >= 8 and len({p["night"] for p in new}) >= 8, lv
+        lies = [next(s for s in p["S"] if s["id"] == p["answer"]["lie"])["kind"] for p in new]
+        assert len(set(lies)) >= 4, (lv, Counter(lies))
 
 
 # ---- portraits per puzzle (tools/kikoja/faces.json) -------------------------------------------------------------------------
@@ -259,7 +289,7 @@ def fnv(text):
 def test_faces_are_stored_deterministic_and_never_twice_in_one_puzzle():
     cfg = faces_config()
     for lv in kikoja.LEVELS:
-        for i, p in enumerate(kikoja.level_pool(lv)):
+        for i, p in [*enumerate(kikoja.level_pool(lv)), *enumerate(kikoja.level_pool(lv, False))]:
             if i < 4:
                 assert "faces" not in p
                 continue
@@ -280,7 +310,7 @@ def test_portraits_match_gender_and_age_and_women_keep_the_head_covering():
     extra = set()
     for g in cfg["groups"]:
         assert all(cfg["default"][person] in g["pool"] for person in g["people"])
-        assert len(g["pool"]) >= len(g["people"]) + 2
+        assert len(g["pool"]) >= 5                                # more than the largest group of one puzzle needs
         for face in g["pool"]:
             a = reg[face]
             assert a["apparent_gender"] == g["gender"], face
@@ -291,7 +321,8 @@ def test_portraits_match_gender_and_age_and_women_keep_the_head_covering():
             assert (REPO / "app" / "assets" / "portraits" / f"{face}.webp").stat().st_size <= 18000, face
             if face not in cfg["default"].values():
                 extra.add(face)
-    assert len(extra) <= 24
+    shipped_before = {f for p in kikoja.classic_pool() for f in p.get("faces", [])} | set(cfg["default"].values())
+    assert len(extra - shipped_before) <= 24                      # the new places and names brought at most 24 more portraits
 
 
 def test_the_page_carries_exactly_those_portraits_and_stays_small():
@@ -304,7 +335,7 @@ def test_the_page_carries_exactly_those_portraits_and_stays_small():
         assert f'{face}:"data:image/webp;base64,{data}"' in block, face
     assert block.count("data:image/webp") == len(wanted)
     assert all(f in wanted for p in kikoja.pool() for f in p.get("faces", []))
-    assert len(page.encode()) <= 800_000
+    assert len(page.encode()) <= 1_000_000
 
 
 def test_quality_of_the_later_nights():
@@ -323,12 +354,13 @@ def test_quality_of_the_later_nights():
 
 def test_the_last_night_is_day_thirty():
     for lv in kikoja.LEVELS:
-        assert kikoja.puzzle_on(lv, date(2026, 12, 28))["id"] == f"{lv[0]}030"
+        assert kikoja.puzzle_on(lv, date(2026, 12, 28))["id"] == f"{lv[0]}030n"
+        assert kikoja.puzzle_on(lv, date(2026, 12, 28), modern=False)["id"] == f"{lv[0]}030"
         assert kikoja.puzzle_on(lv, date(2026, 12, 29)) is None
 
 
 def test_every_accepted_proof_is_sound_and_leaks_nothing_wrong():
-    for pz in kikoja.pool():
+    for pz in [*kikoja.pool(), *kikoja.classic_pool()]:
         rooms, nb, locks = house_graph(pz)
         a = pz["answer"]
         by = {s["id"]: s for s in pz["S"]}
@@ -351,8 +383,9 @@ def test_levels_have_the_agreed_shape_and_the_day_turns_at_nine_in_the_morning(m
     from zoneinfo import ZoneInfo
     tz = ZoneInfo("Asia/Tehran")
     shape = {"easy": (4, 4), "medium": (5, 5), "hard": (6, 5)}
-    for lv, (n, T) in shape.items():     # both houses on every level (the page and the app draw each puzzle's own house)
-        assert all(p["house"] in ("qolhak", "kashan") and (p["n"], p["T"]) == (n, T) for p in kikoja.level_pool(lv)), lv
+    for lv, (n, T) in shape.items():     # old builds can only draw the first two houses; the new pool uses every place
+        assert all(p["house"] in ("qolhak", "kashan") and (p["n"], p["T"]) == (n, T) for p in kikoja.level_pool(lv, False)), lv
+        assert all(p["house"] in kikoja.houses() and (p["n"], p["T"]) == (n, T) for p in kikoja.level_pool(lv)), lv
     assert kikoja.day(datetime(2026, 11, 26, 8, 59, tzinfo=tz)).isoformat() == "2026-11-25"
     assert kikoja.day(datetime(2026, 11, 26, 9, 0, tzinfo=tz)).isoformat() == "2026-11-26"
     assert kikoja.day(datetime(2026, 11, 26, 20, 59, tzinfo=tz)) == kikoja.day(datetime(2026, 11, 26, 21, 1, tzinfo=tz))   # 21:00 is NOT a turn
@@ -377,9 +410,9 @@ def test_levels_have_the_agreed_shape_and_the_day_turns_at_nine_in_the_morning(m
 async def test_hidden_from_players_who_are_not_testers_and_off_by_default(client):
     plain = await new_player(client, "kk-plain-1", aged=True)
     t = await make_tester(client, "kk-off-1")
-    assert (await client.get("/v1/kikoja", headers=t["headers"])).json() == {"visible": False}   # off, even for testers
+    assert (await client.get(HOME, headers=t["headers"])).json() == {"visible": False}   # off, even for testers
     await configure(client)
-    assert (await client.get("/v1/kikoja", headers=plain["headers"])).json() == {"visible": False}
+    assert (await client.get(HOME, headers=plain["headers"])).json() == {"visible": False}
     for path in ("hint", "accuse", "reopen", "unlock"):
         r = await client.post(url("easy", path), headers=plain["headers"], json={"kind": "time", "who": 0, "lie": "s0", "con": "s1"})
         assert r.status_code == 404, path
@@ -390,7 +423,7 @@ async def test_hidden_from_players_who_are_not_testers_and_off_by_default(client
 async def test_a_tester_sees_three_tiles_and_the_free_puzzle_without_the_answer(client):
     await configure(client)
     t = await make_tester(client, "kk-view-1")
-    j = (await client.get("/v1/kikoja", headers=t["headers"])).json()
+    j = (await client.get(HOME, headers=t["headers"])).json()
     assert j["visible"] and [x["level"] for x in j["levels"]] == ["easy", "medium", "hard"] and j["next_at"]
     assert [(x["price"], x["open"]) for x in j["levels"]] == [(0, True), (30, False), (50, False)]
     assert "puzzle" not in str(j) and "answer" not in str(j) and "paths" not in str(j)
@@ -399,7 +432,7 @@ async def test_a_tester_sees_three_tiles_and_the_free_puzzle_without_the_answer(
     assert e["run"] == {"mistakes": 0, "hints": [], "reopened": False, "solved": False, "failed": False, "stars": 0, "secs": 0, "paid": 0}
     await configure(client, "all")
     plain = await new_player(client, "kk-all-1", aged=True)
-    assert (await client.get("/v1/kikoja", headers=plain["headers"])).json()["visible"] is True
+    assert (await client.get(HOME, headers=plain["headers"])).json()["visible"] is True
 
 
 async def test_a_paid_level_stays_closed_until_unlocked_and_never_leaks(client):
@@ -427,7 +460,7 @@ async def test_unlock_takes_the_coins_once_even_with_retries_and_races(client):
     hard = await asyncio.gather(*[client.post(url("hard", "unlock"), headers=t["headers"]) for _ in range(3)])
     assert [x.status_code for x in hard] == [200, 200, 200]
     assert await balance(t["player_id"]) == 500 - kikoja.UNLOCK["medium"] - kikoja.UNLOCK["hard"]
-    tiles = (await client.get("/v1/kikoja", headers=t["headers"])).json()["levels"]
+    tiles = (await client.get(HOME, headers=t["headers"])).json()["levels"]
     assert [x["open"] for x in tiles] == [True, True, True]
 
 
@@ -449,7 +482,7 @@ async def test_a_paid_level_wins_stars_but_never_pays_coins(client):
     j = (await client.post(url("hard", "accuse"), headers=t["headers"], json=ok | {"secs": 200})).json()
     assert j["ok"] and j["run"]["stars"] == 3 and j["run"]["paid"] == 0 and j["reveal"]["thief"] == pz["answer"]["thief"]
     assert await balance(t["player_id"]) == 500 - kikoja.UNLOCK["hard"]
-    tiles = (await client.get("/v1/kikoja", headers=t["headers"])).json()["levels"]
+    tiles = (await client.get(HOME, headers=t["headers"])).json()["levels"]
     assert tiles[2]["solved"] is True and tiles[2]["stars"] == 3 and tiles[0]["solved"] is False
 
 
@@ -513,7 +546,7 @@ async def test_witness_is_required_when_the_contradiction_alone_does_not_clear_t
     await configure(client)
     t = await make_tester(client, "kk-wit-1")
     pz = next(p for p in kikoja.level_pool("easy") if any(w for w in p["answer"]["cons"].values()))
-    monkeypatch.setattr(kikoja, "today_puzzle", lambda level="easy", back=0: pz)
+    monkeypatch.setattr(kikoja, "today_puzzle", lambda level="easy", back=0, modern=True: pz)
     a = pz["answer"]
     con = next((c for c, w in a["cons"].items() if w), None)
     base = {"who": a["thief"], "lie": a["lie"], "con": con}
@@ -580,36 +613,36 @@ def test_the_archive_never_reaches_today_and_its_days_are_all_different():
 async def test_archive_lists_seven_days_of_three_tiles_without_statements(client):
     await configure(client)
     t = await make_tester(client, "kk-arc-1")
-    j = (await client.get("/v1/kikoja/archive", headers=t["headers"])).json()
+    j = (await client.get(ARCHIVE, headers=t["headers"])).json()
     assert j["visible"] and j["total"] == 21 and j["solved"] == 0 and [d["back"] for d in j["days"]] == list(range(1, 8))
     assert all([x["level"] for x in d["levels"]] == ["easy", "medium", "hard"] for d in j["days"])
     assert [(x["price"], x["open"]) for x in j["days"][0]["levels"]] == [(0, True), (30, False), (50, False)]
     assert "puzzle" not in str(j) and "answer" not in str(j) and "paths" not in str(j)
     plain = await new_player(client, "kk-arc-2", aged=True)
-    assert (await client.get("/v1/kikoja/archive", headers=plain["headers"])).json() == {"visible": False}
-    assert (await client.get("/v1/kikoja/easy?back=8", headers=t["headers"])).status_code == 422
+    assert (await client.get(ARCHIVE, headers=plain["headers"])).json() == {"visible": False}
+    assert (await client.get(url("easy", back=8), headers=t["headers"])).status_code == 422
 
 
 async def test_an_old_free_puzzle_is_played_for_plaques_and_pays_no_coins(client):
     await configure(client)
     t = await make_tester(client, "kk-arc-3")
     pz = kikoja.today_puzzle("easy", 2)
-    e = (await client.get(url("easy") + "?back=2", headers=t["headers"])).json()
+    e = (await client.get(url("easy", back=2), headers=t["headers"])).json()
     assert e["id"] == pz["id"] and pz["id"] != kikoja.today_puzzle("easy")["id"]
     a = pz["answer"]
     con, wits = next(iter(a["cons"].items()))
-    before = (await client.get("/v1/kikoja", headers=t["headers"])).json()["coins"]
-    r = (await client.post(url("easy", "accuse") + "?back=2", headers=t["headers"], json={"who": a["thief"], "lie": a["lie"], "con": con, "wit": wits[0] if wits else []})).json()
+    before = (await client.get(HOME, headers=t["headers"])).json()["coins"]
+    r = (await client.post(url("easy", "accuse", back=2), headers=t["headers"], json={"who": a["thief"], "lie": a["lie"], "con": con, "wit": wits[0] if wits else []})).json()
     assert r["ok"] and r["run"]["stars"] == 3 and r["run"]["paid"] == 0 and r["coins"] == before
-    j = (await client.get("/v1/kikoja/archive", headers=t["headers"])).json()
+    j = (await client.get(ARCHIVE, headers=t["headers"])).json()
     assert j["solved"] == 1 and [x for x in j["days"][1]["levels"] if x["level"] == "easy"][0]["solved"] is True
 
 
 async def test_an_old_paid_puzzle_opens_with_the_same_coins_once(client):
     await configure(client)
     t = await make_tester(client, "kk-arc-4", coins=100)
-    u = url("hard", "unlock") + "?back=3"
-    assert (await client.get(url("hard") + "?back=3", headers=t["headers"])).json().get("puzzle") is None
+    u = url("hard", "unlock", back=3)
+    assert (await client.get(url("hard", back=3), headers=t["headers"])).json().get("puzzle") is None
     a = (await client.post(u, headers=t["headers"])).json()
     b = (await client.post(u, headers=t["headers"])).json()
     assert a["open"] and a["coins"] == 50 and b["coins"] == 50 and b["puzzle"]["S"]
@@ -632,7 +665,7 @@ def test_adding_puzzles_does_not_move_any_day(monkeypatch):
     before = {lv: [kikoja.puzzle_on(lv, kikoja.FIRST_DAY + timedelta(days=n))["id"] for n in range(len(kikoja.level_pool(lv)))]
               for lv in kikoja.LEVELS}
     real = kikoja.level_pool
-    monkeypatch.setattr(kikoja, "level_pool", lambda lv: real(lv) + [{"id": f"{lv}-extra-{i}", "level": lv} for i in range(40)])
+    monkeypatch.setattr(kikoja, "level_pool", lambda lv, modern=True: real(lv, modern) + [{"id": f"{lv}-extra-{i}", "level": lv} for i in range(40)])
     for lv in kikoja.LEVELS:
         after = [kikoja.puzzle_on(lv, kikoja.FIRST_DAY + timedelta(days=n))["id"] for n in range(len(before[lv]))]
         assert after == before[lv], lv
@@ -675,9 +708,9 @@ async def test_admin_start_restarts_the_game_and_keeps_the_start_when_the_audien
     j = r.json()
     assert j["config"]["start"] == kikoja.day().isoformat() and j["config"]["audience"] == "testers" and j["day_number"] == 1
     assert j["stats"]["runs"] == 0 and j["today"] == kikoja.level_pool("easy")[0]["id"]
-    arc = (await client.get("/v1/kikoja/archive", headers=t["headers"])).json()
+    arc = (await client.get(ARCHIVE, headers=t["headers"])).json()
     assert arc["visible"] and arc["days"] == [] and arc["total"] == 0
-    assert (await client.get("/v1/kikoja/easy?back=1", headers=t["headers"])).status_code == 404
+    assert (await client.get(url("easy", back=1), headers=t["headers"])).status_code == 404
     r = await client.post("/admin/api/kikoja", headers=ADMIN, json={"audience": "off"})
     assert r.json()["config"]["audience"] == "off" and r.json()["config"]["start"] == kikoja.day().isoformat()
 
@@ -691,7 +724,7 @@ async def test_a_day_without_a_puzzle_hides_the_game_and_the_panel_says_so(clien
     await configure(client)
     t = await make_tester(client, "kk-end-1")
     monkeypatch.setattr(kikoja, "day", lambda dt=None: kikoja.FIRST_DAY + timedelta(days=len(kikoja.level_pool("easy"))))
-    j = (await client.get("/v1/kikoja", headers=t["headers"])).json()
+    j = (await client.get(HOME, headers=t["headers"])).json()
     assert not j.get("visible") or not j.get("levels")
     a = (await client.get("/admin/api/kikoja", headers=ADMIN)).json()
     assert a["days_left"] < 0 and a["day_number"] == len(kikoja.level_pool("easy")) + 1
@@ -706,8 +739,8 @@ async def test_every_step_is_logged_and_the_admin_report_and_log_show_it(client)
     await configure(client)
     t = await make_tester(client, "kk-log-1")
     other = await make_tester(client, "kk-log-2")
-    assert (await client.get("/v1/kikoja", headers=t["headers"])).status_code == 200
-    await client.get("/v1/kikoja", headers=t["headers"])                    # a refresh is not a second «card seen» (throttled)
+    assert (await client.get(HOME, headers=t["headers"])).status_code == 200
+    await client.get(HOME, headers=t["headers"])                    # a refresh is not a second «card seen» (throttled)
     await client.get(url("easy"), headers=t["headers"])
     assert (await client.post(url("easy", "hint"), headers=t["headers"], json={"kind": "time"})).status_code == 200
     pz, ok = good_accusation()
@@ -755,20 +788,104 @@ async def test_a_broken_log_never_breaks_the_game(client, monkeypatch):
     t = await make_tester(client, "kk-log-3")
     monkeypatch.setattr(kikoja_log, "Event", Boom)
     kikoja_log._seen.clear()
-    assert (await client.get("/v1/kikoja", headers=t["headers"])).status_code == 200
+    assert (await client.get(HOME, headers=t["headers"])).status_code == 200
     assert (await client.post(url("easy", "hint"), headers=t["headers"], json={"kind": "time"})).status_code == 200
     _, ok = good_accusation()
     assert (await client.post(url("easy", "accuse"), headers=t["headers"], json=ok)).json()["ok"] is True
 
 
-def test_the_movement_rule_is_told_inside_the_story_and_the_answer_stays_hidden():
-    """1 Dec 2026: «۱۵ دقیقه، یک در» is part of the story the page shows (no app change); the stored story and the answer are untouched."""
+def test_old_builds_read_the_movement_rule_in_the_story_and_new_ones_get_it_as_a_field():
     for lv in kikoja.LEVELS:
+        for p in kikoja.level_pool(lv, False):
+            old = kikoja.public(p, False)
+            assert old["story"].startswith(p["story"]) and kikoja.RULE_NOTE in old["story"] and "answer" not in old and "rules" not in old
+            assert (kikoja.LOCK_NOTE in old["story"]) == bool(p.get("locks"))
         for p in kikoja.level_pool(lv):
-            pub = kikoja.public(p)
-            assert pub["story"].startswith(p["story"]) and kikoja.RULE_NOTE in pub["story"] and "answer" not in pub
-            assert (kikoja.LOCK_NOTE in pub["story"]) == bool(p.get("locks"))
-            assert kikoja.RULE_NOTE not in p["story"]
+            new = kikoja.public(p)
+            assert new["story"] == p["story"] and kikoja.RULE_NOTE not in new["story"] and "answer" not in new
+            assert new["rules"] == {"step_minutes": 15, "doors_per_step": 1, "locked_closed": True, "liars": 1}
+            assert new["place"] and new["night"] and new["short"].startswith(p["obj"]) and "توی  " not in new["short"]
+
+
+async def test_each_build_gets_the_pool_it_can_draw(client):
+    await configure(client)
+    t = await make_tester(client, "kk-pv-1")
+    old = (await client.get(url("easy", pv=None), headers=t["headers"])).json()
+    new = (await client.get(url("easy"), headers=t["headers"])).json()
+    assert old["id"] == "e012" and old["house"] in ("qolhak", "kashan") and "rules" not in old["puzzle"]
+    assert kikoja.RULE_NOTE in old["puzzle"]["story"]
+    assert new["id"] == "e012n" and new["puzzle"]["rules"] and kikoja.RULE_NOTE not in new["puzzle"]["story"]
+    assert new["place"] == new["puzzle"]["place"] and len(new["grid"]) >= 6
+    assert (await client.get("/v1/kikoja?pv=0", headers=t["headers"])).status_code == 422
+
+
+async def test_a_file_started_on_an_old_build_stays_after_the_update(client):
+    await configure(client)
+    t = await make_tester(client, "kk-pv-2")
+    pz = kikoja.today_puzzle("easy", 0, False)
+    wrong = {"who": wrong_who(pz), "lie": "s0", "con": "s1"}
+    assert (await client.post(url("easy", "accuse", pv=None), headers=t["headers"], json=wrong)).json()["run"]["mistakes"] == 1
+    j = (await client.get(url("easy"), headers=t["headers"])).json()
+    assert j["id"] == pz["id"] and j["run"]["mistakes"] == 1
+    assert [x["id"] for x in (await client.get(HOME, headers=t["headers"])).json()["levels"]][0] == pz["id"]
+
+
+async def test_two_builds_never_pay_the_reward_or_the_unlock_twice(client):
+    await configure(client)
+    t = await make_tester(client, "kk-pv-3")
+    _, new = good_accusation()
+    assert (await client.post(url("easy", "accuse"), headers=t["headers"], json=new)).json()["run"]["paid"] == kikoja.REWARD
+    pz = kikoja.today_puzzle("easy", 0, False)
+    a = pz["answer"]
+    con, wits = next(iter(a["cons"].items()))
+    old = {"who": a["thief"], "lie": a["lie"], "con": con, "wit": wits[0] if wits else []}
+    j = (await client.post(url("easy", "accuse", pv=None), headers=t["headers"], json=old)).json()
+    assert j["ok"] and j["run"]["paid"] == 0
+    assert await balance(t["player_id"]) == 500 + kikoja.REWARD
+    for pv in (2, None):
+        assert (await client.post(url("hard", "unlock", pv=pv), headers=t["headers"])).json()["open"] is True
+    assert await balance(t["player_id"]) == 500 + kikoja.REWARD - kikoja.UNLOCK["hard"]
+
+
+async def test_the_guide_and_the_find_are_logged_once_and_earn_nothing(client):
+    from app import kikoja_log
+    kikoja_log._seen.clear()
+    await configure(client)
+    t = await make_tester(client, "kk-seen-1")
+    for what in ("guide", "find"):
+        for _ in range(3):
+            assert (await client.post(url("easy", "seen"), headers=t["headers"], json={"what": what})).json() == {"ok": True}
+    assert (await client.post(url("hard", "seen"), headers=t["headers"], json={"what": "find"})).status_code == 200   # locked: nothing logged
+    assert (await client.post(url("easy", "seen"), headers=t["headers"], json={"what": "solve"})).status_code == 422
+    plain = await new_player(client, "kk-seen-2", aged=True)
+    assert (await client.post(url("easy", "seen"), headers=plain["headers"], json={"what": "guide"})).status_code == 404
+    log = (await client.get("/admin/api/kikoja/log", headers=ADMIN)).json()["items"]
+    mine = sorted(i["name"] for i in log if i["pid"] == t["player_id"])
+    assert mine == ["kj_find", "kj_guide"], mine
+    funnel = (await client.get("/admin/api/kikoja/report?days=1", headers=ADMIN)).json()["funnel"]
+    assert funnel["easy"]["guide"] == 1 and funnel["easy"]["found"] == 1 and funnel["hard"]["found"] == 0
+    assert await balance(t["player_id"]) == 500
+
+
+def test_the_page_finds_an_impossible_walk_only_from_what_was_pinned():
+    script = """
+const {kkImpossibleMove: f} = require(process.argv[1]);
+const doors = [['a','b'],['b','c'],['c','d']];
+const s = (id, ...c) => ({id, cons: c});
+console.log(JSON.stringify([
+  f([s('x', [0, 0, 'a', false]), s('y', [0, 1, 'c', false])], doors, []),
+  f([s('x', [0, 0, 'a', false]), s('y', [0, 2, 'c', false])], doors, []),
+  f([s('x', [0, 0, 'a', false]), s('y', [0, 1, 'b', false])], doors, [['a', 'b', 0]]),
+  f([s('x', [0, 0, 'a', false]), s('y', [1, 1, 'd', false])], doors, []),
+  f([s('x', [0, 0, 'a', false]), s('y', [0, 1, 'd', true])], doors, []),
+  f([s('x', [0, 0, 'a', false])], doors, []),
+]));
+"""
+    r = subprocess.run(["node", "-e", script, str(REPO / "tools" / "kikoja_page" / "move.js")], capture_output=True, text=True, check=True)
+    far, ok, locked, other, negative, alone = json.loads(r.stdout)
+    assert far == {"a": "x", "b": "y", "q": 0, "from": "a", "t1": 0, "to": "c", "t2": 1}
+    assert locked["to"] == "b"
+    assert ok is None and other is None and negative is None and alone is None
 
 
 # ---- the daily mission (app/missions.py, 1 Dec 2026) ------------------------------------------------------------------------

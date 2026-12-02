@@ -389,3 +389,19 @@ Build 108
 
 ## developer_note
 Build 109
+
+<!-- build: 110 -->
+## changelog_fa
+- طراحی تازه و روشن‌تر برای «کی کجا؟»، همراه راهنمای کوتاه بار اول
+- مکان‌ها، نام‌ها و چهره‌های تازه در معماها
+- نقشه‌ی خواناتر با درها و قفل‌ها، و نمایش جابه‌جایی ناممکن میان دو حرفِ سنجاق‌شده
+- بهبودهای کوچک
+
+## changelog_en
+- A clearer new design for «کی کجا؟», with a short first-time guide
+- New places, names and faces in the puzzles
+- A more readable map with doors and locks, and an impossible walk between two pinned statements is now shown
+- Small improvements
+
+## developer_note
+Build 110

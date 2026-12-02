@@ -79,7 +79,7 @@ class _KikojaHomeCardState extends State<KikojaHomeCard> {
           top: -10,
           child: Opacity(
             opacity: 0.35,
-            child: Transform.rotate(angle: -0.14, child: SizedBox(width: 130, child: MiniPlan(house: '${ls.first['house']}', target: '${ls.first['target']}'))),
+            child: Transform.rotate(angle: -0.14, child: SizedBox(width: 130, child: MiniPlan(house: '${ls.first['house']}', target: '${ls.first['target']}', grid: ls.first['grid'] as List?))),
           ),
         ),
         Padding(
@@ -240,7 +240,7 @@ class _UnlockSheetState extends State<_UnlockSheet> {
   Widget build(BuildContext context) {
     final l = widget.level;
     final price = (l['price'] as int?) ?? 0;
-    final house = l['house'] == 'kashan' ? 'خانه‌ی تاریخیِ کاشان' : 'خانه‌ی باغِ قلهک';
+    final house = '${l['place'] ?? (l['house'] == 'kashan' ? 'خانه‌ی تاریخیِ کاشان' : 'خانه‌ی باغِ قلهک')}';
     return SafeArea(
       top: false,
       child: Container(

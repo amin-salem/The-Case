@@ -18,7 +18,7 @@ from .models import CoinLog, Event, KikojaRun, Player, utcnow
 
 log = logging.getLogger("kikoja")
 
-NAMES = ("kj_card", "kj_view", "kj_unlock", "kj_hint", "kj_wrong", "kj_solve", "kj_fail", "kj_reopen")
+NAMES = ("kj_card", "kj_view", "kj_unlock", "kj_hint", "kj_wrong", "kj_solve", "kj_fail", "kj_reopen", "kj_guide", "kj_find")
 _ROW_CAP = 40000                              # one report never reads more rows than this
 _seen = TTLCache("kikoja_log_seen", ttl=600, max_size=5000)   # per worker: a reload or a home refresh is not a new «view»
 STEP_FA = {"who": "دزد", "lie": "دروغ", "con": "تناقض", "wit": "شاهد"}
@@ -75,6 +75,10 @@ def label(name: str, p: dict) -> str:
         return f"{where}: سه اشتباه، بسته شد"
     if name == "kj_reopen":
         return f"{where}: دوباره باز کرد"
+    if name == "kj_guide":
+        return f"{where}: راهنمای بار اول را دید"
+    if name == "kj_find":
+        return f"{where}: لحظه‌ی کشف (دو حرفِ ناجور)"
     return name
 
 
@@ -142,7 +146,7 @@ async def report(session: AsyncSession, days: int = 7, testers: bool = True) -> 
     funnel = {}
     for l in LEVEL_FA:
         v, played = lv[l], lv[l]["kj_wrong"] | lv[l]["kj_solve"] | lv[l]["kj_hint"] | lv[l]["kj_unlock"]
-        funnel[l] = {"viewed": len(v["kj_view"]), "unlocked": len(v["kj_unlock"]), "played": len(played), "solved": len(v["kj_solve"]),
+        funnel[l] = {"guide": len(v["kj_guide"]), "found": len(v["kj_find"]), "viewed": len(v["kj_view"]), "unlocked": len(v["kj_unlock"]), "played": len(played), "solved": len(v["kj_solve"]),
                      "failed": len(v["kj_fail"]), "reopened": len(v["kj_reopen"]), "viewed_to_played": _pct(len(played), len(v["kj_view"])),
                      "played_to_solved": _pct(len(v["kj_solve"]), len(played)), "wrong": dict(wrong[l]), "hints": dict(hints[l]),
                      "stars": {str(k): n for k, n in sorted(stars[l].items())}, "median_secs": int(median(secs[l])) if secs[l] else None}

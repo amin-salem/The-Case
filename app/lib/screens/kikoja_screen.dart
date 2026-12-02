@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../services/api.dart';
@@ -43,6 +44,16 @@ class _KikojaScreenState extends State<KikojaScreen> {
       ..loadFlutterAsset('assets/kikoja/index.html');
   }
 
+  static const _kGuide = 'kikoja_guide_seen';
+
+  Future<bool> _guideSeen() async {
+    try {
+      return (await SharedPreferences.getInstance()).getBool(_kGuide) ?? false;
+    } catch (_) {
+      return true; // without storage it would show on every puzzle
+    }
+  }
+
   Future<void> _reply(int id, bool ok, Object? payload) async {
     if (id == 0 || !mounted) return;
     final body = jsonEncode(ok ? {'ok': true, 'data': payload} : {'ok': false, 'error': payload});
@@ -79,7 +90,21 @@ class _KikojaScreenState extends State<KikojaScreen> {
             final day = days.where((d) => d['back'] == widget.back).firstOrNull;
             if (day != null) s['levels'] = day['levels'];
           }
+          s['guide'] = !await _guideSeen(); // the three-step guide, once on this phone
           await _reply(id, true, s);
+          return;
+        case 'guide_done':
+          try {
+            await (await SharedPreferences.getInstance()).setBool(_kGuide, true);
+          } catch (e) {
+            debugPrint('kikoja guide: $e');
+          }
+          await _reply(id, true, const <String, dynamic>{});
+          return;
+        case 'seen':
+          final what = '${body['what']}';
+          if (what == 'guide' || what == 'find') await Api.i.kikojaSeen(widget.level, what, back: widget.back);
+          await _reply(id, true, const <String, dynamic>{});
           return;
         case 'hint':
         case 'accuse':

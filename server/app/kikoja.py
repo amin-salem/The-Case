@@ -15,7 +15,11 @@ from datetime import date, datetime, timedelta
 
 from . import gameclock
 
-POOL = Path(__file__).resolve().parent / "content" / "kikoja" / "puzzles.json"
+_DIR = Path(__file__).resolve().parent / "content" / "kikoja"
+POOL = _DIR / "puzzles.json"                    # the pool of the current app page (varied places and names from puzzle 7)
+CLASSIC = _DIR / "puzzles_classic.json"         # what builds 109 and older can draw (two houses, eight names); frozen, ends with day 30
+HOUSES = _DIR / "houses.json"                   # places, room plans, roles, object rows
+PAGE_VERSION = 2                                # the app sends ?pv=2 when its page draws every place (build 110+)
 AUDIENCES = ("off", "testers", "all")
 DEFAULT_CONFIG = {"audience": "off", "start": None}   # start: the day (ISO date) puzzle #1 opened; None = the old rule (the pool turns with the calendar)
 LEVELS = ("easy", "medium", "hard")
@@ -29,12 +33,26 @@ ARCHIVE_DAYS = 7            # past days the archive shows (Amin, 25 Nov 2026: 7 
 MAX_SECS = 6 * 3600
 
 
-@lru_cache(maxsize=1)
-def pool() -> list[dict]:
+def _read(path: Path):
     try:
-        return json.loads(POOL.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return []
+
+
+@lru_cache(maxsize=1)
+def pool() -> list[dict]:
+    return _read(POOL)
+
+
+@lru_cache(maxsize=1)
+def classic_pool() -> list[dict]:
+    return _read(CLASSIC)
+
+
+@lru_cache(maxsize=1)
+def houses() -> dict:
+    return (_read(HOUSES) or {}).get("houses", {})
 
 
 def config(cfg: dict) -> dict:
@@ -72,8 +90,8 @@ def next_open(dt: datetime | None = None) -> datetime:
     return datetime(d.year, d.month, d.day, OPEN_HOUR, tzinfo=gameclock.tz())
 
 
-def level_pool(level: str) -> list[dict]:
-    return [p for p in pool() if p.get("level") == level]
+def level_pool(level: str, modern: bool = True) -> list[dict]:
+    return [p for p in (pool() if modern else classic_pool()) if p.get("level") == level]
 
 
 # The first day of the game (puzzle #1 of every level opened on this day). From then on day n is ALWAYS pool[n-1]: the puzzle of a calendar
@@ -89,23 +107,23 @@ def first_day(cfg: dict | None = None) -> date:
     return date.fromisoformat(start) if start else FIRST_DAY
 
 
-def puzzle_on(level: str, d: date, first: date = FIRST_DAY) -> dict | None:
+def puzzle_on(level: str, d: date, first: date = FIRST_DAY, modern: bool = True) -> dict | None:
     """The puzzle of a level on calendar day `d`: pool[(d - first)], or None before the first day / after the last puzzle."""
     n = (d - first).days
-    p = level_pool(level)
+    p = level_pool(level, modern)
     return p[n] if p and 0 <= n < len(p) else None
 
 
-def today_puzzle(level: str = "easy", back: int = 0) -> dict | None:
+def today_puzzle(level: str = "easy", back: int = 0, modern: bool = True) -> dict | None:
     """The level's puzzle of today (back=0) or of `back` days ago, under the built-in first day."""
-    return puzzle_on(level, day() - timedelta(days=back), FIRST_DAY)
+    return puzzle_on(level, day() - timedelta(days=back), FIRST_DAY, modern)
 
 
-def puzzle(level: str, back: int, cfg: dict) -> dict | None:
+def puzzle(level: str, back: int, cfg: dict, modern: bool = True) -> dict | None:
     """The puzzle of a level `back` days ago under the admin's setting (a start day moves the first day)."""
     if not cfg.get("start"):
-        return today_puzzle(level, back)
-    return puzzle_on(level, day() - timedelta(days=back), first_day(cfg))
+        return today_puzzle(level, back, modern)
+    return puzzle_on(level, day() - timedelta(days=back), first_day(cfg), modern)
 
 
 def archive_days(cfg: dict) -> int:
@@ -128,18 +146,55 @@ def price_of(level: str) -> int:
 
 
 def by_id(pid: str) -> dict | None:
-    return next((x for x in pool() if x["id"] == pid), None)
+    return next((x for x in [*pool(), *classic_pool()] if x["id"] == pid), None)
 
 
-# The movement rule, told to the detective inside the story paragraph (Amin, 1 Dec 2026). The page already shows `story`, so no app build is needed.
+def sibling_id(pid: str) -> str:
+    """The id of the same day and level in the other pool (puzzles 1-6 are the same file entry, so their id is returned)."""
+    if len(pid) > 1 and int(pid[1:4]) <= 6:
+        return pid
+    return pid[:-1] if pid.endswith("n") else pid + "n"
+
+
+# The movement rule. Builds 110+ show it as signs (the `rules` field); older builds only show `story`, so for them (and only for
+# them: they send no ?pv=2) it stays inside the story paragraph.
 RULE_NOTE = "هر ساعت ۱۵ دقیقه‌ست و هر کس تو ۱۵ دقیقه فقط می‌تونه از یه در رد بشه؛ پس از یه اتاق فقط به اتاقِ کناریش می‌رسه."
 LOCK_NOTE = "درِ قفل‌شده هم تو اون ساعت رد شدنی نیست."
+STEP_MINUTES = 15
 
 
-def public(p: dict) -> dict:
+def _fa(text: str) -> str:
+    return text.translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
+
+
+def hour_label(p: dict, i: int) -> str:
+    """The label of hour `i` of a puzzle (the same clock the page draws)."""
+    m = (20 * 60 + 45 if p["T"] == 5 else 21 * 60) + STEP_MINUTES * i
+    return _fa(f"{m // 60}:{m % 60:02d}")
+
+
+def place_of(p: dict) -> tuple[str, str]:
+    """(place, evening) of a puzzle; puzzles 1-6 carry both only inside the first sentence of their story."""
+    name = houses().get(p["house"], {}).get("name", "")
+    return p.get("place") or name, p.get("night") or p["story"].split(". ")[0].split(" در خانه")[0]
+
+
+def grid_of(house: str) -> list[list]:
+    """The rooms of a place as [id, x, y, w, h] cells, for the app's small plans."""
+    return [[r["id"], r["x"], r["y"], r["w"], r["h"]] for r in houses().get(house, {}).get("rooms", [])]
+
+
+def public(p: dict, modern: bool = True) -> dict:
     """What a phone may see before the puzzle is solved: everything except `answer`."""
     out = {k: v for k, v in p.items() if k != "answer"}
-    out["story"] = f"{p['story']} {RULE_NOTE}" + (f" {LOCK_NOTE}" if p.get("locks") else "")
+    if not modern:
+        out["story"] = f"{p['story']} {RULE_NOTE}" + (f" {LOCK_NOTE}" if p.get("locks") else "")
+        return out
+    place, night = place_of(p)
+    room = next((r["n"] for r in houses().get(p["house"], {}).get("rooms", []) if r["id"] == p["target"]), "")
+    out |= {"place": place, "night": night,
+            "short": f"{p['obj']} ساعت {hour_label(p, 0)} توی {room} بود. ساعت {hour_label(p, p['T'] - 1)} نبود.",
+            "rules": {"step_minutes": STEP_MINUTES, "doors_per_step": 1, "locked_closed": True, "liars": 1}}
     return out
 
 

@@ -1,3 +1,11 @@
+# server 1.108.0 + app 1.55.0+110: «کی کجا؟» clearer design, new places and names (2 Dec 2026)
+
+- New start page, three-step first-time guide, readable map with doors and locks, time bar, and the discovery moment (red dashed walk with ✗ between two pinned statements that cannot both be true). Boards 13-18.
+- The 15-minute rule left the story text: build 110 gets `rules` and shows four signs; older builds still read it inside the story.
+- Eight places and many more names and roles. Nights 1-6 unchanged; 7-30 redrawn for build 110+. Builds 109 and older keep the previous pool (`puzzles_classic.json`), which ends 28 Dec.
+- Page size 761,410 → 961,892 bytes.
+- New events `kj_guide`, `kj_find` (admin funnel). No migration. Deploy from the Liara panel before 5 Dec 09:00 Tehran (night 7).
+
 # server 1.107.0: nightly cases c109, c110 (1 Dec 2026)
 
 - c109 «نامه‌ای که پست نشد» publishes 2027-01-15, c110 «تخت رو به پنجره» publishes 2027-01-16 (batch 3 ideas 27, 28; both hard, difficulty 4), with notification teasers.

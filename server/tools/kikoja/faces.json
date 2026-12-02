@@ -1,13 +1,253 @@
 {
-  "default": {"mina": "f_neutral_27_coils", "nasrin": "f_neutral_20_pixie", "taraneh": "f_neutral_29_square", "kaveh": "m_neutral_29_coils", "bahram": "m_neutral_24_freckles", "mansour": "m_neutral_62_soft", "farhad": "m_neutral_41_oval", "reza": "m_neutral_45_waves"},
-  "groups": [
-    {"name": "young_women", "gender": "f", "ages": [18, 36], "people": ["mina", "nasrin", "taraneh"],
-     "pool": ["f_neutral_27_coils", "f_neutral_20_pixie", "f_neutral_29_square", "f_neutral_36_round", "f_young_artist", "f_young_student", "f_young_bookworm"]},
-    {"name": "young_men", "gender": "m", "ages": [18, 34], "people": ["kaveh", "bahram"],
-     "pool": ["m_neutral_29_coils", "m_neutral_24_freckles", "m_neutral_20_round", "m_neutral_29_long", "m_neutral_34_dimples", "m_young_casual", "m_young_it", "m_young_designer"]},
-    {"name": "mid_men", "gender": "m", "ages": [35, 55], "people": ["farhad", "reza"],
-     "pool": ["m_neutral_41_oval", "m_neutral_45_waves", "m_neutral_44_long", "m_neutral_39_broad", "m_neutral_45_freckles", "m_neutral_38_coils", "m_neutral_46_angular", "m_neutral_41_shaved"]},
-    {"name": "old_men", "gender": "m", "ages": [56, 75], "people": ["mansour"],
-     "pool": ["m_neutral_62_soft", "m_neutral_56_round", "m_neutral_56_angular", "m_neutral_64_lined", "m_neutral_57_reserve09"]}
-  ]
+ "default": {
+  "mina": "f_neutral_27_coils",
+  "nasrin": "f_neutral_20_pixie",
+  "taraneh": "f_neutral_29_square",
+  "kaveh": "m_neutral_29_coils",
+  "bahram": "m_neutral_24_freckles",
+  "mansour": "m_neutral_62_soft",
+  "farhad": "m_neutral_41_oval",
+  "reza": "m_neutral_45_waves",
+  "shiva": "f_neutral_27_coils",
+  "negin": "f_neutral_27_coils",
+  "mahtab": "f_neutral_27_coils",
+  "niloufar": "f_neutral_27_coils",
+  "sahar": "f_neutral_27_coils",
+  "ghazal": "f_neutral_27_coils",
+  "saman": "m_neutral_29_coils",
+  "arash": "m_neutral_29_coils",
+  "kian": "m_neutral_29_coils",
+  "pouya": "m_neutral_29_coils",
+  "nima": "m_neutral_29_coils",
+  "bardia": "m_neutral_29_coils",
+  "javad": "m_neutral_41_oval",
+  "parviz": "m_neutral_41_oval",
+  "houshang": "m_neutral_41_oval",
+  "behnam": "m_neutral_41_oval",
+  "kamran": "m_neutral_41_oval",
+  "masoud": "m_neutral_41_oval",
+  "dariush": "m_neutral_62_soft",
+  "abbas": "m_neutral_62_soft",
+  "yadollah": "m_neutral_62_soft",
+  "esmail": "m_neutral_62_soft",
+  "nosrat": "m_neutral_62_soft",
+  "iraj": "m_neutral_62_soft",
+  "leila": "f_neutral_42_diamond",
+  "zhaleh": "f_neutral_42_diamond",
+  "roya": "f_neutral_42_diamond",
+  "fariba": "f_neutral_42_diamond",
+  "maryam": "f_neutral_42_diamond",
+  "shahrzad": "f_neutral_42_diamond",
+  "soraya": "f_neutral_58_pear",
+  "pari": "f_neutral_58_pear",
+  "maliheh": "f_neutral_58_pear",
+  "akram": "f_neutral_58_pear",
+  "tahereh": "f_neutral_58_pear",
+  "shamsi": "f_neutral_58_pear"
+ },
+ "groups": [
+  {
+   "name": "young_women",
+   "gender": "f",
+   "ages": [
+    18,
+    36
+   ],
+   "people": [
+    "mina",
+    "nasrin",
+    "taraneh",
+    "shiva",
+    "negin",
+    "mahtab",
+    "niloufar",
+    "sahar",
+    "ghazal"
+   ],
+   "pool": [
+    "f_neutral_27_coils",
+    "f_neutral_20_pixie",
+    "f_neutral_29_square",
+    "f_neutral_36_round",
+    "f_young_artist",
+    "f_young_student",
+    "f_young_bookworm"
+   ],
+   "band": "young_f"
+  },
+  {
+   "name": "young_men",
+   "gender": "m",
+   "ages": [
+    18,
+    34
+   ],
+   "people": [
+    "kaveh",
+    "bahram",
+    "saman",
+    "arash",
+    "kian",
+    "pouya",
+    "nima",
+    "bardia"
+   ],
+   "pool": [
+    "m_neutral_29_coils",
+    "m_neutral_24_freckles",
+    "m_neutral_20_round",
+    "m_neutral_29_long",
+    "m_neutral_34_dimples",
+    "m_young_casual",
+    "m_young_it",
+    "m_young_designer"
+   ],
+   "band": "young_m"
+  },
+  {
+   "name": "mid_men",
+   "gender": "m",
+   "ages": [
+    35,
+    55
+   ],
+   "people": [
+    "farhad",
+    "reza",
+    "javad",
+    "parviz",
+    "houshang",
+    "behnam",
+    "kamran",
+    "masoud"
+   ],
+   "pool": [
+    "m_neutral_41_oval",
+    "m_neutral_45_waves",
+    "m_neutral_44_long",
+    "m_neutral_39_broad",
+    "m_neutral_45_freckles",
+    "m_neutral_38_coils",
+    "m_neutral_46_angular",
+    "m_neutral_41_shaved"
+   ],
+   "band": "mid_m"
+  },
+  {
+   "name": "old_men",
+   "gender": "m",
+   "ages": [
+    56,
+    75
+   ],
+   "people": [
+    "mansour",
+    "dariush",
+    "abbas",
+    "yadollah",
+    "esmail",
+    "nosrat",
+    "iraj"
+   ],
+   "pool": [
+    "m_neutral_62_soft",
+    "m_neutral_56_round",
+    "m_neutral_56_angular",
+    "m_neutral_64_lined",
+    "m_neutral_57_reserve09"
+   ],
+   "band": "old_m"
+  },
+  {
+   "name": "mid_women",
+   "gender": "f",
+   "ages": [
+    35,
+    55
+   ],
+   "people": [
+    "leila",
+    "zhaleh",
+    "roya",
+    "fariba",
+    "maryam",
+    "shahrzad"
+   ],
+   "pool": [
+    "f_neutral_42_diamond",
+    "f_neutral_48_square",
+    "f_neutral_54_heart",
+    "f_neutral_43_reserve01",
+    "f_neutral_45_reserve02",
+    "f_neutral_43_reserve06",
+    "f_neutral_40_reserve08",
+    "f_neutral_41_reserve11"
+   ],
+   "band": "mid_f"
+  },
+  {
+   "name": "old_women",
+   "gender": "f",
+   "ages": [
+    56,
+    78
+   ],
+   "people": [
+    "soraya",
+    "pari",
+    "maliheh",
+    "akram",
+    "tahereh",
+    "shamsi"
+   ],
+   "pool": [
+    "f_neutral_58_pear",
+    "f_neutral_64_long",
+    "f_neutral_70_soft",
+    "f_neutral_77_angular",
+    "f_old_grandma",
+    "f_old_rich",
+    "f_old_shopkeeper"
+   ],
+   "band": "old_f"
+  }
+ ],
+ "names": {
+  "shiva": "شیوا",
+  "negin": "نگین",
+  "mahtab": "مهتاب",
+  "niloufar": "نیلوفر",
+  "sahar": "سحر",
+  "ghazal": "غزل",
+  "saman": "سامان",
+  "arash": "آرش",
+  "kian": "کیان",
+  "pouya": "پویا",
+  "nima": "نیما",
+  "bardia": "بردیا",
+  "leila": "لیلا",
+  "zhaleh": "ژاله",
+  "roya": "رویا",
+  "fariba": "فریبا",
+  "maryam": "مریم",
+  "shahrzad": "شهرزاد",
+  "javad": "جواد",
+  "parviz": "پرویز",
+  "houshang": "هوشنگ",
+  "behnam": "بهنام",
+  "kamran": "کامران",
+  "masoud": "مسعود",
+  "soraya": "ثریا",
+  "pari": "پری",
+  "maliheh": "ملیحه",
+  "akram": "اکرم",
+  "tahereh": "طاهره",
+  "shamsi": "شمسی",
+  "dariush": "داریوش",
+  "abbas": "عباس",
+  "yadollah": "یدالله",
+  "esmail": "اسماعیل",
+  "nosrat": "نصرت",
+  "iraj": "ایرج"
+ }
 }

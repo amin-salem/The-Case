@@ -1,36 +1,6 @@
 // «نقشهٔ آن شب» — puzzle engine (pure; runs in the page and in node for tests)
-const HOUSES = {
-  qolhak: { name: 'خانهٔ باغِ قلهک', w: 300, h: 200, rooms: [
-    { id: 'lib', n: 'کتابخانه', s: 'کتابخونه', x: 200, y: 0, w: 100, h: 100 },
-    { id: 'salon', n: 'سالن', s: 'سالن', x: 100, y: 0, w: 100, h: 100 },
-    { id: 'yard', n: 'حیاط', s: 'حیاط', x: 0, y: 0, w: 100, h: 100 },
-    { id: 'study', n: 'اتاق کار', s: 'اتاق کار', x: 200, y: 100, w: 100, h: 100 },
-    { id: 'hall', n: 'راهرو', s: 'راهرو', x: 100, y: 100, w: 100, h: 100 },
-    { id: 'kitchen', n: 'آشپزخانه', s: 'آشپزخونه', x: 0, y: 100, w: 100, h: 100 } ],
-    doors: [['lib','salon'],['salon','yard'],['salon','hall'],['lib','study'],['study','hall'],['hall','kitchen'],['kitchen','yard']] },
-  kashan: { name: 'خانهٔ تاریخیِ کاشان', w: 300, h: 300, rooms: [
-    { id: 'upper', n: 'بالاخانه', s: 'بالاخونه', x: 200, y: 0, w: 100, h: 100 },
-    { id: 'porch', n: 'ایوان', s: 'ایوون', x: 100, y: 0, w: 100, h: 100 },
-    { id: 'shah', n: 'شاه‌نشین', s: 'شاه‌نشین', x: 0, y: 0, w: 100, h: 100 },
-    { id: 'kitchen', n: 'مطبخ', s: 'مطبخ', x: 200, y: 100, w: 100, h: 100 },
-    { id: 'court', n: 'حیاط و حوض', s: 'حیاط', x: 100, y: 100, w: 100, h: 100 },
-    { id: 'lib', n: 'کتابخانه', s: 'کتابخونه', x: 0, y: 100, w: 100, h: 100 },
-    { id: 'store', n: 'انبار', s: 'انبار', x: 200, y: 200, w: 100, h: 100 },
-    { id: 'hashti', n: 'هشتی', s: 'هشتی', x: 100, y: 200, w: 100, h: 100 },
-    { id: 'guest', n: 'اتاق مهمان', s: 'اتاق مهمون', x: 0, y: 200, w: 100, h: 100 } ],
-    doors: [['upper','porch'],['porch','shah'],['porch','court'],['court','kitchen'],['court','lib'],['court','hashti'],['kitchen','store'],['store','hashti'],['hashti','guest'],['lib','guest']] },
-  train: { name: 'قطارِ شبِ مشهد', w: 500, h: 200, rooms: [
-    { id: 'diner', n: 'رستوران', s: 'رستوران', x: 400, y: 0, w: 100, h: 200 },
-    { id: 'c1', n: 'کوپهٔ ۱', s: 'کوپهٔ یک', x: 300, y: 0, w: 100, h: 110 },
-    { id: 'c2', n: 'کوپهٔ ۲', s: 'کوپهٔ دو', x: 200, y: 0, w: 100, h: 110 },
-    { id: 'c3', n: 'کوپهٔ ۳', s: 'کوپهٔ سه', x: 100, y: 0, w: 100, h: 110 },
-    { id: 'c4', n: 'کوپهٔ ۴', s: 'کوپهٔ چهار', x: 0, y: 0, w: 100, h: 110 },
-    { id: 'r1', n: 'راهرو', s: 'راهروی جلو', x: 300, y: 110, w: 100, h: 90 },
-    { id: 'r2', n: 'راهرو', s: 'راهروی وسط', x: 200, y: 110, w: 100, h: 90 },
-    { id: 'r3', n: 'راهرو', s: 'راهروی عقب', x: 100, y: 110, w: 100, h: 90 },
-    { id: 'bag', n: 'واگنِ بار', s: 'واگنِ بار', x: 0, y: 110, w: 100, h: 90 } ],
-    doors: [['diner','r1'],['r1','c1'],['r2','c2'],['r3','c3'],['bag','c4'],['r1','r2'],['r2','r3'],['r3','bag']] },
-};
+// The places are data (the same file the server, the tests and the page build read).
+const HOUSES = require('../../app/content/kikoja/houses.json').houses;
 
 function rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 const pick = (r, a) => a[Math.floor(r() * a.length)];

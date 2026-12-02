@@ -880,10 +880,22 @@ class Api extends ChangeNotifier {
 
   // ---------------------------------------------------------------- «کی کجا؟» (server app/kikoja.py)
 
+  /// The version of the game page shipped in this build (server kikoja.PAGE_VERSION): the server picks puzzles it can draw.
+  static const int kKikojaPage = 2;
+
+  /// The page saw something worth counting («guide» or «find»). Nothing is earned; a failure is silent.
+  Future<void> kikojaSeen(String level, String what, {int back = 0}) async {
+    try {
+      await _call('POST', '/v1/kikoja/$level/seen?pv=$kKikojaPage${back > 0 ? '&back=$back' : ''}', body: {'what': what});
+    } catch (e) {
+      debugPrint('kikoja seen: $e');
+    }
+  }
+
   /// The three tiles of today («کی کجا؟»), or null when the server hides the game from this player (off, testers only) or is offline.
   Future<Map<String, dynamic>?> kikojaToday() async {
     try {
-      final j = await _call('GET', '/v1/kikoja');
+      final j = await _call('GET', '/v1/kikoja?pv=$kKikojaPage');
       if (j is! Map || j['visible'] != true) return null;
       if (j['coins'] is int) _setCoins(j['coins'] as int);
       return j.cast<String, dynamic>();
@@ -896,7 +908,7 @@ class Api extends ChangeNotifier {
   /// The archive of «کی کجا؟»: the last days, three tiles each (null when hidden, off or offline).
   Future<Map<String, dynamic>?> kikojaArchive() async {
     try {
-      final j = await _call('GET', '/v1/kikoja/archive');
+      final j = await _call('GET', '/v1/kikoja/archive?pv=$kKikojaPage');
       if (j is! Map || j['visible'] != true) return null;
       if (j['coins'] is int) _setCoins(j['coins'] as int);
       return j.cast<String, dynamic>();
@@ -908,7 +920,7 @@ class Api extends ChangeNotifier {
 
   /// One level's puzzle and this player's run, for the game page.
   Future<Map<String, dynamic>> kikojaLevel(String level, {int back = 0}) async {
-    final j = (await _call('GET', '/v1/kikoja/$level${back > 0 ? '?back=$back' : ''}') as Map).cast<String, dynamic>();
+    final j = (await _call('GET', '/v1/kikoja/$level?pv=$kKikojaPage${back > 0 ? '&back=$back' : ''}') as Map).cast<String, dynamic>();
     if (j['visible'] != true) throw ApiException(404, {'error': 'no_kikoja'});
     if (j['coins'] is int) _setCoins(j['coins'] as int);
     return j;
@@ -919,7 +931,7 @@ class Api extends ChangeNotifier {
     if (!const {'easy', 'medium', 'hard'}.contains(level) || !const {'unlock', 'hint', 'accuse', 'reopen'}.contains(action)) {
       throw ApiException(400, {'error': 'bad_op'});
     }
-    final j = (await _call('POST', '/v1/kikoja/$level/$action${back > 0 ? '?back=$back' : ''}', body: body) as Map).cast<String, dynamic>();
+    final j = (await _call('POST', '/v1/kikoja/$level/$action?pv=$kKikojaPage${back > 0 ? '&back=$back' : ''}', body: body) as Map).cast<String, dynamic>();
     if (j['coins'] is int) _setCoins(j['coins'] as int);
     _emitGains(j['gains']); // a solve can finish the daily mission
     return j;

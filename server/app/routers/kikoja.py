@@ -22,7 +22,13 @@ router = APIRouter(prefix="/v1/kikoja", tags=["kikoja"])
 LEVEL = Path(pattern="^(easy|medium|hard)$")
 # 0 = today; 1..ARCHIVE_DAYS = a day of the archive (the same endpoints, the same rules; only the free level pays no coins back there)
 BACK = Query(0, ge=0, le=kikoja.ARCHIVE_DAYS)
+# the version of the game page in the app (kikoja.PAGE_VERSION); builds 109 and older send nothing
+PV = Query(1, ge=1, le=99)
 log = logging.getLogger("kikoja")
+
+
+class SeenIn(BaseModel):
+    what: str = Field(pattern="^(guide|find)$")
 
 
 class HintIn(BaseModel):
@@ -37,11 +43,23 @@ class AccuseIn(BaseModel):
     secs: int = Field(default=0, ge=0, le=10 * 3600)
 
 
-async def _setup(session: AsyncSession, player: Player, level: str, back: int = 0) -> dict:
+async def _pick(session: AsyncSession, player: Player, level: str, back: int, cfg: dict, modern: bool) -> dict | None:
+    """The puzzle of this level and day for this app. Old pages get the classic pool. A new page gets the new pool, unless the
+    detective already started that day's classic puzzle on an older build: then he keeps it (same mistakes, never a second reward)."""
+    classic = kikoja.puzzle(level, back, cfg, modern=False)
+    if not modern:
+        return classic
+    new = kikoja.puzzle(level, back, cfg)
+    if classic and new and classic["id"] != new["id"] and await _run(session, player, classic["id"], create=False):
+        return classic
+    return new
+
+
+async def _setup(session: AsyncSession, player: Player, level: str, back: int = 0, modern: bool = False) -> dict:
     """The level's puzzle of today (or of an archive day) or a 404 the app reads as «no game for you»."""
     cfg = kikoja.config(await load_config(session))
-    p = kikoja.puzzle(level, back, cfg)
-    if p is None or not kikoja.visible(cfg, player):
+    p = await _pick(session, player, level, back, cfg, modern) if kikoja.visible(cfg, player) else None
+    if p is None:
         raise HTTPException(404, {"error": "no_kikoja"})
     return p
 
@@ -75,13 +93,14 @@ def _meta(level: str, p: dict, row: KikojaRun | None) -> dict:
     """What every tile shows, locked or not: the house, how many suspects and hours, the price and how it went."""
     mistakes = row.mistakes if row else 0
     solved = bool(row and row.solved)
-    return {"level": level, "id": p["id"], "title": p["title"], "house": p["house"], "n": p["n"], "T": p["T"],
+    return {"level": level, "id": p["id"], "title": p["title"], "house": p["house"],
+            "place": kikoja.place_of(p)[0], "grid": kikoja.grid_of(p["house"]), "n": p["n"], "T": p["T"],
             "target": p["target"], "price": kikoja.price_of(level), "open": _open(level, row), "solved": solved,
             "failed": mistakes >= kikoja.MAX_MISTAKES and not solved, "stars": row.stars if row else 0,
             "reward": kikoja.REWARD if level in kikoja.REWARD_LEVELS else 0}
 
 
-def _answer(player: Player, level: str, p: dict, row: KikojaRun | None) -> dict:
+def _answer(player: Player, level: str, p: dict, row: KikojaRun | None, pv: int = 1) -> dict:
     mistakes = row.mistakes if row else 0
     hints = list(row.hints or []) if row else []
     meta = _meta(level, p, row)
@@ -89,7 +108,7 @@ def _answer(player: Player, level: str, p: dict, row: KikojaRun | None) -> dict:
            "next_at": kikoja.next_open().isoformat(), **meta}
     if not meta["open"]:
         return out                      # a locked level shows only its tile: the statements stay on the server
-    out |= {"puzzle": kikoja.public(p),
+    out |= {"puzzle": kikoja.public(p, pv >= kikoja.PAGE_VERSION),
             "run": {"mistakes": mistakes, "hints": hints, "reopened": bool(row and row.reopened),
                     "solved": meta["solved"], "failed": meta["failed"], "stars": meta["stars"],
                     "secs": row.secs if row else 0, "paid": row.reward if row else 0},
@@ -100,14 +119,14 @@ def _answer(player: Player, level: str, p: dict, row: KikojaRun | None) -> dict:
 
 
 @router.get("")
-async def get_kikoja(player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
+async def get_kikoja(pv: int = PV, player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
     """The three tiles of today (no statements): the app's home card and the unlock sheet read this."""
     cfg = kikoja.config(await load_config(session))
     if not kikoja.visible(cfg, player):
         return {"visible": False}
     levels = []
     for lv in kikoja.LEVELS:
-        p = kikoja.puzzle(lv, 0, cfg)
+        p = await _pick(session, player, lv, 0, cfg, pv >= kikoja.PAGE_VERSION)
         if p is not None:
             levels.append(_meta(lv, p, await _run(session, player, p["id"], create=False)))
     if not levels:
@@ -119,13 +138,13 @@ async def get_kikoja(player: Player = Depends(current_player), session: AsyncSes
 
 
 @router.get("/archive")
-async def get_archive(player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
+async def get_archive(pv: int = PV, player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
     """The last ARCHIVE_DAYS days, newest first, three tiles each (no statements): the archive tab reads this. Same prices as today's."""
     cfg = kikoja.config(await load_config(session))
     if not kikoja.visible(cfg, player):
         return {"visible": False}
     today = kikoja.day()
-    ids = [(b, lv, kikoja.puzzle(lv, b, cfg)) for b in range(1, kikoja.archive_days(cfg) + 1) for lv in kikoja.LEVELS]
+    ids = [(b, lv, await _pick(session, player, lv, b, cfg, pv >= kikoja.PAGE_VERSION)) for b in range(1, kikoja.archive_days(cfg) + 1) for lv in kikoja.LEVELS]
     ids = [x for x in ids if x[2] is not None]
     rows = {}
     if ids:
@@ -140,36 +159,40 @@ async def get_archive(player: Player = Depends(current_player), session: AsyncSe
 
 
 @router.get("/{level}")
-async def get_level(level: str = LEVEL, back: int = BACK, player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
-    p = await _setup(session, player, level, back)
+async def get_level(level: str = LEVEL, back: int = BACK, pv: int = PV, player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
+    p = await _setup(session, player, level, back, pv >= kikoja.PAGE_VERSION)
     row = await _run(session, player, p["id"], create=False)
     if kikoja_log.first_time((player.id, p["id"], "view")):
         kikoja_log.record(session, player.id, "kj_view", **_lp(level, p, back, row, open=_open(level, row), solved=bool(row and row.solved) or None))
         await kikoja_log.commit_quietly(session)
-    return _answer(player, level, p, row)
+    return _answer(player, level, p, row, pv)
 
 
 @router.post("/{level}/unlock")
-async def unlock(level: str = LEVEL, back: int = BACK, player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
+async def unlock(level: str = LEVEL, back: int = BACK, pv: int = PV, player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
     """Opens a paid level for today: the coins are taken once (a second tap, a retry or a race never pays twice)."""
-    p = await _setup(session, player, level, back)
+    p = await _setup(session, player, level, back, pv >= kikoja.PAGE_VERSION)
     await lock_players(session, [player.id])
     row = await _run(session, player, p["id"], create=True)
     if not row.unlocked:
         price = kikoja.price_of(level)
+        sib = kikoja.sibling_id(p["id"])          # the same day and level on another build of the app: opened there = paid already
+        twin = await _run(session, player, sib, create=False) if sib != p["id"] else None
+        if twin and twin.unlocked:
+            price = 0
         if price:
             await add_coins(session, player, -price, "kikoja_unlock")
         row.unlocked, row.updated_at = True, utcnow()
         kikoja_log.record(session, player.id, "kj_unlock", **_lp(level, p, back, row, price=price))
         log.info("kikoja unlock player=%s puzzle=%s level=%s price=%s", player.id[:6], p["id"], level, price)
     await session.commit()
-    return _answer(player, level, p, row)
+    return _answer(player, level, p, row, pv)
 
 
 @router.post("/{level}/hint")
-async def hint(body: HintIn, level: str = LEVEL, back: int = BACK, player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
+async def hint(body: HintIn, level: str = LEVEL, back: int = BACK, pv: int = PV, player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
     """Buys a hint once per puzzle; asking again for a bought hint is free (a reload never pays twice)."""
-    p = await _setup(session, player, level, back)
+    p = await _setup(session, player, level, back, pv >= kikoja.PAGE_VERSION)
     await lock_players(session, [player.id])
     row = await _run(session, player, p["id"], create=True)
     _need_open(level, row)
@@ -182,14 +205,14 @@ async def hint(body: HintIn, level: str = LEVEL, back: int = BACK, player: Playe
         kikoja_log.record(session, player.id, "kj_hint", **_lp(level, p, back, row, kind=body.kind, price=int(kikoja.PRICES[body.kind])))
         log.info("kikoja hint player=%s puzzle=%s kind=%s", player.id[:6], p["id"], body.kind)
     await session.commit()
-    return _answer(player, level, p, row)
+    return _answer(player, level, p, row, pv)
 
 
 @router.post("/{level}/accuse")
-async def accuse(body: AccuseIn, level: str = LEVEL, back: int = BACK, player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
+async def accuse(body: AccuseIn, level: str = LEVEL, back: int = BACK, pv: int = PV, player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
     """The accusation: the thief, his false statement, the statement that contradicts it and, when the contradiction alone does not
     clear the other speaker, the witness statements. A wrong one costs a mistake and says which step to redo."""
-    p = await _setup(session, player, level, back)
+    p = await _setup(session, player, level, back, pv >= kikoja.PAGE_VERSION)
     await lock_players(session, [player.id])
     row = await _run(session, player, p["id"], create=True)
     _need_open(level, row)
@@ -205,11 +228,12 @@ async def accuse(body: AccuseIn, level: str = LEVEL, back: int = BACK, player: P
             kikoja_log.record(session, player.id, "kj_fail", **_lp(level, p, back, row, mistakes=row.mistakes))
         await session.commit()
         log.info("kikoja wrong player=%s puzzle=%s step=%s mistakes=%s", player.id[:6], p["id"], step, row.mistakes)
-        return _answer(player, level, p, row) | {"ok": False, "step": step}
+        return _answer(player, level, p, row, pv) | {"ok": False, "step": step}
     row.solved, row.proof, row.secs = True, [body.lie, body.con, sorted(set(body.wit))], min(body.secs, kikoja.MAX_SECS)
     row.stars = kikoja.stars_for(row.mistakes, list(row.hints or []), row.reopened)
     paid = 0
-    if row.stars == 3 and not row.reopened and row.reward == 0 and level in kikoja.REWARD_LEVELS and back == 0:   # the archive pays plaques, never coins
+    twin = await _run(session, player, kikoja.sibling_id(p["id"]), create=False) if kikoja.sibling_id(p["id"]) != p["id"] else None
+    if row.stars == 3 and not row.reopened and row.reward == 0 and level in kikoja.REWARD_LEVELS and back == 0 and not (twin and twin.reward):   # the archive pays plaques, never coins
         paid = kikoja.REWARD
         row.reward = paid
         await add_coins(session, player, paid, "kikoja_win")
@@ -219,13 +243,13 @@ async def accuse(body: AccuseIn, level: str = LEVEL, back: int = BACK, player: P
     gains = await progress.mission_event(session, player, kikoja_solved=1)   # the daily mission: only a real, first solve gets here
     await session.commit()
     log.info("kikoja solved player=%s puzzle=%s level=%s stars=%s paid=%s", player.id[:6], p["id"], level, row.stars, paid)
-    return _answer(player, level, p, row) | {"ok": True, "gains": gains.out()}
+    return _answer(player, level, p, row, pv) | {"ok": True, "gains": gains.out()}
 
 
 @router.post("/{level}/reopen")
-async def reopen(level: str = LEVEL, back: int = BACK, player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
+async def reopen(level: str = LEVEL, back: int = BACK, pv: int = PV, player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
     """After three mistakes: opens the file again for coins (one star at most, no reward)."""
-    p = await _setup(session, player, level, back)
+    p = await _setup(session, player, level, back, pv >= kikoja.PAGE_VERSION)
     await lock_players(session, [player.id])
     row = await _run(session, player, p["id"], create=True)
     _need_open(level, row)
@@ -236,4 +260,16 @@ async def reopen(level: str = LEVEL, back: int = BACK, player: Player = Depends(
     kikoja_log.record(session, player.id, "kj_reopen", **_lp(level, p, back, row, price=int(kikoja.PRICES["reopen"])))
     await session.commit()
     log.info("kikoja reopen player=%s puzzle=%s", player.id[:6], p["id"])
-    return _answer(player, level, p, row)
+    return _answer(player, level, p, row, pv)
+
+
+@router.post("/{level}/seen")
+async def seen(body: SeenIn, level: str = LEVEL, back: int = BACK, pv: int = PV, player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
+    """The page showed the first-time guide, or the detective pinned two statements that need an impossible walk. A log row only
+    (admin report): nothing is earned, once per detective, puzzle and kind (per worker), and only for an opened puzzle."""
+    p = await _setup(session, player, level, back, pv >= kikoja.PAGE_VERSION)
+    row = await _run(session, player, p["id"], create=False)
+    if _open(level, row) and kikoja_log.first_time((player.id, p["id"], body.what)):
+        kikoja_log.record(session, player.id, "kj_guide" if body.what == "guide" else "kj_find", **_lp(level, p, back, row))
+        await kikoja_log.commit_quietly(session)
+    return {"ok": True}

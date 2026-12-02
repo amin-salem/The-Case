@@ -1,15 +1,17 @@
-## «کی کجا؟: تنوع» (1 Dec 2026, server 1.106.0, app build 109)
+## «کی کجا؟: تنوع» (2 Dec 2026, server 1.108.0, app build 110)
 
 Rules for anyone who writes or generates puzzles:
 
-- **Never change a played day.** `node server/tools/kikoja/generate.js <per level>` keeps every puzzle already in `puzzles.json` byte for byte and only appends (for example `45` adds 31-45). `--keep N` redraws everything after puzzle N: only for days nobody has reached. Afterwards update the digests in `server/tests/test_kikoja.py`.
-- **Place** (house + room of the stolen thing): both houses on every level, never three nights running in one house, at most 3 of 30 nights per place, never two nights running. The central court of Kashan is not a target (its name does not fit the room label).
-- **Scenario:** each puzzle takes its own object + evening row of `SCEN`; add rows when a house runs out, never edit one.
-- **Thief and roles:** all eight people, never the same thief two nights running (at most `ceil(26 / suspects) + 1` per level); roles, the kind of lie and the kind of statement that exposes it are balanced by `score()`.
-- **Faces:** from puzzle 5 each puzzle stores `faces`, chosen from `server/tools/kikoja/faces.json` by puzzle id + person. Gender and age band must match, women need a head covering in `docs/art-registry.json`, no duplicate in a puzzle, at most 24 portraits beyond the default eight, page ≤ 800 KB. After changing `faces.json` run `python3 tools/kikoja_page/build.py` (needs an app build); stored `faces` of played days never change.
-- **Old app builds** know only the two houses, their rooms and the eight people: anything new there needs an app build first.
-- The test `test_variety_inside_each_level` checks the place, thief, role, lie and consecutive-day rules (consecutive days from day 5).
-- **Daily mission** `kikoja_solve` (`app/missions.py`): third mission every other day from `KIKOJA_FROM` = 3 Dec 2026, never on weekend days, only when `kikoja.mission_open` (audience shows the game and the day has a puzzle). Counted in the accuse endpoint on a real first solve; no coins of its own.
+- **Two pools.** `puzzles.json` is served to builds that send `?pv=2` (110+). `puzzles_classic.json` is what builds 109 and older can draw (two houses, eight names); it is frozen and ends with day 30 (28 Dec 2026), so after that day only build 110+ gets a puzzle. Never edit the classic file.
+- **Never change a played day.** `node server/tools/kikoja/generate.js <per level>` keeps every puzzle already in `puzzles.json` byte for byte and only appends (for example `45` adds 31-45). `--keep N` redraws everything after puzzle N: only for days nobody has reached. Nights 1-6 of both pools are the same bytes. Afterwards update the digests in `server/tests/test_kikoja.py`.
+- **Places** (`server/app/content/kikoja/houses.json`: rooms, doors, plan, roles by place kind, object + evening rows): eight places, six of them with their own layout. In every 24 new nights no place more than 4 times and never two nights running.
+- **People** (`server/tools/kikoja/faces.json` `names`): Persian names for women and men in three age bands. No name in two nights running. The thief's role never two nights running and at most 3 times in 24.
+- **Faces:** from puzzle 5 each puzzle stores `faces`, chosen by puzzle id + person. Gender and age band must match, women need a head covering in `docs/art-registry.json`, no duplicate in a puzzle, each file ≤ 18,000 bytes, page ≤ 1 MB. After changing `faces.json` or `houses.json` run `python3 tools/kikoja_page/build.py` (needs an app build).
+- **Old app builds** know only the two classic houses and eight people: any new place or name reaches them never. A new kind of drawing needs a higher `PAGE_VERSION` and another look at the pools.
+- A detective who started a night's classic puzzle on an old build keeps it after updating; the reward and the unlock price are never taken or paid twice for the same night and level.
+- **Movement rule:** build 110 gets it as `rules` and shows signs; only older builds get the sentence inside `story`.
+- **Discovery moment:** `tools/kikoja_page/move.js` marks two pinned statements that need an impossible walk (doors and locks only, never the answer). First-time guide and discovery are logged as `kj_guide` / `kj_find` (`POST /v1/kikoja/{level}/seen`) and shown in the admin funnel.
+- **Daily mission** `kikoja_solve` (`app/missions.py`): third mission every other day from `KIKOJA_FROM` = 3 Dec 2026, never on weekend days, only when `kikoja.mission_open`. Counted in the accuse endpoint on a real first solve; no coins of its own.
 
 ## «کی کجا؟» (25 Nov 2026, server 1.88.0, app build 103)
 

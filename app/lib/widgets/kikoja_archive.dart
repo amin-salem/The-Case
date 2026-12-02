@@ -129,7 +129,7 @@ class _ArchiveTile extends StatelessWidget {
               child: Center(
                 child: ColorFiltered(
                   colorFilter: lit ? const ColorFilter.mode(Colors.transparent, BlendMode.dst) : const ColorFilter.matrix(<double>[0.3, 0.3, 0.3, 0, 0, 0.3, 0.3, 0.3, 0, 0, 0.3, 0.3, 0.3, 0, 0, 0, 0, 0, 0.7, 0]),
-                  child: MiniPlan(house: '${l['house']}', target: '${l['target']}', lit: lit),
+                  child: MiniPlan(house: '${l['house']}', target: '${l['target']}', grid: l['grid'] as List?, lit: lit),
                 ),
               ),
             ),
@@ -155,9 +155,12 @@ class _ArchiveTile extends StatelessWidget {
 /// A small night plan of a house (rooms as tiles, the room of the crime marked), enough to tell the puzzles apart at a glance.
 /// Qolhak is 3 × 2 rooms, Kashan 3 × 3 (the same grids as the game page).
 class MiniPlan extends StatelessWidget {
-  const MiniPlan({super.key, required this.house, required this.target, this.lit = true});
+  const MiniPlan({super.key, required this.house, required this.target, this.grid, this.lit = true});
   final String house, target;
   final bool lit;
+
+  /// The rooms as `[id, x, y, w, h]` cells, from the server (an older server sends none: the two first houses are built in).
+  final List? grid;
 
   static const _qolhak = [
     ['yard', 'salon', 'lib'],
@@ -171,6 +174,8 @@ class MiniPlan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cells = (this.grid ?? const []).whereType<List>().where((r) => r.length == 5).toList();
+    if (cells.isNotEmpty) return _fromCells(cells);
     final grid = house == 'kashan' ? _kashan : _qolhak;
     final h = house == 'kashan' ? 46.0 : 34.0;
     return AspectRatio(
@@ -199,6 +204,40 @@ class MiniPlan extends StatelessWidget {
               ),
           ]),
         ),
+      ),
+    );
+  }
+
+  /// Positions are absolute (as on the game page, x counted from the left), so right-to-left text does not mirror them.
+  Widget _fromCells(List<List> cells) {
+    int n(Object? v) => (v as num).toInt();
+    var cols = 1, rows = 1;
+    for (final c in cells) {
+      if (n(c[1]) + n(c[3]) > cols) cols = n(c[1]) + n(c[3]);
+      if (n(c[2]) + n(c[4]) > rows) rows = n(c[2]) + n(c[4]);
+    }
+    return AspectRatio(
+      aspectRatio: rows >= 3 ? 1.1 : cols / rows,
+      child: Container(
+        padding: const EdgeInsets.all(1.5),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), color: K.kraft.withValues(alpha: 0.85)),
+        child: LayoutBuilder(builder: (_, box) {
+          final w = box.maxWidth / cols, h = box.maxHeight / rows;
+          return Stack(children: [
+            for (final c in cells)
+              Positioned(
+                left: n(c[1]) * w,
+                top: n(c[2]) * h,
+                width: n(c[3]) * w,
+                height: n(c[4]) * h,
+                child: Container(
+                  margin: const EdgeInsets.all(0.8),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(1.5), color: c[0] == target ? const Color(0xFF5A4520) : const Color(0xFF211F1B)),
+                  child: c[0] == target ? Center(child: Container(width: 4.5, height: 4.5, decoration: const BoxDecoration(shape: BoxShape.circle, color: K.brass))) : null,
+                ),
+              ),
+          ]);
+        }),
       ),
     );
   }

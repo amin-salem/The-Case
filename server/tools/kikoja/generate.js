@@ -2,38 +2,38 @@ const fs = require('fs');
 const path = require('path');
 const E = require('./engine.js');
 const FACES = require('./faces.json');
+const DATA = require('../../app/content/kikoja/houses.json');
 // node generate.js [perLevel=30] [--keep N]
 // Rewrites ../../app/content/kikoja/puzzles.json in place (three levels; each puzzle carries `level`).
 //
-// «کی کجا؟: تنوع» — the rules for whoever writes puzzles next (Amin, 1 Dec 2026; see docs/operations.md)
+// «کی کجا؟: تنوع» — the rules for whoever writes puzzles next (Amin, 1-2 Dec 2026; see docs/operations.md)
 // * Day n is pool[n-1] FOR EVER. A puzzle that may have been played never changes. By default EVERY puzzle already in the file is
 //   kept byte for byte and only new ones are appended: `node generate.js 45` adds 31-45 to each level and touches nothing else.
 //   `--keep N` regenerates everything after puzzle N of each level; use it only for days nobody has reached yet.
 //   After a change update the digests in tests/test_kikoja.py.
-// * Place: a level mixes both houses (never three nights in a row in one). A place = (house, room of the stolen thing):
-//   at most 3 of 30 puzzles of a level, never two nights running. Beyond 30 the cap grows with the pool.
-// * Scenario: every puzzle takes its own SCEN row (object + evening); when a house runs out of rows, add rows (never edit one).
-// * Thief: spread over the eight people, never the same two nights running; same for the thief's role.
-// * Casting, the kind of lie and the kind of statement that exposes it are balanced the same way (score() below).
-// * Faces (from puzzle 5): `faces` is stored with the puzzle, chosen from faces.json by puzzle id + person (never per view).
-//   Women's portraits must have a head covering in docs/art-registry.json. The page embeds exactly the files in faces.json.
-// * The page shipped on phones knows only these two houses, their rooms and these eight people: a new house, room or person
-//   needs an app build first, and old builds would not draw it.
-// The variety test (test_variety_inside_each_level) checks the place, thief and consecutive-day rules.
+// * puzzles.json is the pool of the current app page. puzzles_classic.json is what builds 109 and older can draw (two houses,
+//   eight names); it is frozen. Puzzles 1-6 are byte for byte the same in both.
+// * Places and names are data: houses.json (places, room plans, roles, object + evening rows) and faces.json (names, portraits).
+//   Among puzzles 7-30 of a level: no place more than 4 times, never two nights running in one place, no name in two nights
+//   running, never the same thief role two nights running and no thief role more than 4 times.
+// * Scenario: every puzzle takes its own object + evening row; when a place runs out of rows, add rows (never edit one).
+// * The kind of lie and the kind of statement that exposes it are balanced (score() below).
+// * Faces: `faces` is stored with the puzzle, chosen from faces.json by puzzle id + person (never per view). Women's portraits must
+//   have a head covering in docs/art-registry.json. The page embeds exactly the files in faces.json.
+// * A new place or name is drawn by the page from its data, but the page ships inside the app: it needs an app build.
+// The variety test (test_variety_inside_each_level) checks these rules.
 const OUT = path.join(__dirname, '../../app/content/kikoja/puzzles.json');
 const argv = process.argv.slice(2);
 const PER = +(argv[0] && !argv[0].startsWith('--') ? argv[0] : 30);
 const KEEP = argv.includes('--keep') ? +argv[argv.indexOf('--keep') + 1] : Infinity;
-const FACES_FROM = 4;   // puzzles 1-4 were published with the eight fixed portraits
-// three women and five men, each with the portrait the page ships (tools/kikoja_page/build.py) and roles that fit his or her age
-const ROLES_OF = {
-  mina: ['خواهرزاده', 'همسایه', 'عکاس', 'مهمان'], nasrin: ['نوه', 'خواهرزاده', 'همسایه', 'مهمان'], taraneh: ['خواهرزاده', 'نوه', 'عکاس', 'مهمان'],
-  kaveh: ['پسرعمو', 'همسایه', 'دوستِ خانواده', 'مهمان'], bahram: ['نوه', 'پسرعمو', 'خواهرزاده', 'مهمان'],
-  mansour: ['دوستِ قدیمی', 'همسایه', 'پسرعمو', 'مهمان'], farhad: ['همسایه', 'پسرعمو', 'دوستِ خانواده', 'مهمان'],
-  reza: ['دوستِ قدیمی', 'همسایه', 'عکاس', 'مهمان'] };
-const PEOPLE = Object.keys(ROLES_OF);
-const EXTRA = ['مهمان', 'آشنای خانواده', 'مهمانِ شب', 'دوستِ دوستان', 'همکارِ قدیمی'];
-function assignRoles(r, ids) { const used = new Set(); return ids.map(id => { const free = shuffle(r, ROLES_OF[id].filter(x => x !== 'مهمان')).concat(shuffle(r, EXTRA)).filter(x => !used.has(x)); const role = free[0] || 'مهمان'; used.add(role); return role; }); }
+const NEW_FROM = 6;     // puzzles 1-6 of each level are the published ones; the varied format starts at puzzle 7
+const BAND = {};
+for (const gr of FACES.groups) for (const p of gr.people) if (FACES.names[p]) BAND[p] = gr.band;
+const PEOPLE = Object.keys(BAND);
+function assignRoles(r, ids, house) {
+  const table = DATA.roles[E.HOUSES[house].kind], used = new Set();
+  return ids.map(id => { const free = shuffle(r, table[BAND[id]]).filter(x => !used.has(x)); const role = free[0] || 'مهمان'; used.add(role); return role; });
+}
 // level -> suspects, hours, engine difficulty, id prefix, numeric difficulty (1..3)
 const LEVELS = {
   easy:   { n: 4, T: 4, diff: 'easy',   prefix: 'e', d: 1 },
@@ -186,8 +186,8 @@ function unsatSet(list, X, P) {
   return !E.feasible(cons, P.n, P.T, P.roomIds, P.nb, P.lockSet);
 }
 
-const HOUSE_IDS = ['qolhak', 'kashan'];
-const placesOf = h => E.HOUSES[h].rooms.map(x => x.id).filter(x => x !== 'court');   // «حیاط و حوض» does not fit the room label
+const HOUSE_IDS = Object.keys(E.HOUSES);
+const placesOf = h => E.HOUSES[h].rooms.map(x => x.id).filter(x => !(h === 'kashan' && x === 'court'));   // «حیاط و حوض» does not fit the room label
 const thiefOf = p => p.cast[p.answer.thief];
 const lieOf = p => p.S.find(s => s.id === p.answer.lie);
 const placeOf = p => p.house + '/' + p.target;
@@ -203,12 +203,14 @@ function facesFor(id, ids) {
     const face = free[hash(id + ':' + person) % free.length]; used.add(face); return face;
   });
 }
-// the first row of the house no puzzle has used yet (titles are unique per row and house)
+// the evening and the object: the old houses' rows say the house inside the evening, the new ones only the evening
+const rowsOf = h => DATA.scen[h] || SCEN[h].map(o => [o[0], o[1], o[2].split(' در خانه')[0]]);
+// the first row of the place no puzzle has used yet (titles are unique)
 function row(house, all) {
-  const used = new Set(all.map(p => p.title + '|' + p.story.split('. ')[0]));
   const titles = new Set(all.map(p => p.title));
-  const ob = SCEN[house].find(o => !titles.has(o[1]) && !used.has(o[1] + '|' + o[2]));
-  if (!ob) throw new Error(`no scenario left for ${house}: add rows to SCEN`);
+  const nights = new Set(all.map(p => p.house + '|' + (p.night || '')));
+  const ob = rowsOf(house).find(o => !titles.has(o[1]) && !nights.has(house + '|' + o[2]));
+  if (!ob) throw new Error(`no scenario left for ${house}: add rows`);
   return ob;
 }
 
@@ -252,13 +254,16 @@ function build(level, i, plan, tried, all) {
   const pair = (seed % 2) ? [g.thief, c0.p] : [c0.p, g.thief];
   // the cast: the planned thief sits where the night put its thief
   const ids = shuffle(r, plan.others); ids.splice(g.thief, 0, plan.thief);
-  const roles = assignRoles(r, ids);
-  const ob = row(house, all), id = LV.prefix + String(i + 1).padStart(3, '0');
+  const roles = assignRoles(r, ids, house);
+  if (plan.prevRole && (roles[g.thief] === plan.prevRole || (plan.roleUse[roles[g.thief]] || 0) >= 4)) return null;
+  const ob = row(house, all), id = LV.prefix + String(i + 1).padStart(3, '0') + 'n';
+  const place = E.HOUSES[house].name;
   const out = { id, level, house, diff: LV.d, n, T, k, target, locks: g.locks || [],
-    title: ob[1], obj: ob[0], story: `${ob[2]}. ${ob[1]} توی ${E.HOUSES[house].rooms.find(x => x.id === target).n} بود.`,
+    title: ob[1], obj: ob[0], story: `${ob[2]} در ${place}. ${ob[1]} توی ${E.HOUSES[house].rooms.find(x => x.id === target).n} بود.`,
+    place, night: ob[2], names: ids.map(p => FACES.names[p]),
     cast: ids.map((p, j) => [p, roles[j]]), S,
     answer: { thief: g.thief, lie: g.lie, paths: g.paths, cons, hints: { time: hintTime, pair } } };
-  if (i >= FACES_FROM) out.faces = facesFor(id, ids);
+  out.faces = facesFor(id, ids);
   return out;
 }
 
@@ -272,30 +277,32 @@ function score(p, mine) {
 function next(level, i, mine, all) {
   const LV = LEVELS[level], r = rng(31 + LV.d * 1009 + i * 97);
   for (let w = 0; w < 12; w++) r();
-  const prev = mine[mine.length - 1];
-  const cap = Math.max(3, Math.ceil(PER / 12));                       // nights one place may get in a level
+  const prev = mine[mine.length - 1], fresh = mine.slice(NEW_FROM);
+  const sameDay = all.filter(x => x.level !== level && x.night && parseInt(x.id.slice(1), 10) === i + 1);
   const places = [];
   for (const h of HOUSE_IDS) {
-    if (mine.length >= 2 && mine.slice(-2).every(x => x.house === h)) continue;   // never three nights running in one house
+    const used = count(fresh, x => x.house, h);
+    if (used >= 4 || (prev && prev.house === h)) continue;
     for (const t of placesOf(h)) {
-      const used = count(mine, placeOf, h + '/' + t);
-      if (used >= cap || (prev && placeOf(prev) === h + '/' + t)) continue;
-      places.push({ house: h, target: t, w: used * 100 + count(mine, x => x.house, h) * 12 + count(all, placeOf, h + '/' + t) * 5 + r() * 20 });
+      if (count(mine, placeOf, h + '/' + t) >= 2) continue;
+      places.push({ house: h, target: t, w: used * 100 + count(sameDay, x => x.house, h) * 150 + count(mine, placeOf, h + '/' + t) * 40 + count(all, x => x.house, h) * 3 + r() * 30 });
     }
   }
   places.sort((a, b) => a.w - b.w);
-  // the same day in the other levels should not have the same thief either
-  const sameDay = all.filter(x => x.level !== level && +x.id.slice(1) === i + 1).map(x => thiefOf(x)[0]);
-  const rank = PEOPLE.map(p => ({ p, w: count(mine, x => thiefOf(x)[0], p) * 100 + (sameDay.includes(p) ? 40 : 0) + r() * 30 }))
-    .filter(x => !prev || thiefOf(prev)[0] !== x.p).sort((a, b) => a.w - b.w);
-  const thief = rank[0].p;
-  const others = PEOPLE.filter(p => p !== thief)
-    .map(p => ({ p, w: mine.filter(x => x.cast.some(c => c[0] === p)).length * 10 + r() * 25 }))
-    .sort((a, b) => a.w - b.w).slice(0, LV.n - 1).map(x => x.p);
+  const before = new Set(prev ? prev.cast.map(c => c[0]) : []);
+  const usedBy = p => fresh.filter(x => x.cast.some(c => c[0] === p)).length;
+  const thiefUse = p => count(fresh, x => thiefOf(x)[0], p);
+  const roleUse = {}; for (const x of fresh) roleUse[thiefOf(x)[1]] = (roleUse[thiefOf(x)[1]] || 0) + 1;
   for (const place of places) {
     const found = [];
-    for (let tried = 0; tried < 150 && found.length < 24; tried++) {
-      const p = build(level, i, { ...place, thief, others }, tried, all);
+    for (let tried = 0; tried < 200 && found.length < 24; tried++) {
+      const rc = rng(hash(level + i + place.house + (tried >> 3)));
+      for (let w = 0; w < 12; w++) rc();
+      const free = PEOPLE.filter(p => !before.has(p)).map(p => ({ p, w: usedBy(p) * 100 + rc() * 90 })).sort((a, b) => a.w - b.w).map(x => x.p);
+      const cast = [], per = {};
+      for (const p of free) { const b = BAND[p]; if (cast.length < LV.n && (per[b] || 0) < (LV.n > 4 ? 2 : 1)) { cast.push(p); per[b] = (per[b] || 0) + 1; } }
+      const thief = cast.slice().sort((a, b) => thiefUse(a) - thiefUse(b) || hash(a + i + level) - hash(b + i + level))[0];
+      const p = build(level, i, { ...place, thief, others: cast.filter(x => x !== thief), prevRole: prev ? thiefOf(prev)[1] : '', roleUse }, tried, all);
       if (p && !all.some(x => JSON.stringify(x.S) === JSON.stringify(p.S))) found.push(p);
     }
     if (found.length) return found.sort((a, b) => score(a, mine) - score(b, mine))[0];
