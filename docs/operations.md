@@ -230,6 +230,10 @@ How to test before resubmitting:
 - The first purchase of each coin pack is doubled (coin log `x2:<pack>`). `starter_pack` no longer removes ads (earlier buyers keep it).
 - Season «فصل آذر» sells until 21 Dec 2026. Kill switch: `SHOP_OFFERS_ENABLED=false` (hides offers; paid ones are still delivered).
 
+### Season pass and the new VIP (2 Dec 2026, `app/season.py`, `app/vip.py`)
+- «دفتر کارآگاه»: 10 levels × 100 points (case 40, mission 20, «کی کجا؟» 20); a level also costs 60 coins. Rewards are claimed with `POST /v1/pass/claim`. Season ends 21 Dec 2026. Kill switch: `SEASON_PASS_ENABLED=false`.
+- VIP: ten archive cases of the player's choice in any 30 days. VIPs at the time of migration 0044, and months bought on app builds below 111, keep the whole archive until that time ends.
+
 ## Case comments (12 Oct 2026)
 - Players write comments + 1-5 stars after finishing a case; admin approves in the panel tab «💬 نظرها» (also in the admin app). Nothing is public before approval.
 - Kill switch: `COMMENTS_ENABLED=false` (reads and writes answer 503 `comments_off`). Limit: `RL_COMMENT` (default `2/20,10/3600`).

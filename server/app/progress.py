@@ -14,7 +14,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from . import achievements, album, avatars, content, kikoja, missions, tools
+from . import achievements, album, avatars, content, kikoja, missions, season, tools
 from .config import get_settings
 from . import economy as eco
 from .models import MissionDay, Player, PlayerAchievement
@@ -93,6 +93,7 @@ async def record(session: AsyncSession, player: Player, xp: int = 0, warrants: i
         player.stats = stats  # a new dict, so the change is saved
         await _missions(session, player, events, gains)
     if events.get("case_solved"):
+        await season.add(session, player.id, season.POINTS["case"] * events["case_solved"])
         await album.refresh_stat(session, player)  # completed album groups unlock the album frames below
     await check_achievements(session, player, gains)
     return gains
@@ -103,6 +104,7 @@ async def mission_event(session: AsyncSession, player: Player, **events: int) ->
     under the player's row lock."""
     gains = Gains()
     await _missions(session, player, events, gains)
+    await season.add(session, player.id, season.POINTS["kikoja"] * events.get("kikoja_solved", 0))
     return gains
 
 
@@ -148,4 +150,5 @@ async def _missions(session: AsyncSession, player: Player, events: dict[str, int
     for m in await missions_of(session, player, md.day):
         if before.get(m.event, 0) < m.target <= after.get(m.event, 0):
             gains.missions_done.append(m.title)
+            await season.add(session, player.id, season.POINTS["mission"])
     # (until 17 Oct 2026 finishing all of a day's missions also paid a warrant; free warrants are scarce now)

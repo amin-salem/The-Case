@@ -54,6 +54,7 @@ class Settings(BaseSettings):
 
     streak_repair_enabled: bool = True  # STREAK_REPAIR_ENABLED=false hides and refuses the paid streak repair (kill switch)
 
+    season_pass_enabled: bool = True  # SEASON_PASS_ENABLED=false stops points, levels and claims of the season pass
     shop_offers_enabled: bool = True  # SHOP_OFFERS_ENABLED=false hides the Toman offers (paid ones are still delivered)
     detective_tools_enabled: bool = True  # DETECTIVE_TOOLS_ENABLED=false hides and refuses the detective tools (kill switch)
     intro_case_enabled: bool = True  # INTRO_CASE_ENABLED=false hides the free first case «intro01» for new players

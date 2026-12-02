@@ -74,7 +74,7 @@ async def test_lost_case_is_closed_and_reopens_for_double_price(client, monkeypa
 async def test_vip_pays_for_a_lost_case_too(client, monkeypatch):
     c, p, base = await lost_setup(client, monkeypatch, 3, "lost-vip")
     async with db.SessionLocal() as s:
-        await s.execute(update(Player).where(Player.id == p["player_id"]).values(vip_until=utcnow() + timedelta(days=1)))
+        await s.execute(update(Player).where(Player.id == p["player_id"]).values(vip_until=utcnow() + timedelta(days=1), vip_full_until=utcnow() + timedelta(days=1)))
         await s.commit()
     assert (await client.get(f"/v1/cases/{c.id}", headers=p["headers"])).status_code == 402
     before = await balance(p["player_id"])

@@ -18,7 +18,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from . import content, economy as eco, gameclock, picks, tools
+from . import content, economy as eco, gameclock, picks, tools, vip
 from .casestats import solve_rate
 from .models import CaseProgress, Player, Purchase, ShopClaim, utcnow
 from .util import add_coins, ts
@@ -46,6 +46,10 @@ def offer_ends_at() -> int:
     now = content.now_local()
     end = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
     return int(end.timestamp())
+
+
+def days_left() -> int:
+    return max(0, (SEASON["last_day"] - gameclock.calendar_day(content.now_local())).days)
 
 
 async def claim(session: AsyncSession, player_id: str, key: str, data: dict | None = None) -> bool:
@@ -112,7 +116,9 @@ async def offers(session: AsyncSession, player: Player, enabled: bool) -> dict:
         "vip_first": enabled and "vip_first_month" not in mine and not (player.vip_until and player.vip_until > utcnow()),
         "season": {"id": SEASON["id"], "title": SEASON["title"], "owned": f"season_pass:{SEASON['id']}" in mine,
                    "available": enabled and season_open() and f"season_pass:{SEASON['id']}" not in mine,
-                   "days_left": max(0, (SEASON["last_day"] - gameclock.calendar_day(content.now_local())).days)},
+                   "days_left": days_left()},
+        "vip": {"active": vip.active(player), "full": vip.full_archive(player), "picks_left": await vip.picks_left(session, player),
+                "picks": vip.PICKS},
         "starter_owned": await bought(session, player.id, "starter_pack"),
     }
 
@@ -137,6 +143,8 @@ async def _open_cases(session: AsyncSession, player_id: str, cases: list, grants
 def _vip(player: Player, days: int, grants: list) -> None:
     start = player.vip_until if player.vip_until and player.vip_until > utcnow() else utcnow()
     player.vip_until = start + timedelta(days=days)
+    if (player.client_build or 0) < vip.NEW_RULE_BUILD:     # that build's shop still promises the whole archive
+        player.vip_full_until = player.vip_until
     grants.append({"type": "vip_until", "ts": ts(player.vip_until)})
 
 

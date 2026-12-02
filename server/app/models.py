@@ -57,6 +57,7 @@ class Player(Base):
     coins: Mapped[int] = mapped_column(Integer, default=0)
     no_ads: Mapped[bool] = mapped_column(Boolean, default=False)
     vip_until: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    vip_full_until: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)   # VIP with the whole archive (app/vip.py)
 
     # daily habit
     streak: Mapped[int] = mapped_column(Integer, default=0)
@@ -572,3 +573,14 @@ class ShopClaim(Base):
     key: Mapped[str] = mapped_column(String(48), primary_key=True)
     data: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class SeasonProgress(Base):
+    """A detective's points in one season of «دفتر کارآگاه» (app/season.py). Changed only by an atomic upsert."""
+
+    __tablename__ = "season_progress"
+
+    player_id: Mapped[str] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"), primary_key=True)
+    season: Mapped[str] = mapped_column(String(16), primary_key=True)
+    points: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

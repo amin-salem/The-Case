@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .. import anticheat as ac
+from .. import shop, vip
 from .. import casestats, content, gameclock, picks as picks_mod, progress, ratings, streakrepair, weekboard, welcome
 from ..cache import TTLCache
 from ..services import case_reset
@@ -60,7 +61,7 @@ def _weekly_live(c: Case) -> bool:
     return content.is_weekly(c.id) and content.now_local() < content.weekly_closes_at(c)
 
 
-def _unlock_cost(c: Case, p: CaseProgress | None = None, offers: welcome.Offers = welcome.NONE) -> int:
+def _unlock_cost(c: Case, p: CaseProgress | None = None, offers: welcome.Offers = welcome.NONE, picks: int = 0) -> int:
     """Archive price by difficulty; a case the player LOST costs more to open again (second chance).
     `offers` are the one-time first-days prices of a new player (welcome.py); weekend cases never get them."""
     weekend = content.is_weekly(c.id)
@@ -69,6 +70,8 @@ def _unlock_cost(c: Case, p: CaseProgress | None = None, offers: welcome.Offers 
     if p is not None and p.failed and not p.solved and not content.is_story(c.id):
         base = eco.reopen_lost_cost(c.data.get("difficulty"), weekend=weekend)
         return base if weekend else welcome.reopen_cost(base, offers)
+    if picks > 0 and not content.is_story(c.id):
+        return 0   # one of the VIP's ten cases (app/vip.py)
     base = eco.archive_unlock_cost(c.data.get("difficulty"), weekend=weekend)
     return base if weekend else welcome.archive_cost(base, c.data.get("difficulty"), offers)
 
@@ -197,8 +200,8 @@ def _can_open(c: Case, p: CaseProgress | None, player: Player, today: Case | Non
         if _weekly_live(c):
             return True  # the weekend case is free for everyone while it is open
         # once it closed it is an archive case (higher price), unless bought, played to the end, or VIP
-        return vip_active(player) or bool(p and (p.unlocked or p.solved or p.failed))
-    return _is_today(c, today) or vip_active(player) or bool(p and (p.unlocked or p.solved or p.failed))
+        return vip.full_archive(player) or bool(p and (p.unlocked or p.solved or p.failed))
+    return _is_today(c, today) or vip.full_archive(player) or bool(p and (p.unlocked or p.solved or p.failed))
 
 
 _solvers = TTLCache("solver_counts", ttl=30, max_size=2)
@@ -224,12 +227,13 @@ async def list_cases(player: Player = Depends(current_player), session: AsyncSes
     my_stars = await ratings.mine(session, player.id)
     today = content.todays_case()
     offers = await welcome.offers_for(session, player)
+    picks = await vip.picks_left(session, player)
 
     def row(c: Case) -> CaseRow:
         p = mine.get(c.id)
         s = c.summary()
         return CaseRow(**s, today=today is not None and c.id == today.id,
-                       weekend=content.is_weekly(c.id), locked=not _can_open(c, p, player, today), unlock_cost=_unlock_cost(c, p, offers),
+                       weekend=content.is_weekly(c.id), locked=not _can_open(c, p, player, today), unlock_cost=_unlock_cost(c, p, offers, picks),
                        free_until=_free_until(c, p, offers),
                        base_solve_rewards={stars: eco.solve_reward(c.data.get("difficulty"), stars, live_weekend=_weekly_live(c) and not (p and (p.unlocked or (p.failed and not p.solved)))) for stars in (1, 2, 3)},
                        solved=bool(p and p.solved), failed=bool(p and p.failed),
@@ -273,7 +277,8 @@ async def archive_picks(player: Player = Depends(current_player), session: Async
         mine = {p.case_id: p for p in (await session.execute(
             select(CaseProgress).where(CaseProgress.player_id == player.id,
                                        CaseProgress.case_id.in_([x["case_id"] for x in chosen])))).scalars().all()}
-        return PicksOut(picks=[PickOut(**x, unlock_cost=_unlock_cost(by_id[x["case_id"]], mine.get(x["case_id"]), offers))
+        picks = await vip.picks_left(session, player)
+        return PicksOut(picks=[PickOut(**x, unlock_cost=_unlock_cost(by_id[x["case_id"]], mine.get(x["case_id"]), offers, picks))
                                for x in chosen])
     except Exception:
         log.exception("archive picks failed")
@@ -304,7 +309,8 @@ async def get_case(case_id: str, player: Player = Depends(current_player),
     if not _can_open(c, p, player):
         if content.is_story(c.id):
             raise HTTPException(409, "chapter_locked")
-        raise HTTPException(402, {"error": "locked", "cost": _unlock_cost(c, p, await welcome.offers_for(session, player)), "lost": bool(p and p.failed)})
+        raise HTTPException(402, {"error": "locked", "cost": _unlock_cost(c, p, await welcome.offers_for(session, player), await vip.picks_left(session, player)),
+                                  "lost": bool(p and p.failed)})
     if p is None:
         p = CaseProgress(player_id=player.id, case_id=c.id, opened_at=utcnow())
         session.add(p)
@@ -342,14 +348,20 @@ async def unlock(case_id: str, body: UnlockIn | None = None, player: Player = De
         p = await _progress(session, player.id, c.id)
         if _can_open(c, p, player):
             return await get_case(case_id, player, session)  # the other request already opened it
-        cost = _unlock_cost(c, p, await welcome.offers_for(session, player))
+        offers = await welcome.offers_for(session, player)
+        picks = await vip.picks_left(session, player)
+        cost = _unlock_cost(c, p, offers, picks)
+        # a promo window comes first: it must not use up one of the VIP's ten
+        pick = cost == 0 and picks > 0 and _unlock_cost(c, p, offers) > 0
         if body is not None and body.expected_cost is not None and body.expected_cost != cost:
             raise HTTPException(409, {"error": "price_changed", "cost": cost})
         if player.coins < cost:
             raise HTTPException(402, {"error": "not_enough_coins", "need": cost})
         lost = bool(p and p.failed and not p.solved)
-        promo_free = cost == 0 and not lost   # only a promo window makes an archive case free
-        await add_coins(session, player, -cost, f"{'reopen' if lost else 'promo' if promo_free else 'unlock'}:{c.id}")
+        promo_free = cost == 0 and not lost and not pick   # a promo window
+        if pick:
+            await shop.claim(session, player.id, f"vippick:{c.id}")
+        await add_coins(session, player, -cost, f"{'reopen' if lost else 'vip' if pick else 'promo' if promo_free else 'unlock'}:{c.id}")
         if p is None:
             p = CaseProgress(player_id=player.id, case_id=c.id)
             session.add(p)
@@ -358,6 +370,8 @@ async def unlock(case_id: str, body: UnlockIn | None = None, player: Player = De
             log.info("lost_case_reopened case=%s cost=%d", c.id, cost)
             p.failed, p.attempts, p.proof_misses, p.finished_at, p.reveal_at = False, 0, 0, None, None
             p.ranked = False
+        elif pick:
+            log.info("vip_case_opened case=%s", c.id)
         elif promo_free:
             log.info("promo_case_opened case=%s", c.id)   # no mission/achievement credit: nothing was bought
         else:

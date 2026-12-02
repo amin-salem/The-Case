@@ -107,7 +107,7 @@ async def test_vip_and_tonights_free_access_never_charge(client, monkeypatch):
     assert await balance(p['player_id']) == eco.START_COINS
     monkeypatch.setattr(content, 'now_local', lambda: content.opens_at(tomorrow) + timedelta(hours=1))
     async with db.SessionLocal() as s:
-        await s.execute(update(Player).where(Player.id == p['player_id']).values(vip_until=utcnow() + timedelta(days=1)))
+        await s.execute(update(Player).where(Player.id == p['player_id']).values(vip_until=utcnow() + timedelta(days=1), vip_full_until=utcnow() + timedelta(days=1)))
         await s.commit()
     assert (await client.post(f'/v1/cases/{c.id}/unlock', headers=p['headers'], json={'expected_cost': 1})).status_code == 200
     assert await balance(p['player_id']) == eco.START_COINS
