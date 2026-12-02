@@ -92,7 +92,20 @@ class _ShopScreenState extends State<ShopScreen> {
   Widget build(BuildContext context) {
     final api = Api.i;
     return Scaffold(
-      appBar: AppBar(backgroundColor: K.night, title: Text('فروشگاه', style: tBody(19, w: FontWeight.w900))),
+      // board 5: back, the title and the balance, nothing else
+      appBar: AppBar(backgroundColor: K.night, title: Text('فروشگاه', style: tBody(19, w: FontWeight.w900)), actions: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 16),
+          child: ListenableBuilder(
+            listenable: api,
+            builder: (_, __) => Row(key: const ValueKey('shop-balance'), mainAxisSize: MainAxisSize.min, children: [
+              const CoinIcon(size: 20),
+              const SizedBox(width: 6),
+              Text(fa(api.coins), style: tBody(15, w: FontWeight.w900)),
+            ]),
+          ),
+        ),
+      ]),
       body: GrainBackground(
         child: AbsorbPointer(
           absorbing: _busy,
@@ -123,7 +136,6 @@ class _ShopScreenState extends State<ShopScreen> {
                             )
                           : const SizedBox.shrink(),
                     ),
-                    ListenableBuilder(listenable: api, builder: (_, __) => _balance()),
                     ListenableBuilder(listenable: Listenable.merge([api, Billing.i]), builder: (_, __) => _daily()),
                     ListenableBuilder(listenable: api, builder: (_, __) => _starterHero()),
                     ListenableBuilder(listenable: Listenable.merge([api, Billing.i]), builder: (_, __) => _box()),
@@ -152,20 +164,6 @@ class _ShopScreenState extends State<ShopScreen> {
         ),
       ),
     );
-  }
-
-  /// What the player has, and what it is worth in cases.
-  Widget _balance() {
-    final coins = Api.i.coins;
-    final cases = ShopValue.cases(coins);
-    return Column(key: const ValueKey('shop-balance'), children: [
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        const CoinIcon(size: 30),
-        const SizedBox(width: 10),
-        Text(fa(coins), style: tBody(38, w: FontWeight.w900).copyWith(height: 1.2)),
-      ]),
-      Text('سکه‌ی تو${cases > 0 ? ' · حدود ${fa(cases)} پرونده‌ی بایگانی' : ''}', style: tBody(12.5, color: K.textSoft)),
-    ]);
   }
 
   /// Toman in a price label like «۳۹٬۰۰۰ تومان»; null when it cannot be read.
