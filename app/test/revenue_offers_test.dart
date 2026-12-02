@@ -182,7 +182,9 @@ void main() {
       expect(find.text('۸۰۰'), findsOneWidget);
       expect(find.text('۵۲۰ سکه جدا'), findsOneWidget);
       expect(find.text('ماه اول نصف قیمت'), findsOneWidget);
+      await t.scrollUntilVisible(find.byKey(const ValueKey('shop-pass')), 200, scrollable: find.byType(Scrollable).first);
       expect(find.byKey(const ValueKey('shop-pass')), findsOneWidget);
+      await t.scrollUntilVisible(find.byKey(const ValueKey('shop-vip')), 200, scrollable: find.byType(Scrollable).first);
       await t.tap(find.byKey(const ValueKey('shop-vip')));
       await _frames(t);
       expect(find.text('ماه اول ۷۴٬۵۰۰ تومان'), findsOneWidget);

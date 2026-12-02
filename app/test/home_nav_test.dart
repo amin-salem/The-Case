@@ -191,9 +191,9 @@ void main() {
       expect(find.text('پرونده‌ی آخر هفته'), findsNothing);
       expect(find.byKey(const ValueKey('quick-archive')), findsNothing);
       expect(find.byKey(const ValueKey('quick-weekend')), findsNothing);
-      // the streak is at risk (tonight is open, 4 nights): its row asks something of the player, so it is shown
-      await t.scrollUntilVisible(find.text('۴ شب پشت سر هم'), 200, scrollable: find.byType(Scrollable).first);
-      expect(find.text('۴ شب پشت سر هم'), findsOneWidget);
+      // the streak is a chip in the top bar (flame and number), not a card in the middle
+      expect(find.byKey(const ValueKey('home-streak-chip')), findsOneWidget);
+      expect(find.text('۴'), findsWidgets);
       await t.scrollUntilVisible(find.byKey(const ValueKey('home-missions')), 200, scrollable: find.byType(Scrollable).first);
       await t.scrollUntilVisible(find.text('مأموریت‌های امروز'), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text('مأموریت‌های امروز'), findsOneWidget);
@@ -355,7 +355,7 @@ void main() {
         testWidgets('everything at once at font $scale: no overflow', (t) async {
           await seedHome(streak: 4, secured: false, casesSolved: 5, weekend: 'open');
           await showHome(t, scale: scale);
-          expect(streakRow(), findsOneWidget);
+          expect(streakRow(), findsNothing);
           expect(secureRow(), findsOneWidget);
           expect(t.takeException(), isNull);
           await t.scrollUntilVisible(find.byKey(const ValueKey('home-missions')), 200, scrollable: find.byType(Scrollable).first);
