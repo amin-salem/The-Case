@@ -226,7 +226,7 @@ void main() {
     });
 
     testWidgets('season pass: two columns, the level being worked on, the price of the paid one (x$scale)', (t) async {
-      _phone(t, const Size(360, 2600));
+      _phone(t, const Size(360, 5000));
       await _seed();
       await t.pumpWidget(_app(const PassScreen(), scale));
       await _frames(t);
