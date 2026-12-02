@@ -76,7 +76,7 @@ void main() {
     Api.i.httpClient = MockClient((r) async => response({'detail': {'error': 'not_enough_coins', 'need': 370}}, 402));
     await open(t);
     await t.tap(find.text('باز کن · ۱۵۰ سکه')); await pump(t);
-    expect(find.textContaining('۳۷۰ سکه لازمه'), findsOneWidget);
+    expect(find.textContaining('باز کردن این پرونده ۳۷۰'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 }

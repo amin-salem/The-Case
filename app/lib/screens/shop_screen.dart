@@ -141,7 +141,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       const Icon(Icons.lock_outline_rounded, size: 14, color: K.textSoft),
                       const SizedBox(width: 6),
-                      Text('پرداخت امن از $kStoreName', style: tBody(11.5, color: K.textSoft)),
+                      Flexible(child: Text('پرداخت امن از $kStoreName', style: tBody(11.5, color: K.textSoft))),
                     ]),
                   ]),
           ),
@@ -249,19 +249,21 @@ class _ShopScreenState extends State<ShopScreen> {
           onTap: () => _buy('detective_box'),
           child: Padding(
             padding: const EdgeInsets.all(14),
-            child: Row(children: [
-              for (final k in kBoxMarks) Padding(padding: const EdgeInsetsDirectional.only(end: 4), child: ToolGlyph(k, size: 20)),
-              const SizedBox(width: 8),
-              Expanded(child: Text('جعبه‌ی کارآگاه', style: tBody(15, w: FontWeight.w900))),
-              const SizedBox(width: 8),
-              Container(
-                height: 40,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: K.night3, borderRadius: BorderRadius.circular(12)),
-                child: Text(price, style: tBody(13, w: FontWeight.w900)),
-              ),
-            ]),
+            child: SizedBox(
+              width: double.infinity,
+              child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 12, runSpacing: 8, children: [
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  for (final k in kBoxMarks) Padding(padding: const EdgeInsetsDirectional.only(end: 4), child: ToolGlyph(k, size: 20)),
+                ]),
+                Text('جعبه‌ی کارآگاه', style: tBody(15, w: FontWeight.w900)),
+                Container(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(color: K.night3, borderRadius: BorderRadius.circular(12)),
+                  child: Text(price, style: tBody(13, w: FontWeight.w900)),
+                ),
+              ]),
+            ),
           ),
         ),
       ),
@@ -312,16 +314,12 @@ class _ShopScreenState extends State<ShopScreen> {
                 ]),
               ),
             const SizedBox(height: 12),
-            Row(children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  if (o.popularCoinsValue > 0)
-                    Text('${fa(o.popularCoinsValue)} سکه جدا',
-                        style: tBody(12, color: K.textSoft).copyWith(decoration: TextDecoration.lineThrough)),
-                  Text('هر ${fa(cases.length)} با هم', style: tBody(15, w: FontWeight.w900)),
-                ]),
-              ),
-              const SizedBox(width: 8),
+            Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, runSpacing: 8, children: [
+              Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (o.popularCoinsValue > 0)
+                  Text('${fa(o.popularCoinsValue)} سکه جدا', style: tBody(12, color: K.textSoft).copyWith(decoration: TextDecoration.lineThrough)),
+                Text('هر ${fa(cases.length)} با هم', style: tBody(15, w: FontWeight.w900)),
+              ]),
               GoldButton(price, height: 48, size: 15, wide: false),
             ]),
           ]),

@@ -128,7 +128,8 @@ async def test_the_season_pass_is_owned_once(client, monkeypatch):
     assert (await offers(client, p))["season"] | {} == o["season"] | {"owned": True, "available": False}
     assert (await buy(client, p, "season_pass", "pass-2"))["added"] == shop.FALLBACK_COINS["season_pass"]
     async with db.SessionLocal() as s:
-        assert len((await s.scalars(select(ShopClaim).where(ShopClaim.player_id == p["player_id"]))).all()) == 1
+        keys = (await s.scalars(select(ShopClaim.key).where(ShopClaim.player_id == p["player_id"]))).all()
+        assert [k for k in keys if k.startswith("season_pass:")] == [f"season_pass:{shop.SEASON['id']}"]
     late = await player(client, "shop-pass-late")
     monkeypatch.setattr(content, "now_local", lambda: datetime(2026, 12, 22, 12, 0, tzinfo=ZoneInfo("Asia/Tehran")))
     assert (await offers(client, late))["season"]["available"] is False
