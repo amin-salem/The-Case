@@ -1,22 +1,21 @@
 """Real-money purchases: the app sends the store's purchase token (Myket or Bazaar); the server
 checks it with that store and adds coins / perks to the server wallet."""
 import logging
-from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .. import economy as eco
-from ..db import get_session
+from .. import economy as eco, shop
+from ..db import get_session, lock_players
 from ..config import get_settings
 from ..models import Player, Purchase, utcnow
 from ..schemas import VerifyIn, VerifyOut
 from ..security import current_player
 from ..services.bazaar import BazaarClient, PurchaseCheck, get_bazaar
 from ..services.myket import MyketClient, get_myket
-from ..util import add_coins, from_ts, ts
+from ..util import from_ts, ts
 from .common import vip_active
 
 router = APIRouter(prefix="/v1/purchases", tags=["purchases"])
@@ -84,32 +83,36 @@ async def verify(body: VerifyIn, player: Player = Depends(current_player),
         await session.commit()
         return _out(player, "rejected", reason=check.reason or "invalid")
 
-    renewal = existing is not None and existing.status == "granted"
-    added = 0
-    grants: list[dict] = []
-    if not renewal:
-        if prod.coins:
-            added = prod.coins
-            await add_coins(session, player, added, f"buy:{prod.id}")
-            grants.append({"type": "coins", "amount": added})
-        if prod.no_ads:
-            player.no_ads = True
-            grants.append({"type": "no_ads"})
-        if prod.vip_days:
-            start = player.vip_until if player.vip_until and player.vip_until > utcnow() else utcnow()
-            player.vip_until = start + timedelta(days=prod.vip_days)
-            grants.append({"type": "vip_until", "ts": ts(player.vip_until)})
-    if prod.kind == "subscription" and check.valid_until_ms:
-        until = from_ts(check.valid_until_ms // 1000)
-        if player.vip_until is None or until > player.vip_until:
-            player.vip_until = until
-        grants.append({"type": "vip_until", "ts": ts(player.vip_until)})
-    if existing is None:
-        existing = Purchase(player_id=player.id, product_id=body.product_id,
-                            purchase_token=body.purchase_token, status="granted")
-        session.add(existing)
-    existing.status, existing.grants, existing.raw = "granted", grants, {**check.raw, "store": body.store}
+    # delivery happens under the player's row lock, and the token is read again there: two requests never both deliver
     try:
+        await lock_players(session, [player.id])
+        existing = await session.scalar(select(Purchase).where(Purchase.purchase_token == body.purchase_token)
+                                        .execution_options(populate_existing=True))
+        if existing is not None and existing.player_id != player.id:
+            await session.rollback()
+            await session.refresh(player)
+            return _out(player, "rejected", reason="token_used")
+        renewal = existing is not None and existing.status == "granted"
+        if renewal and existing.product_id != body.product_id:
+            await session.rollback()
+            await session.refresh(player)
+            return _out(player, "rejected", reason="wrong_product")
+        if renewal and prod.kind != "subscription":
+            await session.rollback()
+            await session.refresh(player)
+            return _out(player, "already_granted", consume=consume)
+        added, grants = (0, []) if renewal else await shop.grant_product(session, player, prod)
+        if prod.kind == "subscription" and check.valid_until_ms:
+            until = from_ts(check.valid_until_ms // 1000)
+            if player.vip_until is None or until > player.vip_until:
+                player.vip_until = until
+            grants.append({"type": "vip_until", "ts": ts(player.vip_until)})
+        if existing is None:
+            existing = Purchase(player_id=player.id, product_id=body.product_id,
+                                purchase_token=body.purchase_token, status="granted")
+            session.add(existing)
+        existing.product_id = body.product_id
+        existing.status, existing.grants, existing.raw = "granted", grants, {**check.raw, "store": body.store}
         await session.commit()
     except IntegrityError:
         await session.rollback()

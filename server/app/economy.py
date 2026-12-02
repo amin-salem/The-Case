@@ -176,11 +176,19 @@ PRODUCTS = {
         Product("coins_small", "consumable", coins=400),
         Product("coins_medium", "consumable", coins=1300),
         Product("coins_large", "consumable", coins=3600),
-        Product("starter_pack", "permanent", coins=1000, no_ads=True),
+        Product("starter_pack", "permanent", coins=1000),                  # no-ads left the pack on 2 Dec 2026
+        # the offers of 2 Dec 2026 (app/shop.py delivers them and holds their limits); all consumable in the store
+        Product("detective_box", "consumable"),
+        Product("daily_offer", "consumable"),
+        Product("popular_bundle", "consumable"),
+        Product("season_pass", "consumable"),
+        Product("vip_first_month", "consumable", vip_days=30),
         Product("remove_ads", "permanent", no_ads=True),
         Product("vip_monthly", "consumable", vip_days=30),
     ]
 }
+
+BOX_TOOLS = {"magnifier": 3, "fingerprint": 1}   # «جعبه‌ی کارآگاه»
 
 GRANT_TYPES = {"coins", "no_ads", "vip_until"}
 

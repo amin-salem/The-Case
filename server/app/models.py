@@ -560,3 +560,15 @@ class KikojaRun(Base):
     proof: Mapped[list] = mapped_column(JSON, default=list)     # [lie, con, wit ids] of the accepted accusation
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class ShopClaim(Base):
+    """A once-only thing of the shop (app/shop.py): the daily offer of a day, a season pass, the first VIP month, the
+    first-purchase ×2 of a coin pack. The primary key makes a second claim impossible, even from two workers."""
+
+    __tablename__ = "shop_claims"
+
+    player_id: Mapped[str] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"), primary_key=True)
+    key: Mapped[str] = mapped_column(String(48), primary_key=True)
+    data: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

@@ -193,7 +193,7 @@ async def test_purchase_retries_grant_once_and_distinct_tokens_accumulate(client
         json={**body, "purchase_token": f"test-distinct-{i}"}) for i in range(2)))
     assert all(r.json()["status"] == "granted" for r in responses)
     p, logs = await snapshot(pid)
-    assert p.coins == 200 + 3 * eco.PRODUCTS["coins_small"].coins and len(logs) == 3
+    assert p.coins == 200 + 4 * eco.PRODUCTS["coins_small"].coins and len(logs) == 4      # 3 packs + the one-time ×2
     ledger(logs, 200, p.coins)
     async with db.SessionLocal() as s:
         assert await s.scalar(select(func.count()).select_from(Purchase)) == 3
@@ -215,9 +215,9 @@ async def test_token_race_across_accounts_rolls_back_losing_credit(client, monke
     responses = await together(*(client.post("/v1/purchases/verify", headers=h, json=body) for h in [ha, hb]))
     assert sorted(r.json()["status"] for r in responses) == ["granted", "rejected"]
     async with db.SessionLocal() as s:
-        assert await s.scalar(select(func.sum(Player.coins))) == 400 + eco.PRODUCTS["coins_small"].coins
+        assert await s.scalar(select(func.sum(Player.coins))) == 400 + 2 * eco.PRODUCTS["coins_small"].coins
         assert await s.scalar(select(func.count()).select_from(Purchase)) == 1
-        assert await s.scalar(select(func.count()).select_from(CoinLog)) == 1
+        assert await s.scalar(select(func.count()).select_from(CoinLog)) == 2
     for pid in [a, b]:
         p, logs = await snapshot(pid)
         ledger(logs, 200, p.coins)

@@ -197,7 +197,7 @@ Add a new policy by adding one line to `DEFAULTS` (and a route to `ROUTES` if it
 
 The app pays through Cafe Bazaar (Poolakey) and sends the purchase token to `POST /v1/purchases/verify` (`store: bazaar`); the server checks it with Bazaar and only then adds coins. To go live Amin must:
 
-1. In the Bazaar developer panel create the in-app products with EXACTLY these ids: `coins_small`, `coins_medium`, `coins_large`, `starter_pack`, `vip_monthly` (prices as in the shop).
+1. In the Bazaar developer panel create the in-app products with EXACTLY these ids: `coins_small`, `coins_medium`, `coins_large`, `starter_pack`, `vip_monthly`, and (2 Dec 2026, all consumable) `detective_box` 19,000, `daily_offer` 29,000, `popular_bundle` 59,000, `season_pass` 79,000, `vip_first_month` 74,500 toman (prices as in the shop).
 2. Add the GitHub secret `BAZAAR_RSA_KEY` (the RSA public key from the panel), then build the APK (`git push -f origin <branch>:release`).
 3. On Liara set `BAZAAR_MODE` to `api_secret` (plus `BAZAAR_API_SECRET`) or `oauth` (plus `BAZAAR_CLIENT_ID`, `BAZAAR_CLIENT_SECRET`, `BAZAAR_REFRESH_TOKEN`). `fake` is refused in production (`store_not_configured`) and shown as bad on the Health page.
 4. Test one real purchase on a test device before publishing.
@@ -224,6 +224,11 @@ How to test before resubmitting:
 3. Pay, come back: coins are added; the product is consumed so it can be bought again. Kill the app during a payment and reopen: «خریدت اضافه شد».
 4. The release notes must say «Cafe Bazaar payments: on» (the `BAZAAR_RSA_KEY` secret is set), and Liara needs `BAZAAR_MODE` + credentials (step 3 above).
 5. Logs: `adb logcat | grep -i billing` shows `billing: connect attempt N/3 -> notInstalled | tooOld | timeout | none`.
+
+### Offers (2 Dec 2026, `app/shop.py`, `GET /v1/shop/offers`)
+- Contents and limits are the server's. A paid purchase that hits a limit pays a substitute: second daily offer of a day 300 coins, season pass owned or season over 800, missing bundle cases 150 each, second `vip_first_month` 15 days.
+- The first purchase of each coin pack is doubled (coin log `x2:<pack>`). `starter_pack` no longer removes ads (earlier buyers keep it).
+- Season «فصل آذر» sells until 21 Dec 2026. Kill switch: `SHOP_OFFERS_ENABLED=false` (hides offers; paid ones are still delivered).
 
 ## Case comments (12 Oct 2026)
 - Players write comments + 1-5 stars after finishing a case; admin approves in the panel tab «💬 نظرها» (also in the admin app). Nothing is public before approval.

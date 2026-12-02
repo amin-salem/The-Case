@@ -118,7 +118,7 @@ async def test_money_and_coin_quartiles(session):
     assert m["first_purchase_median_hours"] == 5.0            # 5 h and 24 h after signup; nearest rank = the lower one
     packs = {p["product"]: p for p in m["packs"]}
     assert packs["coins_small"]["granted"] == 1 and packs["coins_small"]["coins"] == 400
-    assert packs["starter_pack"]["coins"] == 1000 and packs["starter_pack"]["no_ads"] is True
+    assert packs["starter_pack"]["coins"] == 1000 and packs["starter_pack"]["no_ads"] is False
     assert packs["coins_medium"]["granted"] == 0 and packs["coins_medium"]["rejected"] == 1
     assert "coins_large" not in packs                          # bought by a smoke account
     assert m["coins"] == {"active_players": 4, "p25": 0.0, "median": 100.0, "p75": 200.0, "zero_pct": 25.0}

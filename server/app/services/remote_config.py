@@ -36,6 +36,11 @@ DEFAULTS: dict[str, Any] = {
         "starter_pack": "۴۹٬۰۰۰ تومان",
         "remove_ads": "۵۹٬۰۰۰ تومان",
         "vip_monthly": "۱۴۹٬۰۰۰ تومان / ۳۰ روز",
+        "detective_box": "۱۹٬۰۰۰ تومان",
+        "daily_offer": "۲۹٬۰۰۰ تومان",
+        "popular_bundle": "۵۹٬۰۰۰ تومان",
+        "season_pass": "۷۹٬۰۰۰ تومان",
+        "vip_first_month": "۷۴٬۵۰۰ تومان",
     },
     "news": [],
     # Promo cases: free to open for a new detective for a while (services/promo.py). Edited in the panel, not by hand.

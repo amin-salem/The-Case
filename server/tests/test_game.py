@@ -135,7 +135,7 @@ async def test_purchase_adds_coins_once(client):
     h = p["headers"]
     r = (await client.post("/v1/purchases/verify", headers=h,
                            json={"product_id": "coins_medium", "purchase_token": "test-tok-1"})).json()
-    assert r["status"] == "granted" and r["added"] == 1300 and r["consume"] is True
+    assert r["status"] == "granted" and r["added"] == 2600 and r["consume"] is True      # the first purchase of a pack is doubled
     r = (await client.post("/v1/purchases/verify", headers=h,
                            json={"product_id": "coins_medium", "purchase_token": "test-tok-1"})).json()
     assert r["status"] == "already_granted" and r["added"] == 0
