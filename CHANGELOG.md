@@ -1,3 +1,7 @@
+# unreleased: API docs closed in production (2 Dec 2026)
+
+- `ENV=prod` closes `/docs`, `/redoc` and `/openapi.json`. Liara must have `ENV=prod`.
+
 # server 1.108.0 + app 1.55.0+110: «کی کجا؟» clearer design, new places and names (2 Dec 2026)
 
 - New start page, three-step first-time guide, readable map with doors and locks, time bar, and the discovery moment (red dashed walk with ✗ between two pinned statements that cannot both be true). Boards 13-18.

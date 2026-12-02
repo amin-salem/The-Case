@@ -1,3 +1,7 @@
+## API docs closed in production (2 Dec 2026)
+
+- With `ENV=prod`, `/docs`, `/redoc` and `/openapi.json` answer 404. The code default is `dev`, so **Liara must have `ENV=prod`**. Check after a deploy: `https://gaamly.ir/openapi.json` must be 404.
+
 ## «کی کجا؟: تنوع» (2 Dec 2026, server 1.108.0, app build 110)
 
 Rules for anyone who writes or generates puzzles:
