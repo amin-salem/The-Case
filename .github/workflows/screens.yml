@@ -34,6 +34,8 @@ jobs:
           set -o pipefail
           flutter --version 2>&1 | tee ../screens.log
           flutter test test/screenshots --dart-define=SCREENSHOTS=1 -r expanded 2>&1 | tee -a ../screens.log
+          flutter test test/revenue_offers_test.dart --dart-define=REVENUE_PREVIEWS=true -r expanded 2>&1 | tee -a ../screens.log
+          mkdir -p build/screens && cp test_previews/rev_*.png build/screens/
       - name: Report screenshot failures
         if: steps.render.outcome == 'failure'
         run: |
