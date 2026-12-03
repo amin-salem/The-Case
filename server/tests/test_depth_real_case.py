@@ -53,7 +53,7 @@ async def test_depth_log_lines_tell_what_arrived(client, clock, caplog):
     p = await new_player(client, "depth-log", aged=True)
     assert (await client.get(f"/v1/cases/{c.id}", headers=p["headers"])).status_code == 200
     cards = [e["id"] for e in c.data["evidence"]]
-    with caplog.at_level(logging.INFO, logger="cases"):
+    with caplog.at_level(logging.INFO):
         clock(t0 + timedelta(seconds=30))
         assert (await client.post(f"/v1/cases/{c.id}/tick", headers=p["headers"],
                                   json={"seconds": 30, "cards": cards[:2], "asks": []})).status_code == 200   # changed -> line
