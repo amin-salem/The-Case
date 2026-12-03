@@ -138,9 +138,11 @@ void main() {
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await pump(t);
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    try {
-      await t.runAsync(() => Api.i.accuse('c900', 's1', 'e1'));
-    } catch (_) {}
+    await t.runAsync(() async {
+      try {
+        await Api.i.accuse('c900', 's1', 'e1'); // the fake server answers 404: only the request body matters here
+      } catch (_) {}
+    });
     final ticks = calls.where((c) => c.contains('/tick')).toList();
     final acc = calls.where((c) => c.contains('/accuse')).toList();
     // ignore: avoid_print
