@@ -451,3 +451,13 @@ Build 112
 
 ## developer_note
 Build 113
+
+<!-- build: 114 -->
+## changelog_fa
+- در دفتر کارآگاه، ارزش کل جایزه‌های ستون ویژه یک بار بالای دکمه نوشته شده و زیر هر جایزه نیامده
+
+## changelog_en
+- In the detective's book the total value of the special column is shown once above the button instead of under each reward
+
+## developer_note
+Build 114

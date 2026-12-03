@@ -1,3 +1,7 @@
+# app 1.57.2+114: season pass shows one total (3 Dec 2026)
+
+- Per-reward coin value removed from the paid column; the total stays above the buy button with one short line: it is the worth of the rewards, not extra coins. App only.
+
 # app 1.57.1+113: «کی کجا؟» card matches the season card (3 Dec 2026)
 
 - Both home cards are 104 px with one layout. «کی کجا؟»: house plan with a pin, today's puzzle name, three level doors (solved = tick, current = lit, paid = coin dot); greyed when all three are solved.

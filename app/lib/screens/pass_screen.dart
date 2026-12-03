@@ -217,10 +217,12 @@ class _PassScreenState extends State<PassScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: [
-                          Text('ستون ویژه، اگه هر کدوم رو جدا با سکه بخری:', textAlign: TextAlign.center, style: tBody(12.5, color: K.kraft)),
+                          Text('ارزش جایزه‌های ستون ویژه:', textAlign: TextAlign.center, style: tBody(12.5, color: K.kraft)),
                           const CoinIcon(size: 14),
-                          Text(fa(p.paidValue), style: tBody(12.5, color: K.kraft)),
+                          Text(fa(p.paidValue), style: tBody(12.5, color: K.kraft, w: FontWeight.w900)),
                         ]),
+                        const SizedBox(height: 2),
+                        Text('این عدد فقط ارزش جایزه‌هاست؛ سکه‌ی اضافه نمی‌گیری', textAlign: TextAlign.center, style: tBody(11.5, color: K.textSoft)),
                         const SizedBox(height: 6),
                         GestureDetector(
                           key: const ValueKey('pass-buy'),
@@ -371,15 +373,6 @@ class _PassScreenState extends State<PassScreen> {
                 child: paid
                     ? Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         name,
-                        if (r.value > 0)
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              const CoinIcon(size: 11),
-                              const SizedBox(width: 3),
-                              Text(fa(r.value), style: tBody(11, color: K.kraft)),
-                            ]),
-                          ),
                       ])
                     : name,
               ),
