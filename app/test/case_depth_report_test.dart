@@ -129,4 +129,29 @@ void main() {
     expect(CaseClock.i.isOn('c900'), isTrue);
     expect(CaseClock.i.asks.toSet(), {'s1:0', 's1:1'});
   });
+
+  testWidgets('what really goes to the server: the tick and the accusation carry the cards and the questions', (t) async {
+    await open(t);
+    await investigate(t);
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1600))); // real time for the stopwatch
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused); // reports now
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await pump(t);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    try {
+      await t.runAsync(() => Api.i.accuse('c900', 's1', 'e1'));
+    } catch (_) {}
+    final ticks = calls.where((c) => c.contains('/tick')).toList();
+    final acc = calls.where((c) => c.contains('/accuse')).toList();
+    // ignore: avoid_print
+    print('CALLS\n${calls.join('\n')}');
+    expect(ticks, isNotEmpty);
+    final tick = jsonDecode(ticks.last.split(' ').skip(2).join(' ')) as Map;
+    expect((tick['cards'] as List).toSet(), {'e1', 'e2'});
+    expect((tick['asks'] as List).toSet(), {'s1:0', 's1:1'});
+    expect(acc, isNotEmpty);
+    final a = jsonDecode(acc.last.split(' ').skip(2).join(' ')) as Map;
+    expect((a['cards'] as List).toSet(), {'e1', 'e2'});
+    expect((a['asks'] as List).toSet(), {'s1:0', 's1:1'});
+  });
 }
