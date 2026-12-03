@@ -55,39 +55,99 @@ class _KikojaHomeCardState extends State<KikojaHomeCard> {
     return h >= 1 ? 'معماهای تازه · ${fa(h)} ساعت دیگه' : 'معماهای تازه · کمتر از یک ساعت دیگه';
   }
 
+  /// The title of today's puzzle on the level the player is at (the first unsolved open one, else the first).
+  String _todayTitle() {
+    final ls = _levels;
+    final cur = ls.where((l) => l['open'] == true && l['solved'] != true && l['failed'] != true).firstOrNull ?? ls.first;
+    return '${cur['title'] ?? ''}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final ls = _levels;
     if (_today == null || ls.isEmpty) return const SizedBox.shrink();
     final foot = _footer();
+    final done = ls.every((l) => l['solved'] == true);
     final fresh = ls.any((l) => l['open'] == true && l['solved'] != true && l['failed'] != true);
+    final title = _todayTitle();
     return Container(
       key: const ValueKey('kikoja-card'),
+      height: 104,
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF3A2E14), Color(0xFF221E16), K.night2]),
-        border: Border.all(color: K.brass.withValues(alpha: 0.55)),
+        borderRadius: BorderRadius.circular(22),
+        gradient: done
+            ? const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF25282B), K.night2])
+            : const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF17393A), Color(0xFF14292B), Color(0xFF1A1D1F)]),
+        border: Border.all(color: done ? K.night3 : _kBlue, width: 2),
       ),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        // one slim row: the title and three level pills (the whole card is about 60 px tall)
-        Row(children: [
-          Text('کی کجا؟', style: tDisplay(20)),
-          if (fresh) ...[
-            const SizedBox(width: 8),
-            Container(key: const ValueKey('kikoja-dot'), width: 8, height: 8, decoration: const BoxDecoration(shape: BoxShape.circle, color: K.brass)),
-          ],
-          const Spacer(),
-          for (var i = 0; i < ls.length; i++) ...[
-            if (i > 0) const SizedBox(width: 6),
-            _Tile(l: ls[i], onTap: () => _tap(ls[i])),
-          ],
-        ]),
-        if (foot.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(foot, style: tBody(11.5, color: K.textSoft))),
+      child: Row(children: [
+        _PlanIcon(grey: done, pin: fresh),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('کی کجا؟', style: tDisplay(21).copyWith(color: done ? K.textSoft : K.text)),
+            const SizedBox(height: 3),
+            Text(done && foot.isNotEmpty ? foot : (title.isEmpty ? '' : 'امروز گم شده: $title'),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: tBody(12, color: done ? K.textSoft : const Color(0xFF9FB9B6))),
+            const SizedBox(height: 6),
+            Row(children: [
+              for (var i = 0; i < ls.length; i++) ...[
+                if (i > 0) const SizedBox(width: 6),
+                _Door(l: ls[i], onTap: () => _tap(ls[i])),
+              ],
+            ]),
+          ]),
+        ),
       ]),
     );
   }
+}
+
+const _kBlue = Color(0xFF7FC8C2);
+
+/// A tiny floor plan with a pin: the picture of the game (four rooms, a door gap, three people).
+class _PlanIcon extends StatelessWidget {
+  const _PlanIcon({required this.grey, required this.pin});
+  final bool grey, pin;
+  @override
+  Widget build(BuildContext context) => SizedBox(width: 72, height: 72, child: CustomPaint(painter: _PlanPainter(grey, pin)));
+}
+
+class _PlanPainter extends CustomPainter {
+  _PlanPainter(this.grey, this.pin);
+  final bool grey, pin;
+  @override
+  void paint(Canvas c, Size z) {
+    final k = z.width / 72;
+    final line = grey ? const Color(0xFF5C5F63) : _kBlue;
+    final st = Paint()..style = PaintingStyle.stroke..strokeWidth = 2 * k..color = line;
+    c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(4 * k, 4 * k, 64 * k, 64 * k), Radius.circular(10 * k)), Paint()..color = line.withValues(alpha: 0.10));
+    c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(4 * k, 4 * k, 64 * k, 64 * k), Radius.circular(10 * k)), st);
+    c.drawLine(Offset(36 * k, 4 * k), Offset(36 * k, 26 * k), st);
+    c.drawLine(Offset(36 * k, 36 * k), Offset(36 * k, 68 * k), st);
+    c.drawLine(Offset(4 * k, 36 * k), Offset(24 * k, 36 * k), st);
+    c.drawLine(Offset(34 * k, 36 * k), Offset(68 * k, 36 * k), st);
+    final dot = Paint()..color = line;
+    c.drawCircle(Offset(18 * k, 20 * k), 4 * k, dot);
+    c.drawCircle(Offset(54 * k, 54 * k), 4 * k, dot);
+    c.drawCircle(Offset(20 * k, 54 * k), 4 * k, Paint()..color = line.withValues(alpha: 0.55));
+    final pc = grey ? const Color(0xFF6B6E72) : K.brass;
+    final path = Path()
+      ..moveTo(46 * k, 14 * k)
+      ..cubicTo(42 * k, 14 * k, 39 * k, 17 * k, 39 * k, 20.5 * k)
+      ..cubicTo(39 * k, 25.5 * k, 46 * k, 31.5 * k, 46 * k, 31.5 * k)
+      ..cubicTo(46 * k, 31.5 * k, 53 * k, 25.5 * k, 53 * k, 20.5 * k)
+      ..cubicTo(53 * k, 17 * k, 50 * k, 14 * k, 46 * k, 14 * k)
+      ..close();
+    if (pin) c.drawCircle(Offset(46 * k, 21 * k), 11 * k, Paint()..color = K.brass.withValues(alpha: 0.18));
+    c.drawPath(path, Paint()..color = pc);
+    c.drawCircle(Offset(46 * k, 20.5 * k), 2.4 * k, Paint()..color = K.night);
+  }
+
+  @override
+  bool shouldRepaint(_PlanPainter o) => o.grey != grey || o.pin != pin;
 }
 
 /// Opens a tile of «کی کجا؟» (today's or an archive day's): the game when it is open, the unlock sheet when it is paid and closed.
@@ -121,8 +181,9 @@ const _levelFa = {'easy': 'آسان', 'medium': 'متوسط', 'hard': 'سخت'};
 /// The three puzzle levels on the app's one difficulty scale (the same bar as the case cards): easy 1, medium 3, hard 5.
 const kikojaDifficulty = {'easy': 1, 'medium': 3, 'hard': 5};
 
-class _Tile extends StatelessWidget {
-  const _Tile({required this.l, required this.onTap});
+/// One level as a small door: solved = tick, the level the player is at = lit, a paid one = its coin dot.
+class _Door extends StatelessWidget {
+  const _Door({required this.l, required this.onTap});
   final Map<String, dynamic> l;
   final VoidCallback onTap;
 
@@ -130,44 +191,30 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final level = '${l['level']}';
     final solved = l['solved'] == true, failed = l['failed'] == true, open = l['open'] == true;
-    final price = (l['price'] as int?) ?? 0;
-    final stars = (l['stars'] as int?) ?? 0;
-    // status by the pill itself: solved = dim with its shields, free/open = lit brass, closed = the price
-    Widget status;
-    if (solved) {
-      status = Row(mainAxisSize: MainAxisSize.min, children: [
-        for (var i = 0; i < 3; i++) Icon(Icons.shield_rounded, size: 9, color: i < stars ? K.brass : K.night3),
-      ]);
-    } else if (failed) {
-      status = Icon(Icons.lock_rounded, size: 11, color: K.stamp);
-    } else if (open) {
-      status = const SizedBox(height: 11);
-    } else {
-      status = Row(mainAxisSize: MainAxisSize.min, children: [
-        const CoinIcon(size: 11),
-        const SizedBox(width: 3),
-        Text(fa(price), style: tBody(11, color: K.brass, w: FontWeight.w900)),
-      ]);
-    }
     final lit = open && !solved && !failed;
+    final fg = lit ? const Color(0xFF10211F) : solved ? _kBlue : K.textSoft;
+    final name = _levelFa[level] ?? '';
     return Semantics(
       button: true,
-      label: '${_levelFa[level]}',
+      label: name,
       child: GestureDetector(
         key: ValueKey('kikoja-tile-$level'),
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          width: 64,
-          height: 44,
+          height: 28,
+          padding: const EdgeInsets.symmetric(horizontal: 9),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            color: lit ? K.brass.withValues(alpha: 0.18) : solved ? const Color(0xFF25231E) : const Color(0x9917181A),
-            border: Border.all(color: lit ? K.brass : K.brass.withValues(alpha: 0.22), width: lit ? 1.5 : 1),
+            borderRadius: BorderRadius.circular(9),
+            color: lit ? _kBlue : solved ? _kBlue.withValues(alpha: 0.16) : null,
+            border: lit || solved ? null : Border.all(color: const Color(0xFF3A4A4A)),
+            boxShadow: lit ? [BoxShadow(color: _kBlue.withValues(alpha: 0.5), blurRadius: 10)] : null,
           ),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(_levelFa[level] ?? '', style: tBody(13, w: FontWeight.w900, color: solved ? K.textSoft : K.text)),
-            const SizedBox(height: 2),
-            status,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (solved) ...[Icon(Icons.check_rounded, size: 13, color: fg), const SizedBox(width: 3)],
+            Text(name, style: tBody(11.5, w: FontWeight.w900, color: fg)),
+            if (failed) ...[const SizedBox(width: 3), const Icon(Icons.lock_rounded, size: 11, color: K.stamp)]
+            else if (!open && !solved) ...[const SizedBox(width: 4), const CoinIcon(size: 10)],
           ]),
         ),
       ),

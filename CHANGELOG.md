@@ -1,3 +1,8 @@
+# app 1.57.1+113: «کی کجا؟» card matches the season card (3 Dec 2026)
+
+- Both home cards are 104 px with one layout. «کی کجا؟»: house plan with a pin, today's puzzle name, three level doors (solved = tick, current = lit, paid = coin dot); greyed when all three are solved.
+- App only, no server change, no push to `main`.
+
 # app 1.57.0+112: streak chip, bold season card, compact «کی کجا؟», back arrows (2 Dec 2026)
 
 - Streak moved from the middle of the home page to a flame chip beside the coins (green dot = insurance held, red glow = streak at risk); it opens the existing streak sheet. Only the repair offer still shows as a card.

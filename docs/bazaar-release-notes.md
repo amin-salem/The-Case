@@ -439,3 +439,15 @@ Build 111
 
 ## developer_note
 Build 112
+
+<!-- build: 113 -->
+## changelog_fa
+- «کی کجا؟» و «دفتر کارآگاه» هم‌اندازه شدند و «کی کجا؟» نقشه‌ی خانه و نام معمای امروز را نشان می‌دهد
+- سطح‌های آسان، متوسط و سخت مثل سه در نمایش داده می‌شوند
+
+## changelog_en
+- «Who was where?» and the detective's book now share one card size; the game card shows a house plan and today's puzzle name
+- The three levels appear as three doors
+
+## developer_note
+Build 113

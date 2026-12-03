@@ -28,7 +28,7 @@ class SeasonCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(22),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PassScreen())),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 84),
+            constraints: const BoxConstraints(minHeight: 104, maxHeight: 104),
             padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
@@ -38,8 +38,8 @@ class SeasonCard extends StatelessWidget {
             ),
             child: Row(children: [
               SizedBox(
-                width: 60,
-                height: 60,
+                width: 72,
+                height: 72,
                 child: CustomPaint(
                   painter: _RingPainter(p.progress),
                   child: Center(child: Text(fa(p.current), style: tDisplay(22).copyWith(color: K.brass))),
@@ -53,7 +53,7 @@ class SeasonCard extends StatelessWidget {
                   Text('مرحله‌ی ${fa(p.current)}', style: tBody(13, color: K.textSoft)),
                 ]),
               ),
-              Image.asset('assets/frames/frame_moon.webp', width: 56, height: 56, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+              Image.asset('assets/frames/frame_moon.webp', width: 60, height: 60, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
             ]),
           ),
         ),
