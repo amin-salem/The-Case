@@ -72,7 +72,7 @@ class _KikojaHomeCardState extends State<KikojaHomeCard> {
     final title = _todayTitle();
     return Container(
       key: const ValueKey('kikoja-card'),
-      height: 104,
+      constraints: const BoxConstraints(minHeight: 104),
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(

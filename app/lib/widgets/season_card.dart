@@ -28,7 +28,7 @@ class SeasonCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(22),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PassScreen())),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 104, maxHeight: 104),
+            constraints: const BoxConstraints(minHeight: 104),
             padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
