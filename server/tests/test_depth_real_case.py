@@ -36,7 +36,8 @@ async def test_full_investigation_is_stored_and_not_reported_as_low_depth(client
         print("DEPTH stored", len(row.cards_opened or []), len(row.questions_asked or []), row.active_seconds)
         assert set(row.cards_opened) == set(cards)
         assert set(row.questions_asked) == set(asks)
-        rep = await cheatreport.suspicious_solves(s, now=clock(t0 + timedelta(minutes=10)))
+        rep = await cheatreport.suspicious_solves(s)
     mine = [x for x in rep["low_depth"] if x["player_id"] == p["player_id"]]
-    print("DEPTH report", mine)
+    print("DEPTH report", mine, "rows read", rep["solves_read"])
+    assert rep["solves_read"] >= 1
     assert mine == []
