@@ -42,3 +42,36 @@ async def test_full_investigation_is_stored_and_not_reported_as_low_depth(client
     assert rep["solves_read"] >= 1
     # the test clock is not the server's real clock, so «active time» may be flagged; depth must never be
     assert [x for x in mine if x["why"] == "depth"] == []
+
+
+async def test_depth_log_lines_tell_what_arrived(client, clock, caplog):
+    """The diagnosis log (3 Dec 2026): one line per accusation and per changed/empty tick, never personal data, and a 422
+    on tick/accuse leaves a line with field names only."""
+    import logging
+    c = content.by_id("c065")
+    t0 = clock(night("c065"))
+    p = await new_player(client, "depth-log", aged=True)
+    assert (await client.get(f"/v1/cases/{c.id}", headers=p["headers"])).status_code == 200
+    cards = [e["id"] for e in c.data["evidence"]]
+    with caplog.at_level(logging.INFO, logger="cases"):
+        clock(t0 + timedelta(seconds=30))
+        assert (await client.post(f"/v1/cases/{c.id}/tick", headers=p["headers"],
+                                  json={"seconds": 30, "cards": cards[:2], "asks": []})).status_code == 200   # changed -> line
+        clock(t0 + timedelta(seconds=60))
+        assert (await client.post(f"/v1/cases/{c.id}/tick", headers=p["headers"],
+                                  json={"seconds": 30, "cards": cards[:2], "asks": []})).status_code == 200   # same -> no line
+        clock(t0 + timedelta(seconds=90))
+        bad = await client.post(f"/v1/cases/{c.id}/tick", headers=p["headers"], json={"seconds": -5, "cards": cards})
+        assert bad.status_code == 422
+        r = await client.post(f"/v1/cases/{c.id}/accuse", headers=p["headers"], json={
+            "suspect": c.culprit, "evidence": sorted(c.proof)[0], "extra_seconds": 5, "cards": cards, "asks": []})
+        assert r.status_code == 200, r.text
+    lines = [m for m in caplog.messages if m.startswith("depth_report")]
+    ticks = [m for m in lines if "kind=tick" in m and "refused" not in m]
+    assert len(ticks) == 1 and "recv_cards=2" in ticks[0] and "stored_cards=2" in ticks[0]
+    assert any("refused kind=tick status=422" in m and "seconds" in m for m in lines)
+    acc = [m for m in lines if "kind=accuse" in m]
+    assert len(acc) == 1 and f"stored_cards={len(cards)}" in acc[0]
+    import re
+    assert all(re.search(r"who=[0-9a-f]{8} ", m) for m in lines if "refused" not in m)
+    assert not any("secret" in m or "token" in m for m in lines)

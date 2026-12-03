@@ -8,6 +8,8 @@ import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import cheatreport, content, db, gameclock, rewards, riddles, weekboard
@@ -64,6 +66,20 @@ async def lifespan(app: FastAPI):
     await db.engine.dispose()
 
 
+async def _validation_with_depth_log(request, exc: RequestValidationError):
+    """Same answer as FastAPI's own 422, plus one line when a tick or accusation is refused before it reaches the route
+    (the depth report would be lost silently). Only the field names are logged, never values (3 Dec 2026)."""
+    try:
+        path = request.url.path
+        if path.endswith("/tick") or path.endswith("/accuse"):
+            where = sorted({".".join(str(x) for x in e.get("loc", ())[1:3]) for e in exc.errors()})[:5]
+            logging.getLogger("cases").info("depth_report refused kind=%s status=422 fields=%s",
+                                            path.rsplit("/", 1)[-1], ",".join(where))
+    except Exception:  # noqa: BLE001
+        pass
+    return await request_validation_exception_handler(request, exc)
+
+
 def create_app() -> FastAPI:
     s = get_settings()
     app = FastAPI(title="The Case API", version=VERSION, lifespan=lifespan,
@@ -72,6 +88,7 @@ def create_app() -> FastAPI:
                   openapi_url=None if s.env == "prod" else "/openapi.json")
     app.add_middleware(RateLimitMiddleware)
     app.add_exception_handler(RateLimited, lambda request, exc: ratelimit.rate_limited_response(exc))
+    app.add_exception_handler(RequestValidationError, _validation_with_depth_log)
     app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in s.cors_origins.split(",")],
                        allow_methods=["*"], allow_headers=["*"])
     app.add_middleware(runtime_stats.StatsMiddleware)  # outermost: counts every request and 5xx

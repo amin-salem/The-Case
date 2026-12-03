@@ -927,3 +927,16 @@ Admin → بازیکن‌ها → «پاک‌سازی»: lists guests that are c
 - Live weekend base rewards were halved (`LIVE_WEEKEND_REWARDS` in `server/app/economy.py`; level 5: 220/150/90). Deploy from the Liara panel for it to take effect.
 - New: `GET /v1/cases/{id}/preview`, `POST /v1/tools/single` (rate limit policy `tool_buy`, refused with `tools_disabled` when `TOOL_KIT_ENABLED=false`). No migration, nothing to set.
 - Older apps keep working; a new app on an old server shows the preview sheet without the intro and numbers, and sells only the kit.
+
+
+## Depth report diagnosis log (3 Dec 2026, server 1.109.1)
+
+Why: some solves show «مدرک ۰ · سؤال ۰» in the admin panel's suspicious list even when the detective opened everything. These lines show whether the report arrived.
+
+- Where: Liara panel > the app > Logs. Search `depth_report`.
+- Line: `depth_report kind=tick|accuse case=<id> who=<8 hex> app=<build> recv_cards=<n|none> recv_asks=<n|none> stored_cards=<n> stored_asks=<n> never_reported=<bool> changed=<bool> active=<s>`.
+- `recv_*=none` = the app sent no lists (old build or the lists were missing). `recv_*=0` = the app sent empty lists. `stored_*` is what the server holds after merging; `never_reported=True` after an accusation is exactly what the panel shows as 0 / 0.
+- `depth_report refused kind=... status=422 fields=...` = the request was refused before reaching the route (field names only).
+- A rate-limit block (429) is logged by the existing line `ratelimit blocked policy=...`.
+- Ticks that change nothing are not logged, so one case played normally leaves a few lines.
+- The `who` hash groups the lines of one player without naming them. Nothing here changes the ranking rules; do not ban on «عمق کم».

@@ -116,6 +116,32 @@ def merge_depth(p: CaseProgress, c: content.Case, cards: list[str] | None, asks:
     p.cards_opened, p.questions_asked = sorted(have_c), sorted(have_q)
 
 
+def depth_snapshot(p: CaseProgress) -> tuple[bool, int, int]:
+    """(never reported, cards stored, questions stored) of a progress row, for the diagnosis log."""
+    return (p.cards_opened is None and p.questions_asked is None, len(p.cards_opened or []), len(p.questions_asked or []))
+
+
+def log_depth(kind: str, case_id: str, player_id: int, before: tuple[bool, int, int], cards: list[str] | None,
+              asks: list[str] | None, p: CaseProgress, app_version: int = 0) -> None:
+    """One structured line per accusation and per CHANGED (or empty / missing) tick, so a lost depth report can be traced
+    to the phone, the network or the server (Amin, 3 Dec 2026). No personal data: a short hash groups one player's lines.
+    Never raises: a broken log must not break the game (fail open). Read it in docs/operations.md."""
+    try:
+        never, nc, nq = depth_snapshot(p)
+        changed = (nc, nq) != before[1:] or never != before[0]
+        missing = cards is None and asks is None
+        empty = (nc == 0 and nq == 0)
+        if kind == "tick" and not (changed or missing or empty):
+            return  # a normal tick that adds nothing: no line (keeps the log small)
+        who = hashlib.sha256(f"depth:{player_id}".encode()).hexdigest()[:8]
+        log.info("depth_report kind=%s case=%s who=%s app=%d recv_cards=%s recv_asks=%s stored_cards=%d stored_asks=%d "
+                 "never_reported=%s changed=%s active=%d", kind, case_id, who, app_version,
+                 "none" if cards is None else len(cards), "none" if asks is None else len(asks), nc, nq,
+                 never, changed, int(p.active_seconds or 0))
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def depth_summary(p: CaseProgress, c: content.Case) -> dict:
     cards = set(p.cards_opened or [])
     return {"evidence": len(cards), "questions": len(set(p.questions_asked or [])),

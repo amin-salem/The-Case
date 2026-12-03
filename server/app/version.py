@@ -27,7 +27,8 @@
 # server 1.107.0: nightly cases c109, c110 (1 Dec 2026)
 # server 1.108.0: «کی کجا؟» clearer design, new places and names, rule signs, first-time guide, discovery moment (2 Dec 2026)
 # server 1.109.0: new Toman offers, season pass «دفتر کارآگاه», ten-case VIP, API docs closed in production (2 Dec 2026)
-VERSION = "1.109.0"
+# server 1.109.1: diagnosis log for the investigation-depth report of ticks and accusations (3 Dec 2026)
+VERSION = "1.109.1"
 # server 1.82.0: weekend case w011 (20 Nov 2026)
 # server 1.81.0: «آخر هفته» tag on the weekly board (20 Nov 2026)
 # server 1.80.0: weekend case w010 (20 Nov 2026)

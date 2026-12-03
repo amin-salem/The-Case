@@ -437,7 +437,9 @@ async def accuse(case_id: str, body: AccuseIn, player: Player = Depends(current_
 
     explanation = content.readable(c.data["solution"]["explanation"], c.data)
     add_active_time(p, body.extra_seconds, utcnow())  # once per accusation, before the judging below
+    depth_before = ac.depth_snapshot(p)
     ac.merge_depth(p, c, body.cards, body.asks)
+    ac.log_depth("accuse", c.id, player.id, depth_before, body.cards, body.asks, p, player.app_version or 0)
     today_case = _is_today(c)
     today = gameclock.game_day(content.now_local()).isoformat()  # the GAME day it was finished (app/gameclock.py)
     if p.first_accused is None and body.suspect in {s["id"] for s in c.data["suspects"]}:
@@ -718,7 +720,9 @@ async def tick(case_id: str, body: TickIn, player: Player = Depends(current_play
         raise HTTPException(409, "open_case_first")
     if not (p.solved or p.failed):
         add_active_time(p, body.seconds, utcnow())
+        depth_before = ac.depth_snapshot(p)
         ac.merge_depth(p, c, body.cards, body.asks)
+        ac.log_depth("tick", c.id, player.id, depth_before, body.cards, body.asks, p, player.app_version or 0)
         await session.commit()
     return TickOut(active_seconds=p.active_seconds or 0)
 

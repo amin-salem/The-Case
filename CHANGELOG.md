@@ -1,3 +1,8 @@
+# server 1.109.1: diagnosis log for the investigation-depth report (3 Dec 2026)
+
+- `tick` and `accuse` write one structured line `depth_report` (kind, case, short hash of the player, app build, counts received and stored, never_reported, changed, active seconds). Ticks that add nothing are not logged. A 422 on `tick`/`accuse` writes a line with field names only. No personal data, fail open, no change to the anti-cheat rules.
+- Purpose: find why some solves show «مدرک ۰ · سؤال ۰» in the suspicious list. See `docs/operations.md`.
+
 # app 1.57.2+114: season pass shows one total (3 Dec 2026)
 
 - Per-reward coin value removed from the paid column; the total stays above the buy button with one short line: it is the worth of the rewards, not extra coins. App only.
