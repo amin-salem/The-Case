@@ -77,6 +77,7 @@ async def test_two_simultaneous_buys_pay_once(client, monkeypatch):
 
 async def test_the_pass_gives_the_month_frame_at_level_ten_and_it_cannot_be_equipped_unowned(client):
     p = await new_player(client, "mf-pass", aged=True)
+    await fund(p["player_id"], 0)
     bad = await client.patch("/v1/me", headers=p["headers"], json={"avatar_frame": "frame_m140509"})
     assert bad.status_code == 422                                                 # not owned
     await give(p, 1000)
