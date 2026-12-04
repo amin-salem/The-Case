@@ -6,6 +6,7 @@ Goals watch a number about the player, like achievements do. Prices live in econ
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -144,6 +145,47 @@ FRAMES: list[Item] = [
     Item("frame_persian", "frame", "نگارگری فیروزه‌ای", "گل و بوته‌ی ایرانی با فیروزه و زر.", "shop", "legendary",
          price=eco.FRAME_PRICE["frame_persian"]),
 ]
+# ---------------------------------------------------------------- monthly frames (Amin, 4 Dec 2026)
+# One frame per Persian month, the year written on its plate (the app draws it): the season pass gives the running month's
+# frame as its last paid reward; once the month is over it is sold for coins (a missed month can still be bought).
+# Id: frame_m<year><month>, e.g. frame_m140509 = Azar 1405. Months 1405 and 1406 are not leap years (Esfand has 29 days).
+MONTH_NAMES = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"]
+_YEAR_START = {1405: date(2026, 3, 21), 1406: date(2027, 3, 21)}   # 1 Farvardin
+_MONTHS = [(1405, m) for m in range(9, 13)] + [(1406, m) for m in range(1, 13)]
+
+
+def _fa_digits(n: int) -> str:
+    return str(n).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
+
+
+def month_frame_id(year: int, month: int) -> str:
+    return f"frame_m{year}{month:02d}"
+
+
+def _month_len(month: int) -> int:
+    return 31 if month <= 6 else 30 if month <= 11 else 29
+
+
+def month_last_day(year: int, month: int) -> date:
+    start = _YEAR_START[year] + timedelta(days=sum(_month_len(m) for m in range(1, month)))
+    return start + timedelta(days=_month_len(month) - 1)
+
+
+MONTH_FRAMES: dict[str, tuple[int, int]] = {month_frame_id(y, m): (y, m) for y, m in _MONTHS}
+FRAMES += [Item(month_frame_id(y, m), "frame", f"قاب {MONTH_NAMES[m - 1]} {_fa_digits(y)}",
+                "قاب ماهانه‌ی دفتر کارآگاه؛ سال روی پلاکش نوشته شده.", "month", "legendary", price=eco.MONTH_FRAME_PRICE)
+           for y, m in _MONTHS]
+
+
+def month_ended(item_id: str, today: date | None = None) -> bool:
+    """True when the month of a monthly frame is over (only then it is sold)."""
+    from . import content, gameclock
+    ym = MONTH_FRAMES.get(item_id)
+    if ym is None:
+        return False
+    return (today or gameclock.calendar_day(content.now_local())) > month_last_day(*ym)
+
+
 BY_ID = {i.id: i for i in AVATARS + FRAMES}
 FREE_IDS = {i.id for i in AVATARS + FRAMES if i.how == "free"}
 
@@ -208,7 +250,9 @@ def catalog(p: Player, owned: dict[tuple[str, str], str], chapter: int) -> dict:
 
     def row(i: Item) -> dict:
         have = i.how == "free" or (i.kind, i.id) in owned
-        out = {"id": i.id, "title": i.title, "story": i.story, "rarity": i.rarity, "how": i.how, "price": i.price,
+        # a monthly frame is shown as a shop item (the app buys it like one); the server decides when it is for sale
+        out = {"id": i.id, "title": i.title, "story": i.story, "rarity": i.rarity, "how": "shop" if i.how == "month" else i.how,
+               "price": i.price,
                "owned": have, "equipped": i.id == (cur_avatar if i.kind == "avatar" else cur_frame)}
         if i.how == "goal":
             out["goal"] = i.goal
@@ -217,4 +261,4 @@ def catalog(p: Player, owned: dict[tuple[str, str], str], chapter: int) -> dict:
         return out
 
     return {"coins": p.coins, "avatar": cur_avatar, "frame": cur_frame,
-            "avatars": [row(i) for i in AVATARS], "frames": [row(i) for i in FRAMES]}
+            "avatars": [row(i) for i in AVATARS], "frames": [row(i) for i in FRAMES if i.how != "month" or (i.kind, i.id) in owned or month_ended(i.id)]}

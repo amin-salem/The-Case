@@ -22,6 +22,60 @@ const Map<String, (double, double, double)> kImageFrames = {
   'frame_scroll': (0.498, 0.4872, 0.3491),
 };
 
+/// Monthly frames of the season pass (4 Dec 2026): `frame_m<year><month>`, e.g. `frame_m140509` = Azar 1405. One picture per
+/// month (`assets/frames/frame_month_MM.webp`, all with the same ring and a blank plate at the bottom); the year is written on
+/// the plate by the app with the real font, never inside the picture.
+(int, int)? monthFrameOf(String? id) {
+  final m = id == null ? null : RegExp(r'^frame_m(\d{4})(\d{2})$').firstMatch(id);
+  if (m == null) return null;
+  final month = int.parse(m.group(2)!);
+  return month >= 1 && month <= 12 ? (int.parse(m.group(1)!), month) : null;
+}
+
+String monthFrameAsset(int month) => 'assets/frames/frame_month_${month.toString().padLeft(2, '0')}.webp';
+
+/// The opening for the portrait in every monthly frame (centre x, centre y, radius as fractions of the picture).
+const (double, double, double) kMonthFrameHole = (0.5, 0.5, 0.3457);
+
+String _faYear(int n) => '$n'.split('').map((c) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(c)]).join();
+
+/// A monthly frame picture with its year on the plate. Below [kYearMinSize] the year is left out (unreadable, only clutter).
+const double kYearMinSize = 72;
+
+class MonthFrameImage extends StatelessWidget {
+  const MonthFrameImage(this.frameId, {super.key, required this.size});
+  final String frameId;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final mf = monthFrameOf(frameId);
+    if (mf == null) return SizedBox(width: size, height: size);
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(children: [
+        Positioned.fill(
+            child: Image.asset(monthFrameAsset(mf.$2),
+                fit: BoxFit.fill, filterQuality: FilterQuality.medium, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
+        if (size >= kYearMinSize)
+          Positioned(
+            left: size * 0.38,
+            width: size * 0.24,
+            top: size * 0.874,
+            height: size * 0.062,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(_faYear(mf.$1),
+                  key: const ValueKey('month-frame-year'),
+                  style: TextStyle(fontFamily: kFont, fontWeight: FontWeight.w900, color: const Color(0xFF3A2A10), fontSize: size * 0.06, height: 1)),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
 /// A player's portrait: `assets/avatars/ID.webp` in a circle. If the file cannot be loaded, a drawn silhouette.
 class AvatarFace extends StatelessWidget {
   const AvatarFace(this.id, {super.key, required this.size});
@@ -97,7 +151,19 @@ class _AvatarWithFrameState extends State<AvatarWithFrame> with SingleTickerProv
     final size = widget.size;
     final frame = widget.frame;
     if (frame == null) return AvatarFace(widget.avatar, size: size);
-    final img = kImageFrames[frame];
+    final mf = monthFrameOf(frame);
+    final img = mf != null ? kMonthFrameHole : kImageFrames[frame];
+    if (mf != null) {
+      final d = img!.$3 * 2 * size * 1.06;
+      return SizedBox(
+        width: size,
+        height: size,
+        child: Stack(children: [
+          Positioned(left: img.$1 * size - d / 2, top: img.$2 * size - d / 2, child: AvatarFace(widget.avatar, size: d)),
+          Positioned.fill(child: MonthFrameImage(frame, size: size)),
+        ]),
+      );
+    }
     if (img != null) {
       final d = img.$3 * 2 * size * 1.06;
       return SizedBox(

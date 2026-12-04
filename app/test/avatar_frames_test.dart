@@ -48,4 +48,30 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
+
+  test('monthly frame ids are read, bad ones are not', () {
+    expect(monthFrameOf('frame_m140509'), (1405, 9));
+    expect(monthFrameOf('frame_m140601'), (1406, 1));
+    for (final bad in [null, '', 'frame_moon', 'frame_m140513', 'frame_m140500', 'frame_m14059', 'frame_m1405091']) {
+      expect(monthFrameOf(bad), isNull, reason: '$bad');
+    }
+    expect(monthFrameAsset(9), 'assets/frames/frame_month_09.webp');
+  });
+
+  testWidgets('a monthly frame writes the Persian year on its plate, only when big enough', (tester) async {
+    await tester.pumpWidget(const Directionality(
+      textDirection: TextDirection.rtl,
+      child: Column(children: [
+        AvatarWithFrame(avatar: 'ex_missing', frame: 'frame_m140509', size: 120, key: ValueKey('big')),
+        AvatarWithFrame(avatar: 'ex_missing', frame: 'frame_m140509', size: 56, key: ValueKey('small')),
+        AvatarWithFrame(avatar: 'ex_missing', frame: 'frame_m140601', size: 100, key: ValueKey('next-year')),
+      ]),
+    ));
+    await tester.pump();
+    expect(find.descendant(of: find.byKey(const ValueKey('big')), matching: find.text('۱۴۰۵')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('small')), matching: find.byKey(const ValueKey('month-frame-year'))), findsNothing);
+    expect(find.descendant(of: find.byKey(const ValueKey('next-year')), matching: find.text('۱۴۰۶')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

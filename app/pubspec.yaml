@@ -1,7 +1,7 @@
 name: the_case
 description: "پرونده - a daily Persian crime-mystery game."
 publish_to: 'none'
-version: 1.57.2+114
+version: 1.58.0+115
 
 environment:
   sdk: '>=3.0.0 <4.0.0'

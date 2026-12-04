@@ -1,3 +1,12 @@
+# server 1.110.0 + app 1.58.0+115: monthly frames of the season pass (4 Dec 2026)
+
+- Twelve painted frames, one per Persian month (`assets/frames/frame_month_MM.webp`, same ring, blank plate). The app writes the year (۱۴۰۵) on the plate with the real font, only when the frame is at least 72 px wide.
+- Ids `frame_m<year><month>` (`frame_m140509` = Azar 1405), 16 items now (Azar 1405 to Esfand 1406). `shop.SEASON["frame"]` names the running month's frame; the pass's level-10 paid reward is that frame (value stays 1600, the pass total stays 4180).
+- Never sold while its month runs: hidden from the catalog, `POST /v1/avatars/<id>/buy` answers 422 `not_for_sale`. After the last day of its month it is a shop item for `MONTH_FRAME_PRICE` = 1600 coins (a missed month can still be bought). Owned month frames always show.
+- `GET /v1/pass` now has `frame`. Old apps keep the old moon image and still see the frame as a normal shop item after its month.
+- Registered in `docs/art-registry.json` (cosmetics). Includes app build 114 (the pass shows one total).
+- When a new season starts: set `shop.SEASON` (`id`, `title`, `last_day`, `frame`) and add the month to `avatars._MONTHS` if it is not there (1406 is the last year with a table).
+
 # server 1.109.1: diagnosis log for the investigation-depth report (3 Dec 2026)
 
 - `tick` and `accuse` write one structured line `depth_report` (kind, case, short hash of the player, app build, counts received and stored, never_reported, changed, active seconds). Ticks that add nothing are not logged. A 422 on `tick`/`accuse` writes a line with field names only. No personal data, fail open, no change to the anti-cheat rules.

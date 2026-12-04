@@ -42,7 +42,7 @@ FREE = [_tool("magnifier"), _coins(10), _tool("magnifier"), _coins(10), _tool("f
         _tool("magnifier"), _coins(10), _tool("magnifier"), _tool("fingerprint"), _coins(20)]
 PAID = [_tool("fingerprint", 2, 130), _look("frame_scroll", 400), _tool("camera", 1, 100), {"kind": "case", "value": 150},
         _look("frame_chain", 700), _tool("camera", 2, 200), _look("ex_alchemist", 600), {"kind": "case", "value": 150},
-        {"kind": "retry", "value": 150}, _look("frame_moon", 1600)]
+        {"kind": "retry", "value": 150}, _look(shop.SEASON["frame"], 1600)]   # the month's own frame (4 Dec 2026)
 TRACKS = {"free": FREE, "paid": PAID}
 
 
@@ -79,7 +79,7 @@ async def state(session: AsyncSession, player: Player) -> dict:
     return {"enabled": get_settings().season_pass_enabled, "id": sid, "title": shop.SEASON["title"], "name": NAME,
             "days_left": shop.days_left(), "open": shop.season_open(), "points": pts, "level": done,
             "in_level": STEP if done >= LEVELS else pts % STEP, "step": STEP, "premium": f"season_pass:{sid}" in mine or vip.active(player),
-            "level_cost": LEVEL_COST, "paid_value": sum(r["value"] for r in PAID), "earn": dict(POINTS),
+            "level_cost": LEVEL_COST, "frame": shop.SEASON["frame"], "paid_value": sum(r["value"] for r in PAID), "earn": dict(POINTS),
             "levels": [{"n": i + 1, "free": FREE[i], "paid": PAID[i], "free_claimed": f"pass:{sid}:free:{i + 1}" in mine,
                         "paid_claimed": f"pass:{sid}:paid:{i + 1}" in mine} for i in range(LEVELS)]}
 

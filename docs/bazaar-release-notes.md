@@ -461,3 +461,17 @@ Build 113
 
 ## developer_note
 Build 114
+
+<!-- build: 115 -->
+## changelog_fa
+- قاب‌های ماهانه‌ی دفتر کارآگاه: هر ماه یک قاب تازه با سال شمسی روی آن؛ قاب ماه جاری جایزه‌ی ویژه‌ی مرحله‌ی آخر است
+- بعد از پایان هر ماه، قابش در فروشگاه با سکه خریدنی می‌شود
+- در دفتر کارآگاه، ارزش کل جایزه‌های ستون ویژه یک بار بالای دکمه نوشته شده
+
+## changelog_en
+- Monthly frames for the detective's book: a new frame every month with the Persian year on it; the running month's frame is the special reward of the last level
+- When a month is over, its frame can be bought in the shop with coins
+- In the detective's book the total value of the special column is shown once above the button
+
+## developer_note
+Build 115

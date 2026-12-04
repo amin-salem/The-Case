@@ -8,6 +8,7 @@ import '../services/billing.dart';
 import '../theme.dart';
 import '../widgets/offline.dart';
 import '../widgets/shop_buy.dart';
+import '../widgets/avatar_frame.dart';
 import '../widgets/state_view.dart';
 import 'dialogs.dart';
 
@@ -23,7 +24,7 @@ const Map<String, String> _lookNames = {
 String passRewardName(PassReward r) => switch (r.kind) {
       'coins' => '${fa(r.n)} سکه',
       'tools' => '${_toolNames[r.tool] ?? r.tool}${r.n > 1 ? ' ×${fa(r.n)}' : ''}',
-      'look' => _lookNames[r.id] ?? 'جایزه‌ی ویژه',
+      'look' => _lookNames[r.id] ?? (monthFrameOf(r.id) != null ? 'قاب ماه' : 'جایزه‌ی ویژه'),
       'case' => 'پرونده‌ی بایگانی دلخواه',
       'retry' => 'یک فرصت دوباره',
       _ => '',
@@ -256,12 +257,15 @@ class _PassScreenState extends State<PassScreen> {
           ),
           const SizedBox(width: 10),
           SizedBox(
-            width: 100,
-            height: 100,
+            width: 120,
+            height: 120,
             child: Stack(alignment: Alignment.center, children: [
-              Container(width: 68, height: 68, decoration: const BoxDecoration(color: K.night3, shape: BoxShape.circle)),
-              Image.asset('assets/frames/frame_moon.webp', width: 100, height: 100, fit: BoxFit.contain,
-                  semanticLabel: _lookNames['frame_moon'], errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+              Container(width: 84, height: 84, decoration: const BoxDecoration(color: K.night3, shape: BoxShape.circle)),
+              if (monthFrameOf(p.frame) != null)
+                MonthFrameImage(p.frame, size: 120)
+              else
+                Image.asset('assets/frames/frame_moon.webp', width: 100, height: 100, fit: BoxFit.contain,
+                    semanticLabel: _lookNames['frame_moon'], errorBuilder: (_, __, ___) => const SizedBox.shrink()),
             ]),
           ),
         ]),

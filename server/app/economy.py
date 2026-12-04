@@ -307,6 +307,8 @@ AVATAR_PRICE = {"ex_alchemist": 600, "ex_journalist": 600, "ex_qajar": 800, "ex_
                 # Oct 2026 batch (Amin): the more striking the picture, the higher the price
                 "ex_fisherman": 600, "ex_taxi": 600, "ex_librarian": 700, "ex_keeper": 800, "ex_writer": 900,
                 "ex_watchmaker": 1000, "ex_forensic": 1200, "ex_rainman": 1400, "ex_masked": 1900, "ex_cyber": 2400}
+# Monthly frames of the season pass (Amin, 4 Dec 2026): the pass gives the running month's frame; a finished month is sold for coins
+MONTH_FRAME_PRICE = 1600
 FRAME_PRICE = {"frame_fingerprint": 300, "frame_blinds": 400, "frame_cuffs": 600, "frame_stamp": 600,
                "frame_neon": 900, "frame_royal": 1500,
                "frame_scroll": 400, "frame_chain": 700, "frame_piano": 800, "frame_siren": 1000, "frame_ice": 1100,

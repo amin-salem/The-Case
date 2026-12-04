@@ -940,3 +940,10 @@ Why: some solves show «مدرک ۰ · سؤال ۰» in the admin panel's suspic
 - A rate-limit block (429) is logged by the existing line `ratelimit blocked policy=...`.
 - Ticks that change nothing are not logged, so one case played normally leaves a few lines.
 - The `who` hash groups the lines of one player without naming them. Nothing here changes the ranking rules; do not ban on «عمق کم».
+
+
+## Monthly frames (4 Dec 2026, server 1.110.0, app 1.58.0+115)
+
+- The season pass's last paid reward is the running month's frame; after the month it is sold for 1600 coins (`economy.MONTH_FRAME_PRICE`). It never appears in the shop during its own month.
+- New season: edit `shop.SEASON` (`id`, `title`, `last_day`, `frame`). The frame id must exist in `avatars.MONTH_FRAMES` (now Azar 1405 to Esfand 1406); extend `_MONTHS` and `_YEAR_START` for 1407 before Farvardin 1407 (check whether 1407 is a leap year).
+- Pictures: `app/assets/frames/frame_month_01..12.webp` (400x400, one per month, year-free). The year is drawn by the app. Changing a picture needs its new hash in `docs/art-registry.json`.

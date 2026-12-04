@@ -33,6 +33,8 @@ class SeasonPass {
   bool get premium => json['premium'] == true;
   String get title => '${json['title'] ?? ''}';
   String get name => '${json['name'] ?? ''}';
+  /// The running month's own frame (the last paid reward), e.g. `frame_m140509`; empty from an old server.
+  String get frame => '${json['frame'] ?? ''}';
   int get daysLeft => _i('days_left');
   int get level => _i('level'); // levels completed
   int get inLevel => _i('in_level');

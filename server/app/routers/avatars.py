@@ -39,8 +39,8 @@ async def buy(item_id: str, player: Player = Depends(current_player), session: A
     item = avatars.BY_ID.get(item_id)
     if item is None:
         raise HTTPException(404, "unknown_item")
-    if item.how != "shop":
-        raise HTTPException(422, "not_for_sale")
+    if item.how not in ("shop", "month") or (item.how == "month" and not avatars.month_ended(item.id)):
+        raise HTTPException(422, "not_for_sale")   # a monthly frame is sold only after its month is over
     if player.coins < item.price:
         raise HTTPException(402, {"error": "not_enough_coins", "need": item.price})
     if not await avatars.grant(session, player, item, "shop"):

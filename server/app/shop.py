@@ -31,7 +31,7 @@ FALLBACK_COINS = {"daily_offer": 300, "popular_bundle": 600, "season_pass": 800}
 VIP_AGAIN_DAYS = 15                       # a second «first month» (half price) gives half a month
 STARTER_WINDOW_HOURS = 24               # how long the home page shows the starter pack (once per detective)
 X2_PACKS = ("coins_small", "coins_medium", "coins_large")
-SEASON = {"id": "azar1405", "title": "فصل آذر", "last_day": date(2026, 12, 21)}      # 30 Azar 1405
+SEASON = {"id": "azar1405", "title": "فصل آذر", "last_day": date(2026, 12, 21), "frame": "frame_m140509"}      # 30 Azar 1405
 
 
 def season_open(today: date | None = None) -> bool:

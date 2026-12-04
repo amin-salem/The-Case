@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../screens/pass_screen.dart';
 import '../services/api.dart';
 import '../theme.dart';
+import 'avatar_frame.dart';
 
 /// «دفتر کارآگاه» as a bold gold card (home and shop, Amin 2 Dec 2026): a progress ring that fills from the top turning
 /// counter-clockwise (right to left), the level, and the season's big prize (the moon frame). One tap opens the book.
@@ -53,7 +54,9 @@ class SeasonCard extends StatelessWidget {
                   Text('مرحله‌ی ${fa(p.current)}', style: tBody(13, color: K.textSoft)),
                 ]),
               ),
-              Image.asset('assets/frames/frame_moon.webp', width: 60, height: 60, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+              monthFrameOf(p.frame) != null
+                  ? MonthFrameImage(p.frame, size: 60)
+                  : Image.asset('assets/frames/frame_moon.webp', width: 60, height: 60, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
             ]),
           ),
         ),
