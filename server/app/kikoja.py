@@ -19,7 +19,9 @@ _DIR = Path(__file__).resolve().parent / "content" / "kikoja"
 POOL = _DIR / "puzzles.json"                    # the pool of the current app page (varied places and names from puzzle 7)
 CLASSIC = _DIR / "puzzles_classic.json"         # what builds 109 and older can draw (two houses, eight names); frozen, ends with day 30
 HOUSES = _DIR / "houses.json"                   # places, room plans, roles, object rows
-PAGE_VERSION = 2                                # the app sends ?pv=2 when its page draws every place (build 110+)
+PAGE_VERSION = 3                                # the page of the app: 2 = build 110+ (modern layout, eight places), 3 = build 117+ (sixteen places, more names)
+MODERN_FROM = 2                                 # pages from this version get the modern pool; older ones the classic pool
+PAGE3_BUILD = 117                               # the first app build whose page is version 3 (the missions know builds, not pages)
 AUDIENCES = ("off", "testers", "all")
 DEFAULT_CONFIG = {"audience": "off", "start": None}   # start: the day (ISO date) puzzle #1 opened; None = the old rule (the pool turns with the calendar)
 LEVELS = ("easy", "medium", "hard")
@@ -75,7 +77,9 @@ def visible(cfg: dict, player) -> bool:
 
 def mission_open(cfg: dict, player, mission_day: str) -> bool:
     """May the daily missions of this day ask this player to solve a puzzle? Only when the game is shown to him and has one that day."""
-    return visible(cfg, player) and puzzle_on("easy", date.fromisoformat(mission_day), first_day(cfg)) is not None
+    # a player on a build older than 117 cannot draw nights 31+: no mission for him on those days (it could not be done)
+    pv = PAGE_VERSION if int(getattr(player, "app_version", 0) or 0) >= PAGE3_BUILD else MODERN_FROM
+    return visible(cfg, player) and puzzle_on("easy", date.fromisoformat(mission_day), first_day(cfg), pv=pv) is not None
 
 
 def day(dt: datetime | None = None) -> date:
@@ -107,23 +111,30 @@ def first_day(cfg: dict | None = None) -> date:
     return date.fromisoformat(start) if start else FIRST_DAY
 
 
-def puzzle_on(level: str, d: date, first: date = FIRST_DAY, modern: bool = True) -> dict | None:
-    """The puzzle of a level on calendar day `d`: pool[(d - first)], or None before the first day / after the last puzzle."""
+def drawable(p: dict | None, pv: int) -> dict | None:
+    """A puzzle only a page of version `p["pv"]` or newer can draw (new places and names) is hidden from older pages: for them that
+    day has no puzzle yet (the card stays hidden) until the app is updated. Nights 1-30 carry no `pv` (page version 2 draws them)."""
+    return p if p is not None and int(p.get("pv", MODERN_FROM)) <= pv else None
+
+
+def puzzle_on(level: str, d: date, first: date = FIRST_DAY, modern: bool = True, pv: int = PAGE_VERSION) -> dict | None:
+    """The puzzle of a level on calendar day `d`: pool[(d - first)], or None before the first day / after the last puzzle
+    (or when the page of version `pv` cannot draw it)."""
     n = (d - first).days
     p = level_pool(level, modern)
-    return p[n] if p and 0 <= n < len(p) else None
+    return drawable(p[n], pv) if p and 0 <= n < len(p) else None
 
 
-def today_puzzle(level: str = "easy", back: int = 0, modern: bool = True) -> dict | None:
+def today_puzzle(level: str = "easy", back: int = 0, modern: bool = True, pv: int = PAGE_VERSION) -> dict | None:
     """The level's puzzle of today (back=0) or of `back` days ago, under the built-in first day."""
-    return puzzle_on(level, day() - timedelta(days=back), FIRST_DAY, modern)
+    return puzzle_on(level, day() - timedelta(days=back), FIRST_DAY, modern, pv)
 
 
-def puzzle(level: str, back: int, cfg: dict, modern: bool = True) -> dict | None:
+def puzzle(level: str, back: int, cfg: dict, modern: bool = True, pv: int = PAGE_VERSION) -> dict | None:
     """The puzzle of a level `back` days ago under the admin's setting (a start day moves the first day)."""
     if not cfg.get("start"):
-        return today_puzzle(level, back, modern)
-    return puzzle_on(level, day() - timedelta(days=back), first_day(cfg), modern)
+        return today_puzzle(level, back, modern, pv)
+    return puzzle_on(level, day() - timedelta(days=back), first_day(cfg), modern, pv)
 
 
 def archive_days(cfg: dict) -> int:

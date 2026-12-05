@@ -62,7 +62,10 @@
     "mahtab",
     "niloufar",
     "sahar",
-    "ghazal"
+    "ghazal",
+    "elham",
+    "parisa",
+    "sepideh"
    ],
    "pool": [
     "f_neutral_27_coils",
@@ -90,7 +93,10 @@
     "kian",
     "pouya",
     "nima",
-    "bardia"
+    "bardia",
+    "omid",
+    "sina",
+    "milad"
    ],
    "pool": [
     "m_neutral_29_coils",
@@ -119,7 +125,10 @@
     "houshang",
     "behnam",
     "kamran",
-    "masoud"
+    "masoud",
+    "hamid",
+    "majid",
+    "saeed"
    ],
    "pool": [
     "m_neutral_41_oval",
@@ -147,7 +156,10 @@
     "yadollah",
     "esmail",
     "nosrat",
-    "iraj"
+    "iraj",
+    "asghar",
+    "jalal",
+    "habib"
    ],
    "pool": [
     "m_neutral_62_soft",
@@ -171,7 +183,10 @@
     "roya",
     "fariba",
     "maryam",
-    "shahrzad"
+    "shahrzad",
+    "azadeh",
+    "shirin",
+    "nahid"
    ],
    "pool": [
     "f_neutral_42_diamond",
@@ -198,7 +213,10 @@
     "maliheh",
     "akram",
     "tahereh",
-    "shamsi"
+    "shamsi",
+    "mehri",
+    "ashraf",
+    "robabeh"
    ],
    "pool": [
     "f_neutral_58_pear",
@@ -248,6 +266,24 @@
   "yadollah": "یدالله",
   "esmail": "اسماعیل",
   "nosrat": "نصرت",
-  "iraj": "ایرج"
+  "iraj": "ایرج",
+  "elham": "الهام",
+  "parisa": "پریسا",
+  "sepideh": "سپیده",
+  "omid": "امید",
+  "sina": "سینا",
+  "milad": "میلاد",
+  "hamid": "حمید",
+  "majid": "مجید",
+  "saeed": "سعید",
+  "asghar": "اصغر",
+  "jalal": "جلال",
+  "habib": "حبیب",
+  "azadeh": "آزاده",
+  "shirin": "شیرین",
+  "nahid": "ناهید",
+  "mehri": "مهری",
+  "ashraf": "اشرف",
+  "robabeh": "ربابه"
  }
 }

@@ -1,3 +1,10 @@
+# server 1.112.0 + app 1.60.0+117: «کی کجا؟» 60 nights (5 Dec 2026)
+
+- Nights 31-60 of all three levels (90 new puzzles) are written, in ten new places (Yazd, Sanandaj, Ahvaz, Rasht, Qeshm, Mashhad, Tehran, Urmia, Hamedan, Bushehr) with 18 new names; the first 30 nights are byte for byte as before. Day 31 is 29 Dec 2026 (with the start of 29 Nov), the last day with a puzzle is now day 60.
+- New places and names need the new page: nights 31+ carry `pv: 3` and are served only to build 117+ (`kKikojaPage = 3`). Builds 110-116 and older see no «کی کجا؟» card on those days, and the daily mission is not asked of them (`kikoja.mission_open`). Nights 1-30 are unchanged for every build.
+- Six old places got four more evening rows each; the pool still has no place more than 4 times in 54 fresh nights per level, never the same place, name or thief role two nights running.
+- Tests: all 60 nights, every plan (rooms do not overlap, doors touch, connected), the page gate for `pv=2` and `pv=3`, the mission for builds 116 and 117.
+
 # server 1.111.0 + app 1.59.0+116: friends, gifts, 20:00 teaser (5 Dec 2026)
 
 - «هدیه به دوست»: after a solve (and as a shop row) a solved case can be given to a friend for its archive price; the friend opens it free with a one-use code.

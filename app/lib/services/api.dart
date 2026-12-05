@@ -888,7 +888,7 @@ class Api extends ChangeNotifier {
   // ---------------------------------------------------------------- «کی کجا؟» (server app/kikoja.py)
 
   /// The version of the game page shipped in this build (server kikoja.PAGE_VERSION): the server picks puzzles it can draw.
-  static const int kKikojaPage = 2;
+  static const int kKikojaPage = 3;
 
   /// The page saw something worth counting («guide» or «find»). Nothing is earned; a failure is silent.
   Future<void> kikojaSeen(String level, String what, {int back = 0}) async {

@@ -491,3 +491,17 @@ Build 115
 
 ## developer_note
 Build 116
+
+<!-- build: 117 -->
+## changelog_fa
+- ۳۰ شب تازه برای «کی کجا؟» در هر سه سطح
+- مکان‌ها و نام‌های تازه: یزد، سنندج، اهواز، رشت، قشم، مشهد، همدان، بوشهر و…
+- معماها از شب سی‌ویکم به بعد فقط در این نسخه باز می‌شوند
+
+## changelog_en
+- 30 new nights of «کی کجا؟» in all three levels
+- New places and names: Yazd, Sanandaj, Ahvaz, Rasht, Qeshm, Mashhad, Hamedan, Bushehr and more
+- Puzzles from night 31 on open only in this version
+
+## developer_note
+Build 117

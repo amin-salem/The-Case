@@ -21,6 +21,7 @@ const DATA = require('../../app/content/kikoja/houses.json');
 // * Faces: `faces` is stored with the puzzle, chosen from faces.json by puzzle id + person (never per view). Women's portraits must
 //   have a head covering in docs/art-registry.json. The page embeds exactly the files in faces.json.
 // * A new place or name is drawn by the page from its data, but the page ships inside the app: it needs an app build.
+// Nights 31+ carry `pv: 3` (page version 3): the server shows them only to pages that draw every place and name (kikoja.PAGE_VERSION).
 // The variety test (test_variety_inside_each_level) checks these rules.
 const OUT = path.join(__dirname, '../../app/content/kikoja/puzzles.json');
 const argv = process.argv.slice(2);
@@ -264,6 +265,7 @@ function build(level, i, plan, tried, all) {
     cast: ids.map((p, j) => [p, roles[j]]), S,
     answer: { thief: g.thief, lie: g.lie, paths: g.paths, cons, hints: { time: hintTime, pair } } };
   out.faces = facesFor(id, ids);
+  if (i >= 30) out.pv = 3;   // nights 31+ use places and names only the page of build 117+ (page version 3) can draw
   return out;
 }
 

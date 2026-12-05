@@ -271,6 +271,86 @@ def test_variety_inside_each_level():
         assert len(set(lies)) >= 4, (lv, Counter(lies))
 
 
+def test_variety_over_all_sixty_nights_and_the_new_places_and_names():
+    """Amin, 5 Dec 2026: 30 more nights per level (31-60) in new places and with new names."""
+    names = faces_config()["names"]
+    before = {"qolhak", "kashan", "lahijan", "tabriz", "shiraz", "isfahan", "yusefabad", "kerman"}
+    newcomers = {"elham", "parisa", "sepideh", "omid", "sina", "milad", "hamid", "majid", "saeed", "asghar", "jalal", "habib",
+                 "azadeh", "shirin", "nahid", "mehri", "ashraf", "robabeh"}
+    assert len(kikoja.houses()) >= 18
+    for lv in kikoja.LEVELS:
+        pl = kikoja.level_pool(lv)
+        assert len(pl) == 60 and all(int(p.get("pv", 2)) == 3 for p in pl[30:]) and all("pv" not in p for p in pl[:30])
+        fresh, last = pl[6:], pl[30:]
+        assert max(Counter(p["house"] for p in fresh).values()) <= 4, lv
+        assert len({p["house"] for p in last} - before) >= 8, lv
+        assert max(Counter(p["house"] for p in last).values()) <= 4, lv
+        assert len({c[0] for p in last for c in p["cast"]} & newcomers) >= 12, lv
+        for i in range(6, 60):
+            a, b = pl[i - 1], pl[i]
+            assert a["house"] != b["house"], (lv, i + 1)
+            assert not {c[0] for c in a["cast"]} & {c[0] for c in b["cast"]}, (lv, i + 1)
+            assert a["cast"][a["answer"]["thief"]][1] != b["cast"][b["answer"]["thief"]][1], (lv, i + 1)
+        assert len({p["title"] for p in pl}) == 60 and len({p["id"] for p in pl}) == 60, lv
+        for p in last:
+            assert p["names"] == [names.get(c[0], p["names"][i]) for i, c in enumerate(p["cast"])] and len(set(p["names"])) == p["n"], p["id"]
+            assert p["place"] == kikoja.houses()[p["house"]]["name"] and p["night"] and p["obj"], p["id"]
+        lies = [next(s for s in p["S"] if s["id"] == p["answer"]["lie"])["kind"] for p in last]
+        assert len(set(lies)) >= 4, (lv, Counter(lies))
+    for n in ("elham", "omid", "hamid", "asghar", "azadeh", "mehri"):
+        assert n in names and sum(1 for g in faces_config()["groups"] if n in g["people"]) == 1, n
+
+
+def test_every_house_is_a_valid_plan():
+    for key, h in kikoja.houses().items():
+        ids = [r["id"] for r in h["rooms"]]
+        assert len(ids) == len(set(ids)) >= 6, key
+        cells = {}
+        for r in h["rooms"]:
+            for dx in range(r["w"]):
+                for dy in range(r["h"]):
+                    c = (r["x"] + dx, r["y"] + dy)
+                    assert c not in cells, (key, c)
+                    cells[c] = r["id"]
+        adj = {i: set() for i in ids}
+        for a, b in h["doors"]:
+            assert any(cells.get((x + dx, y + dy)) == b for (x, y), v in cells.items() if v == a for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))), (key, a, b)
+            adj[a].add(b)
+            adj[b].add(a)
+        seen, todo = {ids[0]}, [ids[0]]
+        while todo:
+            for y in adj[todo.pop()] - seen:
+                seen.add(y)
+                todo.append(y)
+        assert seen == set(ids), key
+
+
+def test_a_page_two_build_never_gets_a_night_it_cannot_draw():
+    for lv in kikoja.LEVELS:
+        for n in (0, 29, 30, 59):
+            d = kikoja.FIRST_DAY + timedelta(days=n)
+            two, three = kikoja.puzzle_on(lv, d, pv=2), kikoja.puzzle_on(lv, d, pv=3)
+            assert three is not None and three["id"] == kikoja.level_pool(lv)[n]["id"]
+            assert (two is None) == (n >= 30)
+            assert kikoja.puzzle_on(lv, d, modern=False) is None or n < 30
+    old = kikoja.FIRST_DAY + timedelta(days=30)
+    for build, ok in ((116, False), (117, True)):
+        player = type("P", (), {"app_version": build})()
+        assert kikoja.mission_open({"audience": "all"}, player, old.isoformat()) is ok, build
+
+
+async def test_the_server_hides_night_31_from_old_pages_and_shows_it_to_the_new_one(client, monkeypatch):
+    await configure(client)
+    t = await make_tester(client, "kk-pv-31")
+    monkeypatch.setattr(kikoja, "day", lambda dt=None: kikoja.FIRST_DAY + timedelta(days=30))
+    old = (await client.get("/v1/kikoja?pv=2", headers=t["headers"])).json()
+    assert not old.get("visible") or not old.get("levels")
+    new = (await client.get("/v1/kikoja?pv=3", headers=t["headers"])).json()
+    assert new["visible"] and [x["id"] for x in new["levels"]] == [kikoja.level_pool(lv)[30]["id"] for lv in kikoja.LEVELS]
+    assert (await client.get(url("easy", pv=2), headers=t["headers"])).status_code == 404
+    assert (await client.get(url("easy", pv=3), headers=t["headers"])).status_code == 200
+
+
 # ---- portraits per puzzle (tools/kikoja/faces.json) -------------------------------------------------------------------------
 REPO = Path(__file__).resolve().parents[2]
 
@@ -600,7 +680,7 @@ async def test_admin_numbers_count_levels_and_unlocks(client):
     j = (await client.get("/admin/api/kikoja", headers=ADMIN)).json()
     st = j["stats"]
     assert st["by_level"]["easy"]["solved"] == 1 and st["by_level"]["medium"]["unlocked"] == 1 and st["coins_unlock"] - before == 30
-    assert st["by_level"]["hard"]["puzzles"] == 30 and st["by_level"]["hard"]["today"].startswith("h")
+    assert st["by_level"]["hard"]["puzzles"] == 60 and st["by_level"]["hard"]["today"].startswith("h")
 
 
 # ---- the archive (Amin, 25 Nov 2026): the last 7 days, same rules, no coins back for the free level -----------------------------------
