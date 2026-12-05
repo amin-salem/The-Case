@@ -47,7 +47,7 @@ async def case_stats(session: AsyncSession, now: datetime | None = None) -> dict
     async def load():
         cut = (now or utcnow()) - timedelta(days=RECENT_DAYS)
         P = CaseProgress
-        played = (P.unlocked.is_(True)) | (P.solved.is_(True)) | (P.failed.is_(True))
+        played = (P.unlocked.is_(True)) | (P.gifted.is_(True)) | (P.solved.is_(True)) | (P.failed.is_(True))
         rows = (await session.execute(
             select(P.case_id,
                    func.sum(sql_case((played, 1), else_=0)),

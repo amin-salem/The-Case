@@ -11,7 +11,8 @@ from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .. import anticheat as ac
-from .. import achievements, avatars, content, economy, gameclock, streakrepair, weekboard
+from .. import achievements, avatars, content, economy, friends, gameclock, streakrepair, weekboard
+from ..config import get_settings
 from ..cache import TTLCache
 from ..db import get_session
 from ..models import CaseProgress, Player, PlayerAchievement, WeekLeague
@@ -54,14 +55,60 @@ async def leaderboard(period: str = Query("daily", pattern="^(daily|weekly|all)$
                       limit: int = Query(50, ge=1, le=100),
                       offset: int = Query(0, ge=0, le=MAX_OFFSET),
                       league: int | None = Query(None, ge=0, le=7),
+                      scope: str = Query("all", pattern="^(all|friends)$"),
                       player: Player = Depends(current_player),
                       session: AsyncSession = Depends(get_session)):
     live = streakrepair.LiveStreak()  # the flame: one lookup per row, no extra query
+    if scope == "friends" and get_settings().friends_enabled:
+        return await _friends_board(player, period, session, live)
     if period == "daily":
         return await _daily(player, limit, offset, session, live)
     if period == "weekly":
         return await _weekly(player, league, limit, offset, session, live)
     return await _all_time(player, limit, offset, session, live)
+
+
+# ------------------------------------------------------------------ friends (board 9)
+async def _circle(player: Player, session: AsyncSession) -> list[Player]:
+    """Me and my friends (at most friends.MAX_FRIENDS + 1), never a banned or hidden account of another."""
+    ids = await friends.friend_ids(session, player.id)
+    others = (await session.scalars(select(Player).where(Player.id.in_(ids), Player.banned.is_(False),
+                                                         Player.hidden_at.is_(None)))).all() if ids else []
+    return [player, *others]
+
+
+async def _friends_board(player: Player, period: str, session: AsyncSession, live) -> LeaderboardOut:
+    """The same three boards among friends only. Who has no result yet is listed last with rank 0 (the app dims him)."""
+    people = await _circle(player, session)
+    ids = [p.id for p in people]
+    scored: list[tuple[Player, int, int]] = []        # (player, value, stars), best first
+    if period == "daily":
+        c = _tonight()
+        if c is None:
+            raise HTTPException(404, "no_case")
+        q = (select(CaseProgress.player_id, CaseProgress.stars, CaseProgress.seconds).where(
+            CaseProgress.player_id.in_(ids), CaseProgress.case_id == c.id, CaseProgress.solved.is_(True),
+            CaseProgress.was_daily.is_(True), CaseProgress.ranked.is_(True)).order_by(*_DAILY_ORDER))
+        by = {p.id: p for p in people}
+        scored = [(by[i], int(secs), int(st)) for i, st, secs in (await session.execute(q)).all()]
+        title = f"پرونده‌ی امروز: {c.data['title']}"
+    elif period == "weekly":
+        ws = gameclock.week_of(content.now_local())
+        q = (select(CaseProgress.player_id, func.sum(CaseProgress.stars), func.count(CaseProgress.id),
+                    func.sum(CaseProgress.seconds))
+             .where(*weekboard.week_filters(ws), CaseProgress.player_id.in_(ids)).group_by(CaseProgress.player_id))
+        got = {i: (int(pts or 0), int(n), int(s or 0)) for i, pts, n, s in (await session.execute(q)).all()}
+        order = sorted((p for p in people if p.id in got), key=lambda p: (-got[p.id][0], -got[p.id][1], got[p.id][2], p.id))
+        scored = [(p, got[p.id][0], got[p.id][0]) for p in order]
+        title = "این هفته"
+    else:
+        order = sorted((p for p in people if p.stars_total > 0), key=lambda p: (-p.stars_total, -p.cases_solved, p.id))
+        scored = [(p, p.stars_total, p.stars_total) for p in order]
+        title = "همه‌ی زمان‌ها"
+    out = [_row(p, live, i + 1, v, me_id=player.id, stars=st) for i, (p, v, st) in enumerate(scored)]
+    listed = {p.id for p, _, _ in scored}
+    out += [_row(p, live, 0, 0, me_id=player.id) for p in sorted(people, key=lambda p: p.id) if p.id not in listed]
+    return LeaderboardOut(period=period, title=title, top=out, me=next((r for r in out if r.me), None), next_offset=None)
 
 
 # ------------------------------------------------------------------ daily
@@ -232,8 +279,16 @@ async def _streak_ranking(session: AsyncSession, live: streakrepair.LiveStreak) 
 
 @router.get("/leaderboard/streaks", response_model=StreakBoardOut)
 async def streak_board(limit: int = Query(30, ge=1, le=100), offset: int = Query(0, ge=0, le=MAX_OFFSET),
+                       scope: str = Query("all", pattern="^(all|friends)$"),
                        player: Player = Depends(current_player), session: AsyncSession = Depends(get_session)):
     live = streakrepair.LiveStreak()
+    if scope == "friends" and get_settings().friends_enabled:
+        found = [(live.of(pl), pl) for pl in await _circle(player, session)]
+        found.sort(key=lambda f: (-f[0], f[1].id))
+        rows = [_row(pl, live, i + 1 if n > 0 else 0, n, me_id=player.id) for i, (n, pl) in enumerate(found)]
+        mine = live.of(player)
+        return StreakBoardOut(top=rows, me=next((r for r in rows if r.me), None), my_best=max(int(player.best_streak or 0), mine),
+                              gap=None, next_offset=None)
     ranking = await _streak_ranking(session, live)
     top = [r.model_copy(update={"rank": offset + i + 1, "me": r.pid == player.id})
            for i, r in enumerate(ranking[offset:offset + limit])]

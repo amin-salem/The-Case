@@ -3,6 +3,7 @@
 from sqlalchemy import delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from . import friends
 from .models import Base, Player, ReferralPayout
 
 SMOKE_PREFIX = "smoke-"
@@ -24,6 +25,7 @@ async def purge_players(session: AsyncSession, ids: list[str]) -> int:
         col = table.c.get("player_id")
         if col is not None:
             await session.execute(delete(table).where(col.in_(ids)))
+    await friends.forget(session, ids)
     await session.execute(delete(ReferralPayout).where(or_(
         ReferralPayout.inviter_id.in_(ids), ReferralPayout.invitee_id.in_(ids))))
     res = await session.execute(delete(Player).where(Player.id.in_(ids)))

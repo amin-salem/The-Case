@@ -80,7 +80,7 @@ def _free_until(c: Case, p: CaseProgress | None, offers: welcome.Offers) -> int:
     """Unix seconds until which this case is free to open for the player (a promo window); 0 when it is not, or he already
     opened, solved or lost it (the card in the app only shows what he can still take)."""
     end = offers.promo.get(c.id)
-    if end is None or (p and (p.unlocked or p.solved or p.failed)):
+    if end is None or (p and (p.unlocked or p.gifted or p.solved or p.failed)):
         return 0
     return int(end.replace(tzinfo=timezone.utc).timestamp())
 
@@ -201,7 +201,7 @@ def _can_open(c: Case, p: CaseProgress | None, player: Player, today: Case | Non
             return True  # the weekend case is free for everyone while it is open
         # once it closed it is an archive case (higher price), unless bought, played to the end, or VIP
         return vip.full_archive(player) or bool(p and (p.unlocked or p.solved or p.failed))
-    return _is_today(c, today) or vip.full_archive(player) or bool(p and (p.unlocked or p.solved or p.failed))
+    return _is_today(c, today) or vip.full_archive(player) or bool(p and (p.unlocked or p.gifted or p.solved or p.failed))
 
 
 _solvers = TTLCache("solver_counts", ttl=30, max_size=2)

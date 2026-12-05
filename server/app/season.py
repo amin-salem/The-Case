@@ -126,7 +126,7 @@ async def claim(session: AsyncSession, player: Player, level: int, track: str, c
         c, p = await _case_of(session, player, case_id)
         lost = bool(p and p.failed and not p.solved)
         if kind == "case":
-            if p is not None and (p.unlocked or p.solved or p.failed):
+            if p is not None and (p.unlocked or p.gifted or p.solved or p.failed):
                 raise Refused(409, "already_open")
             if p is None:
                 p = CaseProgress(player_id=player.id, case_id=c.id)

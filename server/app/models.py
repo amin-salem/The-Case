@@ -151,6 +151,8 @@ class CaseProgress(Base):
     # 25 Oct 2026: stars given back once to an honest solve that the old strict anti-cheat had capped to 1 star
     # (POST /admin/anticheat-restore). Set in the same UPDATE ... WHERE stars_restored = false, so it can only happen once.
     stars_restored: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # opened by a friend's gift (app/gifts.py). Not `unlocked`: a gifted case played on its own night stays ranked
+    gifted: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
 
 class Purchase(Base):
@@ -584,3 +586,37 @@ class SeasonProgress(Base):
     season: Mapped[str] = mapped_column(String(16), primary_key=True)
     points: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class FriendLink(Base):
+    """«دوستان» (app/friends.py): player_id asked or befriended friend_id. A request is one row not accepted yet; a
+    friendship is two accepted rows. The primary key makes a doubled tap harmless."""
+
+    __tablename__ = "friend_links"
+    __table_args__ = (Index("ix_friend_links_friend", "friend_id", "accepted"),)
+
+    player_id: Mapped[str] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"), primary_key=True)
+    friend_id: Mapped[str] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"), primary_key=True)
+    accepted: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class Gift(Base):
+    """One paid «هدیه به دوست» (app/gifts.py). player_id is the sender. `code` is used once; (player_id, request_id) makes
+    a repeated purchase request pay once."""
+
+    __tablename__ = "gifts"
+    __table_args__ = (UniqueConstraint("code", name="uq_gift_code"),
+                      UniqueConstraint("player_id", "request_id", name="uq_gift_request"),
+                      Index("ix_gifts_sender", "player_id", "created_at"),
+                      Index("ix_gifts_receiver", "redeemed_by", "redeemed_at"))
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    player_id: Mapped[str] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"))
+    case_id: Mapped[str] = mapped_column(String(16))
+    code: Mapped[str] = mapped_column(String(12))
+    request_id: Mapped[str] = mapped_column(String(24))
+    price: Mapped[int] = mapped_column(Integer)
+    redeemed_by: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    redeemed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

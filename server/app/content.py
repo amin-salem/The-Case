@@ -737,8 +737,11 @@ def notify_plan(now: datetime | None = None, days: int = 10) -> list[dict]:
         else:
             head = f"«{title}» باز شد 🕵️"
             body = f"{c.data.get('location') or 'یه صحنه‌ی تازه'}؛ یه جنایت تازه منتظرته."
-        out.append({"kind": "nightly", "at": int(at.timestamp()), "head": head, "body": body,
-                    "late": f"«{title}» هنوز حل نشده؛ زنجیره‌ات منتظره."})
+        row = {"kind": "nightly", "at": int(at.timestamp()), "head": head, "body": body,
+               "late": f"«{title}» هنوز حل نشده؛ زنجیره‌ات منتظره."}
+        if get_settings().teasers_enabled and t.get("title") == title and t.get("teaser"):
+            row["teaser"] = t["teaser"]     # the 20:00 notification: one curious detail, never the answer
+        out.append(row)
     for c in weekly_cases():
         title = c.data.get("title", "")
         for n, ch in enumerate(c.data.get("chapters") or [], start=1):

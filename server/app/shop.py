@@ -76,7 +76,7 @@ async def unopened(session: AsyncSession, player_id: str) -> list:
     pool = [c for c in content.opened() if today is None or c.id != today.id]
     rows = (await session.scalars(select(CaseProgress).where(CaseProgress.player_id == player_id)
                                   .execution_options(populate_existing=True))).all()
-    used = {r.case_id for r in rows if r.unlocked or r.solved or r.failed}
+    used = {r.case_id for r in rows if r.unlocked or r.gifted or r.solved or r.failed}
     return [c for c in pool if c.id not in used]
 
 

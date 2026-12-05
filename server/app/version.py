@@ -29,7 +29,8 @@
 # server 1.109.0: new Toman offers, season pass «دفتر کارآگاه», ten-case VIP, API docs closed in production (2 Dec 2026)
 # server 1.109.1: diagnosis log for the investigation-depth report of ticks and accusations (3 Dec 2026)
 # server 1.110.0: monthly frames of the season pass, sold after their month (4 Dec 2026)
-VERSION = "1.110.0"
+# server 1.111.0: friends, gifts to a friend, comparison after a solve, the 20:00 teaser (5 Dec 2026)
+VERSION = "1.111.0"
 # server 1.82.0: weekend case w011 (20 Nov 2026)
 # server 1.81.0: «آخر هفته» tag on the weekly board (20 Nov 2026)
 # server 1.80.0: weekend case w010 (20 Nov 2026)

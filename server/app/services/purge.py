@@ -19,6 +19,7 @@ from sqlalchemy import and_, delete, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
+from .. import friends
 from .. import economy as eco
 from ..db import Base, lock_players
 from ..models import AdminLog, CaseComment, CaseProgress, Player, Purchase, utcnow
@@ -82,6 +83,7 @@ async def preview(session: AsyncSession, limit: int = MAX_BATCH) -> dict:
 
 async def delete_rows(session: AsyncSession, ids: list[str]) -> None:
     """Delete these player rows and everything that hangs on them (no commit; the caller holds the player locks)."""
+    await friends.forget(session, list(ids))
     for table in reversed(Base.metadata.sorted_tables):
         if table.name != "players" and "player_id" in table.c:
             await session.execute(delete(table).where(table.c.player_id.in_(ids)))
