@@ -1,3 +1,11 @@
+# server 1.111.0 + app 1.59.0+116: friends, gifts, 20:00 teaser (5 Dec 2026)
+
+- «هدیه به دوست»: after a solve (and as a shop row) a solved case can be given to a friend for its archive price; the friend opens it free with a one-use code.
+- «برترها»: a «همه / دوستان» filter under the three tabs, and an add-friend sheet (detective code `KD-…`, two-sided request and accept).
+- After a solve: your time among your friends' and «دعوت یه دوست به رقابت».
+- A 20:00 notification with one curious detail of tonight's case (hand written for c068–c110); the streak warning keeps that hour to itself.
+- Migration 0045 (additive). Switches `FRIENDS_ENABLED`, `GIFTS_ENABLED`, `TEASERS_ENABLED`.
+
 # server 1.110.0 + app 1.58.0+115: monthly frames of the season pass (4 Dec 2026)
 
 - Twelve painted frames, one per Persian month (`assets/frames/frame_month_MM.webp`, same ring, blank plate). The app writes the year (۱۴۰۵) on the plate with the real font, only when the frame is at least 72 px wide.

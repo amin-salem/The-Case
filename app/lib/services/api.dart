@@ -19,10 +19,12 @@ import 'archive_picks.dart';
 import 'case_clock.dart';
 import 'store_rating.dart';
 import 'claim_note_store.dart';
+import 'friends.dart';
 import 'offers.dart';
 import 'season.dart';
 import 'reminders.dart';
 
+export 'friends.dart';
 export 'offers.dart';
 export 'season.dart';
 
@@ -1147,17 +1149,78 @@ class Api extends ChangeNotifier {
       ? config['share_url'] as String
       : (config['update_url'] is String ? config['update_url'] as String : kShareLinkPlaceholder);
 
-  Future<Leaderboard> leaderboard(String period, {int? league, int offset = 0}) async =>
-      Leaderboard((await _call('GET', '/v1/leaderboard?period=$period${league != null ? '&league=$league' : ''}${offset > 0 ? '&offset=$offset' : ''}') as Map)
+  Future<Leaderboard> leaderboard(String period, {int? league, int offset = 0, bool friends = false}) async =>
+      Leaderboard((await _call('GET', '/v1/leaderboard?period=$period${league != null ? '&league=$league' : ''}${offset > 0 ? '&offset=$offset' : ''}${friends ? '&scope=friends' : ''}') as Map)
           .cast<String, dynamic>());
 
   /// The streak board under «همیشه» (live streaks only; the server already drops the dead ones).
-  Future<Leaderboard> streakBoard({int offset = 0}) async =>
-      Leaderboard.streaks((await _call('GET', '/v1/leaderboard/streaks${offset > 0 ? '?offset=$offset' : ''}') as Map).cast<String, dynamic>());
+  Future<Leaderboard> streakBoard({int offset = 0, bool friends = false}) async => Leaderboard.streaks((await _call(
+          'GET', '/v1/leaderboard/streaks${friends ? '?scope=friends' : offset > 0 ? '?offset=$offset' : ''}') as Map)
+      .cast<String, dynamic>());
 
   /// The player sheet of a board row.
   Future<PlayerCard> playerCard(String pid) async =>
       PlayerCard((await _call('GET', '/v1/players/${Uri.encodeComponent(pid)}/card') as Map).cast<String, dynamic>());
+
+  // ---------------------------------------------------------------- friends and gifts
+
+  /// The server has friends / gifts (and they are not switched off). False on an old server.
+  bool get friendsOn => _economy['friends'] == true;
+  bool get giftsOn => _economy['gifts'] == true;
+
+  /// My detective code and the requests waiting for my answer. Null when it cannot be read.
+  Future<FriendsState?> friendsState() async {
+    try {
+      return FriendsState((await _call('GET', '/v1/friends') as Map).cast<String, dynamic>());
+    } catch (e) {
+      debugPrint('friends: $e');
+      return null;
+    }
+  }
+
+  /// Returns (sent | accepted | already, the new state).
+  Future<(String, FriendsState)> askFriend(String code) async {
+    final j = (await _call('POST', '/v1/friends/request', body: {'code': code.trim()}) as Map).cast<String, dynamic>();
+    return ('${j['status']}', FriendsState(j));
+  }
+
+  Future<FriendsState> answerFriend(String pid, bool accept) async => FriendsState(
+      (await _call('POST', '/v1/friends/${Uri.encodeComponent(pid)}/${accept ? 'accept' : 'reject'}') as Map).cast<String, dynamic>());
+
+  /// Times of my friends on a case I solved; null when it cannot be read.
+  Future<List<CompareRow>?> compareFriends(String caseId) async {
+    try {
+      final j = await _call('GET', '/v1/friends/compare/${Uri.encodeComponent(caseId)}') as Map;
+      return [for (final r in (j['rows'] as List)) CompareRow((r as Map).cast<String, dynamic>())];
+    } catch (e) {
+      debugPrint('compare: $e');
+      return null;
+    }
+  }
+
+  /// What can be given away (null case id: the newest solve). Null when it cannot be read.
+  Future<GiftQuote?> giftQuote([String? caseId]) async {
+    try {
+      final j = await _call('GET', '/v1/gifts/quote${caseId == null ? '' : '?case_id=${Uri.encodeQueryComponent(caseId)}'}') as Map;
+      return GiftQuote(j.cast<String, dynamic>());
+    } catch (e) {
+      debugPrint('gift quote: $e');
+      return null;
+    }
+  }
+
+  /// Pays for a gift and returns its code. The same [requestId] never pays twice.
+  Future<String> buyGift(String caseId, String requestId, int price) async {
+    final j = await _call('POST', '/v1/gifts', body: {'case_id': caseId, 'request_id': requestId, 'expected_price': price}) as Map;
+    if (j['coins'] is int) _setCoins(j['coins'] as int);
+    return '${j['code']}';
+  }
+
+  /// A friend's gift code: returns (case id, title) of the case that is now open.
+  Future<(String, String)> redeemGift(String code) async {
+    final j = await _call('POST', '/v1/gifts/redeem', body: {'code': code.trim()}) as Map;
+    return ('${j['case_id']}', '${j['title']}');
+  }
 
   // ---------------------------------------------------------------- shop
 
@@ -1570,6 +1633,24 @@ class Api extends ChangeNotifier {
         'missions_not_done' => 'اول هر سه مأموریت امروز رو انجام بده',
         'already_claimed' => 'صندوقچه‌ی امروز رو باز کردی',
         'no_suspect' => genericText,
+        'no_detective' => 'کارآگاهی با این کد پیدا نشد',
+        'own_code' => 'این کد خودته',
+        'friend_limit' => 'فهرست دوستانت پر شده',
+        'request_limit' => 'درخواست‌های بی‌جواب زیادی داری؛ کمی صبر کن',
+        'friend_unavailable' => 'الان نمی‌شه برای این کارآگاه درخواست فرستاد',
+        'no_request' => 'این درخواست دیگه نیست',
+        'friends_disabled' => 'دوستان فعلاً بسته‌ست',
+        'gifts_disabled' => 'هدیه فعلاً بسته‌ست',
+        'gift_not_solved' => 'فقط پرونده‌ای رو می‌شه هدیه داد که خودت حل کردی',
+        'gift_new_account' => 'هدیه دادن برای حساب تازه سه روز بعد باز می‌شه؛ با شماره‌ی موبایل همین الان',
+        'gift_send_limit' => 'سهم هدیه‌ی امروزت تموم شد؛ فردا دوباره',
+        'gift_receive_limit' => 'این هفته هدیه‌های زیادی گرفتی؛ هفته‌ی بعد دوباره',
+        'no_gift' => 'این کد هدیه پیدا نشد',
+        'own_gift' => 'این هدیه رو خودت فرستادی',
+        'gift_used' => 'این هدیه قبلاً باز شده',
+        'gift_already_open' => 'این پرونده برات بازه؛ کد هدیه سالم می‌مونه',
+        'gift_same_phone' => 'هدیه باید روی گوشی یه کارآگاه دیگه باز بشه',
+        'price_changed' => 'قیمت عوض شده؛ دوباره امتحان کن',
         'not_today' => 'این معما مال امروز نیست؛ صفحه رو تازه کن',
         _ => genericText,
       };

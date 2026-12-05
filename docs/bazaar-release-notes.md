@@ -475,3 +475,19 @@ Build 114
 
 ## developer_note
 Build 115
+
+<!-- build: 116 -->
+## changelog_fa
+- هدیه به دوست: پرونده‌ای را که حل کرده‌ای برای دوستت باز کن
+- دوستان: با کد کارآگاهی دوست اضافه کن و در برترها فقط دوستانت را ببین
+- بعد از حل، زمانت را کنار دوستانت ببین
+- ساعت ۲۰ یک سرنخ کوتاه از پرونده‌ی امشب
+
+## changelog_en
+- Gift a case: open a case you have solved for a friend
+- Friends: add them with a detective code and see a friends-only leaderboard
+- After solving, see your time next to your friends'
+- A short hint of tonight's case at 8 pm
+
+## developer_note
+Build 116

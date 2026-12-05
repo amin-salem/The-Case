@@ -1,3 +1,12 @@
+## Friends, gifts, 20:00 teaser (5 Dec 2026, server 1.111.0, app build 116)
+
+- Switches (Liara environment, default on): `FRIENDS_ENABLED`, `GIFTS_ENABLED`, `TEASERS_ENABLED`. Off = the app hides the part; endpoints answer 503.
+- Migration 0045: `friend_links`, `gifts`, `case_progress.gifted`.
+- Friend code = the invite code with `KD-`. Limits: 50 friends, 20 requests waiting to be answered by others, 30 waiting for me.
+- Gift (`app/gifts.py`): price = archive price of the difficulty; only a case the sender solved; one waiting gift per sender and case (asking again is free); the same request id never pays twice. Anti-farm: sender account 72 hours old or secured, 5 sends a day, 5 receives a week, never on the same phone.
+- Rate limits `friend_request`, `gift`, `gift_redeem` (`services/ratelimit.py`).
+- Teasers: field `teaser` in `server/app/content/notify.json`. A new night needs its own line (a test fails otherwise): one detail, never the answer, no pressure.
+
 ## API docs closed in production (2 Dec 2026)
 
 - With `ENV=prod`, `/docs`, `/redoc` and `/openapi.json` answer 404. The code default is `dev`, so **Liara must have `ENV=prod`**. Check after a deploy: `https://gaamly.ir/openapi.json` must be 404.

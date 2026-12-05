@@ -10,6 +10,8 @@ import '../services/sound.dart';
 import '../theme.dart';
 import '../widgets/album_strip.dart';
 import '../widgets/character.dart';
+import '../widgets/compare_card.dart';
+import '../widgets/gift_card.dart';
 import '../widgets/engagement.dart';
 import '../widgets/first_guess.dart';
 import '../widgets/fx.dart';
@@ -127,6 +129,7 @@ class _ResultScreenState extends State<ResultScreen> {
               Center(child: StampIn(delay: const Duration(milliseconds: 700), child: Plaques(count: result.stars, size: 36))),
               const SizedBox(height: 10),
               FadeSlideIn(delay: const Duration(milliseconds: 1000), child: _rewards()),
+              if (result.story == null) CompareCard(caseId: caseData.id),
               ..._nextStep(),
               if (_album != null) ...[
                 const SizedBox(height: 10),
@@ -260,6 +263,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 child: RateCard(caseId: caseData.id, title: caseData.title, onInteraction: () => _manualRating = true),
               ),
             ],
+            if (solved && result.story == null) GiftCard(caseId: caseData.id, margin: const EdgeInsets.only(top: 14)),
             const SizedBox(height: 18),
             FadeSlideIn(
               delay: const Duration(milliseconds: 1500),

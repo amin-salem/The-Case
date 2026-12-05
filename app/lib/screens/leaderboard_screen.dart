@@ -11,16 +11,112 @@ import '../widgets/id_card.dart' show LeagueLook;
 import '../widgets/streak_flame.dart';
 import '../widgets/player_card_overlay.dart';
 import '../services/board_text.dart';
+import '../widgets/friends_sheet.dart';
+import '../widgets/mini_plaques.dart';
 
 const _bg = Color(0xFF0E0F11);
 const _panel = Color(0xFF17181B);
 const _line = Color(0x0DFFFFFF);
 const _gold = Color(0xFFF4CF73);
 
-class LeaderboardScreen extends StatelessWidget {
-  const LeaderboardScreen({super.key});
+class LeaderboardScreen extends StatefulWidget {
+  const LeaderboardScreen({super.key, this.initialFriends = false});
+  final bool initialFriends;
 
+  @override
+  State<LeaderboardScreen> createState() => _LeaderboardScreenState();
+}
+
+class _LeaderboardScreenState extends State<LeaderboardScreen> {
   static const _labels = ['پرونده‌ی امروز', 'این هفته', 'همیشه'];
+
+  late bool _friends = widget.initialFriends; // the «همه / دوستان» filter, the same on all three tabs
+  int _requests = 0; // friend requests waiting: the dot on the add button
+
+  @override
+  void initState() {
+    super.initState();
+    MainShell.tab.addListener(_onTab);
+    Api.i.addListener(_onApi);
+    _loadRequests();
+  }
+
+  @override
+  void dispose() {
+    MainShell.tab.removeListener(_onTab);
+    Api.i.removeListener(_onApi);
+    super.dispose();
+  }
+
+  bool _wasOn = Api.i.friendsOn;
+
+  void _onApi() {
+    if (_wasOn == Api.i.friendsOn || !mounted) return;
+    setState(() => _wasOn = Api.i.friendsOn);
+    _loadRequests();
+  }
+
+  void _onTab() {
+    if (MainShell.tab.value == MainShell.leaderboard) _loadRequests();
+  }
+
+  Future<void> _loadRequests() async {
+    if (!Api.i.friendsOn) return;
+    final s = await Api.i.friendsState();
+    if (mounted && s != null) setState(() => _requests = s.requests.length);
+  }
+
+  Future<void> _openFriends() async {
+    await showFriendsSheet(context);
+    if (!mounted) return;
+    await _loadRequests();
+  }
+
+  Widget _filterPill(String label, bool friends) {
+    final on = _friends == friends;
+    return Semantics(
+      selected: on,
+      button: true,
+      child: GestureDetector(
+        key: ValueKey(friends ? 'lb-friends' : 'lb-everyone'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _friends = friends),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 36),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          decoration: BoxDecoration(
+            color: on ? K.brass : Colors.transparent,
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: on ? K.brass : const Color(0xFF34363B)),
+          ),
+          child: Text(label, style: tBody(13, w: on ? FontWeight.w900 : FontWeight.w700, color: on ? K.night : K.textSoft)),
+        ),
+      ),
+    );
+  }
+
+  Widget _addButton() => Stack(children: [
+        IconButton(
+          key: const ValueKey('lb-add-friend'),
+          tooltip: _requests > 0 ? 'افزودن دوست، ${fa(_requests)} درخواست' : 'افزودن دوست',
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          style: IconButton.styleFrom(backgroundColor: const Color(0x0AFFFFFF), side: const BorderSide(color: Color(0x14FFFFFF))),
+          icon: const Icon(Icons.person_add_alt_1_outlined, color: K.text, size: 22),
+          onPressed: _openFriends,
+        ),
+        if (_requests > 0)
+          PositionedDirectional(
+            top: 6,
+            end: 6,
+            child: IgnorePointer(
+              child: Container(
+                  key: const ValueKey('lb-request-dot'),
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(color: K.brass, shape: BoxShape.circle, border: Border.all(color: _bg, width: 2))),
+            ),
+          ),
+      ]);
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +150,14 @@ class LeaderboardScreen extends StatelessWidget {
                     SizedBox(
                       height: 44,
                       child: Row(children: [
+                        if (Navigator.of(context).canPop()) ...[
+                          IconButton(
+                            tooltip: 'برگشت',
+                            icon: const Icon(Icons.arrow_back_rounded, color: K.text),
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
                         Expanded(child: Text('برترها', style: tBody(26, w: FontWeight.w900, color: K.text).copyWith(height: 1.2))),
                         // the long explanation lives behind this «i» (one tap opens, one tap closes)
                         IconButton(
@@ -64,6 +168,7 @@ class LeaderboardScreen extends StatelessWidget {
                           icon: const Icon(Icons.info_outline_rounded, color: Color(0xFFB9B5AA), size: 20),
                           onPressed: () => showBoardInfo(context, c.index, leagues: _knownLeagues),
                         ),
+                        if (Api.i.friendsOn) ...[const SizedBox(width: 8), _addButton()],
                       ]),
                     ),
                     const SizedBox(height: 14),
@@ -99,10 +204,18 @@ class LeaderboardScreen extends StatelessWidget {
                         ]),
                       ),
                     ),
+                    if (Api.i.friendsOn) ...[
+                      const SizedBox(height: 12),
+                      Row(children: [_filterPill('همه', false), const SizedBox(width: 8), _filterPill('دوستان', true)]),
+                    ],
                   ]),
                 );
               }),
-              const Expanded(child: TabBarView(children: [LeaderboardBoard('daily'), LeaderboardBoard('weekly'), LeaderboardBoard('all')])),
+              Expanded(
+                child: TabBarView(children: [
+                  for (final p in const ['daily', 'weekly', 'all']) LeaderboardBoard(p, key: ValueKey('board-$p-$_friends'), friends: _friends),
+                ]),
+              ),
             ]),
           ),
         ]),
@@ -177,8 +290,9 @@ Widget _infoBlock(String title, String body) => Padding(
     );
 
 class LeaderboardBoard extends StatefulWidget {
-  const LeaderboardBoard(this.period, {super.key});
+  const LeaderboardBoard(this.period, {super.key, this.friends = false});
   final String period;
+  final bool friends; // among friends only (board 9)
 
   @override
   State<LeaderboardBoard> createState() => _BoardState();
@@ -225,7 +339,9 @@ class _BoardState extends State<LeaderboardBoard> with AutomaticKeepAliveClientM
       });
     }
     try {
-      final lb = _streak && widget.period == 'all' ? await Api.i.streakBoard() : await Api.i.leaderboard(widget.period, league: _picked);
+      final lb = _streak && widget.period == 'all'
+          ? await Api.i.streakBoard(friends: widget.friends)
+          : await Api.i.leaderboard(widget.period, league: _picked, friends: widget.friends);
       if (!mounted || mine != _serial) return;
       if (widget.period == 'weekly' && lb.leagueInfos.isNotEmpty) _knownLeagues = lb.leagueInfos;
       setState(() {
@@ -295,6 +411,7 @@ class _BoardState extends State<LeaderboardBoard> with AutomaticKeepAliveClientM
       if (_error != null) return _errorView(_error!);
       return const Center(child: CircularProgressIndicator(color: K.brass));
     }
+    if (widget.friends) return _friendsView(lb);
     final weekly = widget.period == 'weekly';
     final all = [...lb.top, ..._extra];
     final podium = all.where((r) => r.rank >= 1 && r.rank <= 3).toList();
@@ -364,6 +481,55 @@ class _BoardState extends State<LeaderboardBoard> with AutomaticKeepAliveClientM
           child: SafeArea(top: false, child: _pinned(me, lb, leagues: weekly && lb.leagues.isNotEmpty)),
         ),
     ]);
+  }
+
+  /// Board 9: me and my friends as plain rows. Who has no result yet (rank 0) is dimmed, with «—».
+  Widget _friendsView(Leaderboard lb) => RefreshIndicator(
+        onRefresh: () => _load(),
+        color: K.brass,
+        child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 2, 16, 24), children: [
+          if (widget.period == 'all') ...[..._allHeader(lb), const SizedBox(height: 12)],
+          if (_loading)
+            const Padding(padding: EdgeInsets.symmetric(vertical: 28), child: Center(child: CircularProgressIndicator(color: K.brass)))
+          else if (_error != null)
+            SizedBox(height: 400, child: _errorView(_error!))
+          else
+            for (final r in lb.top) Padding(padding: const EdgeInsets.only(bottom: 8), child: _friendRow(r)),
+        ]),
+      );
+
+  Widget _friendRow(LeaderRow r) {
+    final done = r.rank > 0;
+    return Opacity(
+      opacity: done ? 1 : 0.55,
+      child: Material(
+        color: r.me ? const Color(0xFF2B2412) : K.night2,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          key: ValueKey('friend-row-${r.pid}'),
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => _openSheet(r),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(children: [
+              SizedBox(
+                width: 22,
+                child: Text(done ? fa(r.rank) : '', textAlign: TextAlign.center, style: tBody(14, w: FontWeight.w900, color: r.rank == 1 ? K.brass : K.textSoft)),
+              ),
+              const SizedBox(width: 10),
+              AvatarWithFrame(avatar: r.avatarId, frame: r.avatarFrame, size: 42),
+              const SizedBox(width: 10),
+              Expanded(child: Text(r.me ? 'تو' : r.nickname, maxLines: 1, overflow: TextOverflow.ellipsis, style: tBody(15, w: FontWeight.w900))),
+              if (done && _period == 'daily') ...[MiniPlaques(r.stars), const SizedBox(width: 10)],
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 48),
+                child: Text(done ? _value(r) : '—', textAlign: TextAlign.end, maxLines: 1, style: tBody(14, w: FontWeight.w900, color: done ? K.text : K.textSoft)),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
 
   /// Daily board: one card with the case's name and two small chips (how many solved, the middle time).

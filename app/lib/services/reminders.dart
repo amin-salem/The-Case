@@ -197,6 +197,28 @@ class Reminders extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  static const teaserTitle = 'پرونده‌ی امشب ساعت ۲۱';
+
+  /// The 20:00 teaser (board 12): one curious detail an hour before each coming case, as the server wrote it. On the
+  /// night the streak warning takes that hour there is no second notification.
+  static List<(int, DateTime, String)> teaserSlots(
+      {required DateTime nextCaseAt, required bool tonightSolved, required int streak, required List<Map<String, dynamic>> plan}) {
+    final out = <(int, DateTime, String)>[];
+    for (var d = 0; d < 7; d++) {
+      if (d == 0 && streak > 0 && !tonightSolved) continue;
+      final opens = nextCaseAt.add(Duration(days: d));
+      for (final e in plan) {
+        final teaser = e['teaser'];
+        if (e['kind'] != 'nightly' || teaser is! String || teaser.isEmpty) continue;
+        final at = DateTime.fromMillisecondsSinceEpoch((e['at'] as num).toInt() * 1000);
+        if (at.difference(opens).abs() >= const Duration(hours: 1)) continue;
+        out.add((700 + d, opens.subtract(const Duration(hours: 1)), teaser));
+        break;
+      }
+    }
+    return out;
+  }
+
   /// Plans the next week. Call it whenever the case list or the streak changes.
   /// [plan] is the server's list of what to announce (content-based texts); without it the texts are generic.
   Future<void> plan({
@@ -224,6 +246,9 @@ class Reminders extends ChangeNotifier with WidgetsBindingObserver {
         final e = nightlyAt(t);
         await _at(100 + d, t, (e?['head'] as String?) ?? 'پرونده‌ی امشب باز شد 🕵️',
             (e?['body'] as String?) ?? 'یه جنایت تازه منتظرته. ببین می‌تونی زودتر از بقیه حلش کنی؟');
+      }
+      for (final s in teaserSlots(nextCaseAt: nextCaseAt, tonightSolved: tonightSolved, streak: streak, plan: plan)) {
+        await _at(s.$1, s.$2, teaserTitle, s.$3);
       }
       // weekend case, its chapters and the story opening
       var extra = 0;

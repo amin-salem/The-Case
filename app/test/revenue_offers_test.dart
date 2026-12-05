@@ -7,6 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
 import 'package:the_case/screens/dialogs.dart';
+import 'package:the_case/screens/leaderboard_screen.dart';
+import 'package:the_case/widgets/friends_sheet.dart';
+import 'package:the_case/widgets/gift_card.dart';
 import 'package:the_case/screens/result_screen.dart';
 import 'package:the_case/models/models.dart';
 import 'package:the_case/widgets/vip_sheet.dart';
@@ -55,15 +58,41 @@ Map<String, dynamic> _pass() => {
       ],
     };
 
-Future<void> _seed() async {
+Map<String, dynamic>? _social(String path, String? scope) {
+  Map<String, dynamic> row(String pid, String name, int rank, int stars, int secs, {bool me = false}) =>
+      {'pid': pid, 'rank': rank, 'nickname': name, 'avatar': 0, 'value': secs, 'stars': stars, 'me': me};
+  if (path == '/v1/friends') {
+    return {'code': 'KD-7316', 'friends': 3, 'requests': [{'pid': 'm', 'nickname': 'مهسا', 'avatar_id': '', 'avatar_frame': ''}]};
+  }
+  if (path.startsWith('/v1/friends/compare/')) {
+    return {'rows': [
+      {'pid': 's', 'nickname': 'سارا', 'stars': 3, 'seconds': 475, 'me': false, 'behind': false},
+      {'pid': 'p', 'nickname': 'آرش', 'stars': 2, 'seconds': 580, 'me': true, 'behind': false},
+      {'pid': 'a', 'nickname': 'علی', 'stars': 3, 'seconds': 680, 'me': false, 'behind': true},
+    ]};
+  }
+  if (path == '/v1/gifts/quote') {
+    return {'case': {'id': 'c9', 'title': 'شیشه‌ی شکسته به سمت باغ', 'scene': 'office'}, 'price': 150, 'code': null, 'choices': <Object>[]};
+  }
+  if (path == '/v1/leaderboard' && scope == 'friends') {
+    return {'period': 'daily', 'title': 'پرونده‌ی امروز', 'top': [row('s', 'سارا', 1, 3, 475), row('p', 'آرش', 2, 2, 580, me: true), row('a', 'علی', 3, 3, 680), row('r', 'رضا', 0, 0, 0)], 'me': null};
+  }
+  return null;
+}
+
+Future<void> _seed({bool social = false}) async {
   await seedHome();
   Api.i.config = {
     'prices': _prices,
-    'economy': {'products': {'starter_pack': {'coins': 1000}, 'coins_small': {'coins': 400}, 'coins_medium': {'coins': 1300}, 'coins_large': {'coins': 3600}}},
+    'economy': {'products': {'starter_pack': {'coins': 1000}, 'coins_small': {'coins': 400}, 'coins_medium': {'coins': 1300}, 'coins_large': {'coins': 3600}}, if (social) 'friends': true, if (social) 'gifts': true},
   };
   Api.i.httpClient = MockClient((r) async {
     if (r.url.path == '/v1/shop/offers') return jsonResponse(_offers());
     if (r.url.path == '/v1/pass') return jsonResponse(_pass());
+    if (social) {
+      final s = _social(r.url.path, r.url.queryParameters['scope']);
+      if (s != null) return jsonResponse(s);
+    }
     return jsonResponse(r.url.path == '/v1/cases' ? casesBody() : r.url.path == '/v1/missions' ? missionsBody() : <String, dynamic>{});
   });
   addTearDown(() => Api.i.config = const {});
@@ -140,11 +169,17 @@ void _previewTests() {
         result: AccuseResult({'result': 'failed'}))),
     ('stuck', const Size(390, 200), () => Scaffold(body: Align(alignment: Alignment.bottomCenter, child: Padding(
         padding: const EdgeInsets.all(16), child: CaseActions(glow: true, onHelp: () {}, onAccuse: () {}, tools: const [('magnifier', 2), ('fingerprint', 1)]))))),
+    ('friends', const Size(390, 844), () => Builder(builder: (c) => Scaffold(body: TextButton(onPressed: () => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => const LeaderboardScreen(initialFriends: true))), child: const Text('go'))))),
+    ('addfriend', const Size(390, 844), () => Builder(builder: (c) => Scaffold(body: TextButton(onPressed: () => showFriendsSheet(c), child: const Text('go'))))),
+    ('compare', const Size(390, 1500), () => ResultScreen(
+        caseData: CaseData({'id': 'c9', 'title': 'شیشه‌ی شکسته به سمت باغ', 'scene': 'office', 'suspects': <Object>[], 'evidence': <Object>[]}),
+        result: AccuseResult({'result': 'solved', 'stars': 2, 'reward': 40, 'seconds': 580}))),
+    ('gift', const Size(390, 600), () => const GiftScreen()),
   ];
   for (final (name, size, build) in screens) {
     testWidgets('preview $name', (t) async {
       _phone(t, size);
-      await _seed();
+      await _seed(social: true);
       await t.pumpWidget(RepaintBoundary(key: _boundary, child: _app(build(), 1)));
       await _frames(t);
       if (find.text('go').evaluate().isNotEmpty) {

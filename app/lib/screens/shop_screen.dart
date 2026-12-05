@@ -8,6 +8,7 @@ import '../services/billing.dart';
 import '../services/shop_value.dart';
 import '../theme.dart';
 import '../widgets/season_card.dart';
+import '../widgets/gift_card.dart';
 import '../widgets/glyphs.dart';
 import '../widgets/kit_card.dart';
 import '../widgets/offline.dart';
@@ -147,6 +148,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     const SizedBox(height: 20),
                     ListenableBuilder(listenable: api, builder: (_, __) => _passBanner()),
                     ListenableBuilder(listenable: Listenable.merge([api, Billing.i]), builder: (_, __) => _vipHero()),
+                    ListenableBuilder(listenable: api, builder: (_, __) => _giftRow()),
                     ListenableBuilder(listenable: api, builder: (_, __) => _tools()),
                     if (api.adsEnabled) ...[
                       const SizedBox(height: 18),
@@ -497,6 +499,32 @@ class _ShopScreenState extends State<ShopScreen> {
                 style: tBody(12.5, color: K.brass, w: FontWeight.w700)),
           ],
         ]),
+      ),
+    );
+  }
+
+  /// «هدیه به دوست» (board 5, the last row).
+  Widget _giftRow() {
+    if (!Api.i.giftsOn) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 20),
+      child: Material(
+        color: K.night2,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          key: const ValueKey('shop-gift'),
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GiftScreen())),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(children: [
+              const GiftTile(size: 44, icon: 22),
+              const SizedBox(width: 12),
+              Expanded(child: Text('هدیه به دوست', style: tBody(15, w: FontWeight.w900))),
+              const Icon(Icons.chevron_right_rounded, color: K.textSoft, size: 22),
+            ]),
+          ),
+        ),
       ),
     );
   }
