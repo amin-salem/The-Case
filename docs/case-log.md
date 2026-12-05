@@ -629,3 +629,15 @@ Opus fixers applied the audit findings (key facts into cards, one meaning per wo
 - Plans: docs/reviews/c109-plan.md, c110-plan.md (all fix rounds listed there). Ideas said difficulty 5; written at 4 (Friday after a medium Thursday, and Saturday).
 - Name changes: سهرابان نیکزاد -> مسعود کرباسی, فرهادوش رامین -> هوشنگ نیکپور; مهشید آذرپیکر -> فریده آذرپیکر, خسرویار نادری -> شاهرخ کرمی.
 - Length: both about 18k characters, above the 15-17k hard target.
+
+### 2026-12-05 nightly (Sonnet coordinator, Opus writer): c111, c112 from batch 3 (ideas 29, 30)
+
+| case | publish | type | culprit | blind test |
+|---|---|---|---|---|
+| c111 «کف‌زدن برای بازنده» | 2027-01-17 | batch 3 idea #29, style S6, puzzle type 10, museum / art, difficulty 4, شکل شب: سندمحور | s2 آناهیتا شروین | five runs: 2-2.5, 3, 4, then 4 (97%); no single card or tool line decides; last small wording polish not retested |
+| c112 «پیش از رسیدن آب» | 2027-01-18 | batch 3 idea #30, style S7, puzzle type 11, warehouse / family, difficulty 4, شکل شب: ریزنشانه‌محور | s4 کیومرث جهان‌پور | five runs: 3, 3, 3, 3, then 4 (97%); no single card or tool line decides; last small fixes not retested |
+
+- Plans: docs/reviews/c111-plan.md, c112-plan.md (all fix rounds listed there). Ideas said difficulty 5; written at 4 (Sunday and Monday).
+- Title changed: «تشویق برای بازنده» -> «کف‌زدن برای بازنده» (too close to w010).
+- Name changes: سیمین‌دخت -> مهین‌دخت; فرزین -> نوشاد, شروین‌مهر -> هوتن, نیک‌روش -> خرسندی. Two brothers/sisters became cousins (different surnames).
+- Length: about 17.3k and 17.2k characters, slightly above the 15-17k target.

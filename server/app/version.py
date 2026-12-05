@@ -31,7 +31,8 @@
 # server 1.110.0: monthly frames of the season pass, sold after their month (4 Dec 2026)
 # server 1.111.0: friends, gifts to a friend, comparison after a solve, the 20:00 teaser (5 Dec 2026)
 # server 1.112.0: «کی کجا؟» nights 31-60 in ten new places with new names (5 Dec 2026)
-VERSION = "1.112.0"
+# server 1.113.0: nightly cases c111, c112 (5 Dec 2026)
+VERSION = "1.113.0"
 # server 1.82.0: weekend case w011 (20 Nov 2026)
 # server 1.81.0: «آخر هفته» tag on the weekly board (20 Nov 2026)
 # server 1.80.0: weekend case w010 (20 Nov 2026)

@@ -1,3 +1,8 @@
+# server 1.113.0: nightly cases c111, c112 (5 Dec 2026)
+
+- c111 «کف‌زدن برای بازنده» publishes 2027-01-17, c112 «پیش از رسیدن آب» publishes 2027-01-18 (batch 3 ideas 29, 30; both hard, difficulty 4), with notification teasers.
+- Server content only: no app change, no migration. Deploy from the Liara panel.
+
 # server 1.112.0 + app 1.60.0+117: «کی کجا؟» 60 nights (5 Dec 2026)
 
 - Nights 31-60 of all three levels (90 new puzzles) are written, in ten new places (Yazd, Sanandaj, Ahvaz, Rasht, Qeshm, Mashhad, Tehran, Urmia, Hamedan, Bushehr) with 18 new names; the first 30 nights are byte for byte as before. Day 31 is 29 Dec 2026 (with the start of 29 Nov), the last day with a puzzle is now day 60.

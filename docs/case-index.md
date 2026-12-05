@@ -4,7 +4,7 @@ Run `python3 server/tools/case_index.py` after adding or changing a case. One li
 puzzle type, culprit slot and portrait that the last cases did NOT use, and to find the next free slot. It carries no clue text
 and no solution. Names are in `docs/case-names.md`.
 
-Nightly cases: 110 (last: c110 published 2027-01-16). Weekend cases: 13 (last: w013 published 2026-12-24). Story chapters: 1.
+Nightly cases: 112 (last: c112 published 2027-01-18). Weekend cases: 13 (last: w013 published 2026-12-24). Story chapters: 1.
 
 ## Nightly
 
@@ -118,8 +118,10 @@ c105 | 2027-01-11 | 4 | theater | art | قالبی که در غبار گم شد 
 c106 | 2027-01-12 | 4 | villa_rain | family | پاکت مهرشده‌ی باران‌دخت | s1 رخساره صورتگر (صاحب‌خانه، دختر بزرگ خانواده) | f_old_countess | 5 | 9 | batch3 idea #24, style S5, puzzle type 3b, villa_rain / family, difficulty 4, شکل شب: سندم
 c107 | 2027-01-13 | 4 | train | travel | دفتر خاطره‌های واگن چهار | s5 جهان‌بخش فروزش (راهنمای تور، نویسنده‌ی خاطره‌ی شماره‌ی ۴) | m_neutral_46_reserve10 | 5 | 9 | batch 3 idea #25, style S4, puzzle type 1, train / travel, difficulty 4, شکل شب: بازجویی‌م
 c108 | 2027-01-14 | 3 | bazaar_night | crime | کیف دوخت‌خورده | s4 یزدان شهریاری (صاحب حجره‌ی پارچه) | m_neutral_57_reserve09 | 5 | 8 | batch 3 idea #26, style کلاسیک, puzzle type 9, bazaar_night / crime, difficulty 3, شکل شب:
-c109 | 2027-01-15 | 4 | lab | science | نامه‌ای که پست نشد | s1 بهمن آرا (صاحب کارگاه ابزار آرا؛ سال ۸۰ طراح کارگاه مهرابی (آن موقع ۲۸ ساله)) | m_neutral_53_reserve23 | 5 | 9 | -
-c110 | 2027-01-16 | 4 | hotel | medical | تخت رو به پنجره | s3 دارا شادمان (رابط بیمارستان با اقامتگاه همراهان) | m_neutral_53_reserve27 | 5 | 9 | -
+c109 | 2027-01-15 | 4 | lab | science | نامه‌ای که پست نشد | s1 بهمن آرا (صاحب کارگاه ابزار آرا؛ سال ۸۰ طراح کارگاه مهرابی (آن موقع ۲۸ ساله)) | m_neutral_53_reserve23 | 5 | 9 | batch 3 idea #27, style S1, puzzle type 2, lab / science, difficulty 4, شکل شب: غیبت‌محور
+c110 | 2027-01-16 | 4 | hotel | medical | تخت رو به پنجره | s3 دارا شادمان (رابط بیمارستان با اقامتگاه همراهان) | m_neutral_53_reserve27 | 5 | 9 | batch 3 idea #28, style S3, puzzle type 6, hotel / medical, difficulty 4, شکل شب: ترتیب‌مح
+c111 | 2027-01-17 | 4 | museum | art | کف‌زدن برای بازنده | s2 آناهیتا شروین (حامی مالی سالانه، مدیر کاشی آذین) | f_neutral_41_reserve11 | 5 | 8 | batch 3 idea #29, style S6, puzzle type 10, museum / art, difficulty 4, شکل شب: سندمحور
+c112 | 2027-01-18 | 4 | warehouse | family | پیش از رسیدن آب | s4 کیومرث جهان‌پور (مباشر و تعمیرکار باغ) | m_mid_fixer | 5 | 10 | batch 3 idea #30, style S7, puzzle type 11, warehouse / family, difficulty 4, شکل شب: ریزن
 
 ## Weekend
 
@@ -145,20 +147,20 @@ s01ch01 | هفت‌ستاره | bazaar_night | family
 
 ## Last ten nightly cases (a new case differs from all of these)
 
-- c101: scene desert, category business, culprit slot s2, type: batch3 idea #19, style S7, puzzle type 15, desert / business, difficulty 3, شکل شب: بازجوی
-- c102: scene office, category crime, culprit slot s5, type: batch3 idea #20, style S2, puzzle type 16, office / crime, difficulty 4, شکل شب: شیءمحور
 - c103: scene desert, category science, culprit slot s3, type: batch3 idea #21, style S3, puzzle type 13, desert / science, difficulty 4, شکل شب: غیبت‌مح
 - c104: scene hospital, category medical, culprit slot s4, type: batch3 idea #22, style S6, puzzle type 5, hospital / medical, difficulty 4, شکل شب: ترتیب‌
 - c105: scene theater, category art, culprit slot s2, type: batch3 idea #23, style S7, puzzle type 14, theater / art, difficulty 4, شکل شب: ریزنشانه‌م
 - c106: scene villa_rain, category family, culprit slot s1, type: batch3 idea #24, style S5, puzzle type 3b, villa_rain / family, difficulty 4, شکل شب: سندم
 - c107: scene train, category travel, culprit slot s5, type: batch 3 idea #25, style S4, puzzle type 1, train / travel, difficulty 4, شکل شب: بازجویی‌م
 - c108: scene bazaar_night, category crime, culprit slot s4, type: batch 3 idea #26, style کلاسیک, puzzle type 9, bazaar_night / crime, difficulty 3, شکل شب:
-- c109: scene lab, category science, culprit slot s1, type: -
-- c110: scene hotel, category medical, culprit slot s3, type: -
+- c109: scene lab, category science, culprit slot s1, type: batch 3 idea #27, style S1, puzzle type 2, lab / science, difficulty 4, شکل شب: غیبت‌محور
+- c110: scene hotel, category medical, culprit slot s3, type: batch 3 idea #28, style S3, puzzle type 6, hotel / medical, difficulty 4, شکل شب: ترتیب‌مح
+- c111: scene museum, category art, culprit slot s2, type: batch 3 idea #29, style S6, puzzle type 10, museum / art, difficulty 4, شکل شب: سندمحور
+- c112: scene warehouse, category family, culprit slot s4, type: batch 3 idea #30, style S7, puzzle type 11, warehouse / family, difficulty 4, شکل شب: ریزن
 
 ## Counts
 
-scenes: airport 5, bazaar_night 6, desert 6, harbor 7, hospital 7, hotel 6, kitchen 5, lab 8, library 7, museum 6, office 7, school 6, snow_lodge 6, subway 4, theater 7, tower 5, train 5, villa_rain 8, warehouse 5, wedding 7
-categories: art 20, business 18, crime 18, family 16, medical 15, science 17, travel 19
-culprit slots (nightly): s1 22, s2 22, s3 23, s4 21, s5 22
-difficulty (nightly): 2 2, 3 7, 4 61, 5 40
+scenes: airport 5, bazaar_night 6, desert 6, harbor 7, hospital 7, hotel 6, kitchen 5, lab 8, library 7, museum 7, office 7, school 6, snow_lodge 6, subway 4, theater 7, tower 5, train 5, villa_rain 8, warehouse 6, wedding 7
+categories: art 21, business 18, crime 18, family 17, medical 15, science 17, travel 19
+culprit slots (nightly): s1 22, s2 23, s3 23, s4 22, s5 22
+difficulty (nightly): 2 2, 3 7, 4 63, 5 40
