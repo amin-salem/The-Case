@@ -635,7 +635,9 @@ void shot(
       try {
         // unmount and let every delayed future / timer run out, so no timer outlives the test
         await tester.pumpWidget(const SizedBox());
+        _offline = false; // the retry timer of an offline shot ends itself on its next try
         await tester.pump(const Duration(seconds: 30));
+        await tester.pump(const Duration(seconds: 1));
       } catch (e) {
         _warnings.add('cleanup: ${_firstLine(e)}');
       }
@@ -1001,11 +1003,11 @@ void main() {
       };
   shot('case_story', () => const CaseScreen(caseId: 'c027'), before: midCase, wait: const Duration(milliseconds: 1200));
   shot('case_evidence', () => const CaseScreen(caseId: 'c027'),
-      before: midCase, then: (t) => _tap(t, find.byType(Tab).at(1)));
+      before: midCase, then: (t) => _tap(t, find.byKey(const ValueKey('case-tab-1'))));
   shot('case_evidence_full', () => const CaseScreen(caseId: 'c027'),
-      size: const Size(390, 1900), before: midCase, then: (t) => _tap(t, find.byType(Tab).at(1)));
+      size: const Size(390, 1900), before: midCase, then: (t) => _tap(t, find.byKey(const ValueKey('case-tab-1'))));
   shot('case_evidence_360_large', () => const CaseScreen(caseId: 'c027'),
-      size: const Size(360, 780), textScale: 1.3, before: midCase, then: (t) => _tap(t, find.byType(Tab).at(1)));
+      size: const Size(360, 780), textScale: 1.3, before: midCase, then: (t) => _tap(t, find.byKey(const ValueKey('case-tab-1'))));
   // the first-case tutorial (a brand-new player, the flag not set yet)
   void newPlayer() {
     midCase();
@@ -1024,7 +1026,7 @@ void main() {
   shot('tutorial_360_large', () => const CaseScreen(caseId: 'c027'),
       size: const Size(360, 780), textScale: 1.3, before: newPlayer, wait: const Duration(milliseconds: 1600));
   shot('case_suspects', () => const CaseScreen(caseId: 'c027'),
-      before: midCase, then: (t) => _tap(t, find.byType(Tab).at(2), wait: const Duration(milliseconds: 1200)));
+      before: midCase, then: (t) => _tap(t, find.byKey(const ValueKey('case-tab-2')), wait: const Duration(milliseconds: 1200)));
   shot('case_hint_confirm', () => const CaseScreen(caseId: 'c027'),
       before: midCase, then: (t) => _tap(t, find.byIcon(Icons.lightbulb_rounded)));
   shot('case_hint', () => const CaseScreen(caseId: 'c027'), before: midCase, then: (t) async {
@@ -1036,7 +1038,7 @@ void main() {
   shot('case_solved_full', () => const CaseScreen(caseId: 'c005'),
       size: const Size(390, 1900), before: solvedCase, wait: const Duration(milliseconds: 1200));
   shot('case_solved_suspects', () => const CaseScreen(caseId: 'c005'),
-      before: solvedCase, then: (t) => _tap(t, find.byType(Tab).at(2), wait: const Duration(milliseconds: 1200)));
+      before: solvedCase, then: (t) => _tap(t, find.byKey(const ValueKey('case-tab-2')), wait: const Duration(milliseconds: 1200)));
 
   // interrogation
   Suspect suspect(int i) {
@@ -1048,7 +1050,7 @@ void main() {
       wait: const Duration(milliseconds: 1800));
   shot('portrait_case_suspects', () => const CaseScreen(caseId: 'c008'),
       before: () => _progress['c008'] = {..._freshProgress(), 'attempts': 1, 'attempts_left': 2},
-      then: (t) => _tap(t, find.byType(Tab).at(2), wait: const Duration(milliseconds: 1500)));
+      then: (t) => _tap(t, find.byKey(const ValueKey('case-tab-2')), wait: const Duration(milliseconds: 1500)));
   shot('suspect_sheet', () => _Host(open: (c) => showSuspect(c, suspect(0), SuspectMark.none), background: _sceneBackground('harbor')),
       wait: const Duration(milliseconds: 1800));
   shot('suspect_sheet_question',
