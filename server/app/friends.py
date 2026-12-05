@@ -77,6 +77,13 @@ async def _room(session, *ids: str) -> None:
             raise Refused(409, "friend_limit" if pid == ids[0] else "friend_unavailable")
 
 
+async def _lock_pair(session: AsyncSession, me_id: str, other_id: str) -> dict:
+    """The caller already holds its own row (current_player). Let it go first and take both in one ordered step:
+    two detectives asking each other at once would otherwise wait on each other for ever (PostgreSQL deadlock)."""
+    await session.commit()
+    return await lock_players(session, [me_id, other_id])
+
+
 async def request(session: AsyncSession, me: Player, text: str) -> str:
     """«درخواست»: sent | accepted (the other side had already asked) | already. Commits."""
     code = parse_code(text)
@@ -85,8 +92,8 @@ async def request(session: AsyncSession, me: Player, text: str) -> str:
         raise Refused(404, "no_detective")
     if other_id == me.id:
         raise Refused(422, "own_code")
-    locked = await lock_players(session, [me.id, other_id])
-    if not _reachable(locked.get(other_id)):
+    locked = await _lock_pair(session, me.id, other_id)
+    if me.id not in locked or not _reachable(locked.get(other_id)):
         raise Refused(404, "no_detective")
     mine, theirs = await _link(session, me.id, other_id), await _link(session, other_id, me.id)
     if mine is not None and mine.accepted:
@@ -114,7 +121,7 @@ async def answer(session: AsyncSession, me: Player, other_id: str, yes: bool) ->
     """«قبول» or ✕ on a request that was sent TO me. Answering twice is harmless. Commits."""
     if other_id == me.id or len(other_id) > 32:
         raise Refused(404, "no_request")
-    await lock_players(session, [me.id, other_id])
+    await _lock_pair(session, me.id, other_id)
     theirs = await _link(session, other_id, me.id)
     if theirs is None:
         raise Refused(404, "no_request")
