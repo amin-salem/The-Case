@@ -1,0 +1,346 @@
+Flutter 3.47.9 • channel stable • https://github.com/flutter/flutter.git
+Framework • revision c197ca5199 (5 weeks ago) • 2026-10-29 10:10:20 -0400
+Engine • hash 9e025265bef30b838c0c1b68cad19decf97048f2 (revision 89c39edfdf) (1 months ago) • 2026-10-27 19:51:20.000Z
+Tools • Dart 3.13.7 • DevTools 2.60.0
+00:00 +0: loading /home/runner/work/The-Case/The-Case/app/test/revenue_offers_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: preview shop
+00:01 +1: preview pass
+00:01 +2: preview vip
+00:02 +3: preview low
+00:02 +4: preview failed
+00:02 +5: preview stuck
+00:02 +6: preview friends
+00:03 +7: preview addfriend
+00:03 +8: preview compare
+00:04 +9: preview gift
+00:04 +10: preview home
+00:05 +11: (tearDownAll)
+00:05 +11: All tests passed!
+00:00 +0: loading /home/runner/work/The-Case/The-Case/app/test/screenshots/screens_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: start_loading
+00:00 +0: (setUpAll)
+report client: ApiException(404, not_found)
+Shell: screens: OK    start_loading
+00:01 +1: start_offline
+Api: server not reachable: SocketException: Failed host lookup: gaamly.ir
+Api error: SocketException: Failed host lookup: gaamly.ir
+Api: server not reachable: SocketException: Failed host lookup: gaamly.ir
+Api error: SocketException: Failed host lookup: gaamly.ir
+Shell: screens: OK    start_offline
+00:01 +2: home
+shop offers: ApiException(404, not_found)
+season pass: ApiException(404, not_found)
+kikoja: ApiException(404, not_found)
+Shell: screens: OK    home
+00:02 +3: shell_home
+shop offers: ApiException(404, not_found)
+season pass: ApiException(404, not_found)
+kikoja: ApiException(404, not_found)
+Shell: screens: OK    shell_home
+00:03 +4: shell_weekend
+shop offers: ApiException(404, not_found)
+season pass: ApiException(404, not_found)
+kikoja: ApiException(404, not_found)
+track weekend_tab_open: ApiException(404, not_found)
+Shell: screens: OK    shell_weekend
+00:03 +5: shell_story
+shop offers: ApiException(404, not_found)
+season pass: ApiException(404, not_found)
+kikoja: ApiException(404, not_found)
+Shell: screens: OK    shell_story
+00:04 +6: shell_story_map
+shop offers: ApiException(404, not_found)
+season pass: ApiException(404, not_found)
+kikoja: ApiException(404, not_found)
+Shell: screens: OK    shell_story_map
+00:04 +7: story_chapter_intro
+Shell: screens: OK    story_chapter_intro
+00:05 +8: story_chapter_result
+album: ApiException(404, not_found)
+Shell: screens: OK    story_chapter_result
+00:06 +9: shell_profile
+shop offers: ApiException(404, not_found)
+season pass: ApiException(404, not_found)
+kikoja: ApiException(404, not_found)
+referral status: ApiException(404, not_found)
+Shell: screens: OK    shell_profile
+00:06 +10: home_full
+shop offers: ApiException(404, not_found)
+season pass: ApiException(404, not_found)
+kikoja: ApiException(404, not_found)
+Shell: screens: OK    home_full
+00:07 +11: home_today_solved
+shop offers: ApiException(404, not_found)
+season pass: ApiException(404, not_found)
+kikoja: ApiException(404, not_found)
+Shell: screens: OK    home_today_solved
+00:07 +12: home_streak_sheet
+shop offers: ApiException(404, not_found)
+season pass: ApiException(404, not_found)
+kikoja: ApiException(404, not_found)
+Shell: screens: OK    home_streak_sheet
+00:08 +13: home_360
+shop offers: ApiException(404, not_found)
+season pass: ApiException(404, not_found)
+kikoja: ApiException(404, not_found)
+Shell: screens: OK    home_360
+00:08 +14: home_360_large
+shop offers: ApiException(404, not_found)
+season pass: ApiException(404, not_found)
+kikoja: ApiException(404, not_found)
+Shell: screens: OK    home_360_large
+00:08 +15: archive
+kikoja: ApiException(404, not_found)
+Shell: screens: OK    archive
+00:09 +16: archive_unsolved
+kikoja: ApiException(404, not_found)
+Shell: screens: OK    archive_unsolved
+00:10 +17: archive_360_large
+kikoja: ApiException(404, not_found)
+Shell: screens: OK    archive_360_large
+00:10 +18: home_login_calendar
+shop offers: ApiException(404, not_found)
+season pass: ApiException(404, not_found)
+kikoja: ApiException(404, not_found)
+Shell: screens: OK    home_login_calendar
+00:10 +19: login_calendar_day7
+Shell: screens: OK    login_calendar_day7
+00:10 +20: case_intro
+Shell: screens: OK    case_intro
+00:11 +21: case_story
+Shell: screens: OK    case_story
+00:11 +22: case_evidence
+Shell: screens: OK    case_evidence
+00:12 +23: case_evidence_full
+Shell: screens: OK    case_evidence_full
+00:12 +24: case_evidence_360_large
+Shell: screens: OK    case_evidence_360_large
+00:13 +25: tutorial_step1
+Shell: screens: OK    tutorial_step1
+00:13 +26: tutorial_step2
+Shell: screens: OK    tutorial_step2
+00:13 +27: tutorial_step3
+Shell: screens: OK    tutorial_step3
+00:14 +28: tutorial_360_large
+Shell: screens: OK    tutorial_360_large
+00:14 +29: case_suspects
+Shell: screens: OK    case_suspects
+00:14 +30: case_hint_confirm
+Shell: screens: OK    case_hint_confirm
+00:14 +31: case_hint
+Shell: screens: OK    case_hint
+00:14 +32: case_solved
+Shell: screens: OK    case_solved
+00:15 +33: case_solved_full
+Shell: screens: OK    case_solved_full
+00:15 +34: case_solved_suspects
+Shell: screens: OK    case_solved_suspects
+00:16 +35: portrait_sheet
+Shell: screens: OK    portrait_sheet
+00:16 +36: portrait_case_suspects
+track help_nudge_shown: ApiException(404, not_found)
+Shell: screens: OK    portrait_case_suspects
+00:16 +37: suspect_sheet
+Shell: screens: OK    suspect_sheet
+00:16 +38: suspect_sheet_question
+Shell: screens: OK    suspect_sheet_question
+00:17 +39: accuse_step1
+Shell: screens: OK    accuse_step1
+00:17 +40: accuse_step1_picked
+Shell: screens: OK    accuse_step1_picked
+00:17 +41: accuse_step2
+Shell: screens: OK    accuse_step2
+00:18 +42: accuse_ready
+Shell: screens: OK    accuse_ready
+00:18 +43: accuse_wrong
+Shell: screens: OK    accuse_wrong
+00:18 +44: accuse_360_large
+Shell: screens: OK    accuse_360_large
+00:19 +45: weekly_story
+Shell: screens: OK    weekly_story
+00:19 +46: weekly_accuse_motive
+Shell: screens: OK    weekly_accuse_motive
+00:19 +47: achievements
+Shell: screens: OK    achievements
+00:20 +48: missions_done
+Shell: screens: OK    missions_done
+00:20 +49: chest
+Shell: screens: OK    chest
+00:20 +50: riddles
+Shell: screens: OK    riddles
+00:21 +51: riddle_play
+Shell: screens: OK    riddle_play
+00:21 +52: riddle_answered
+Shell: screens: OK    riddle_answered
+00:21 +53: result_solved
+album: ApiException(404, not_found)
+Shell: screens: OK    result_solved
+00:22 +54: result_solved_full
+album: ApiException(404, not_found)
+Shell: screens: OK    result_solved_full
+00:22 +55: result_failed
+Shell: screens: OK    result_failed
+00:22 +56: result_failed_full
+Shell: screens: OK    result_failed_full
+00:23 +57: result_solved_more
+album: ApiException(404, not_found)
+Shell: screens: OK    result_solved_more
+00:24 +58: result_360_large
+album: ApiException(404, not_found)
+Shell: screens: OK    result_360_large
+00:24 +59: scenes_grid
+Shell: screens: OK    scenes_grid
+00:25 +60: scenes_large_1
+Shell: screens: OK    scenes_large_1
+00:26 +61: scenes_large_2
+Shell: screens: OK    scenes_large_2
+00:28 +62: suspects_sheet
+Shell: screens: OK    suspects_sheet
+00:29 +63: suspect_moods
+Shell: screens: OK    suspect_moods
+00:29 +64: engagement_widgets
+Shell: screens: OK    engagement_widgets
+00:29 +65: need_coins
+shop offers: ApiException(404, not_found)
+Shell: screens: OK    need_coins
+00:29 +66: streak_insurance_confirm
+Shell: screens: OK    streak_insurance_confirm
+00:29 +67: shop
+shop offers: ApiException(404, not_found)
+season pass: ApiException(404, not_found)
+Shell: screens: OK    shop
+00:30 +68: shop_full
+shop offers: ApiException(404, not_found)
+season pass: ApiException(404, not_found)
+Shell: screens: OK    shop_full
+00:30 +69: shop_360_large
+shop offers: ApiException(404, not_found)
+season pass: ApiException(404, not_found)
+Shell: screens: OK    shop_360_large
+00:30 +70: profile_guest
+referral status: ApiException(404, not_found)
+Shell: screens: OK    profile_guest
+00:31 +71: profile_secured
+referral status: ApiException(404, not_found)
+Shell: screens: OK    profile_secured
+00:31 +72: profile_rank_sheet
+referral status: ApiException(404, not_found)
+Shell: screens: OK    profile_rank_sheet
+00:32 +73: profile_invite_code_sheet
+Shell: screens: OK    profile_invite_code_sheet
+00:32 +74: settings_guest
+Shell: screens: OK    settings_guest
+00:32 +75: settings_secured
+Shell: screens: OK    settings_secured
+00:32 +76: settings_font_sheet
+Shell: screens: OK    settings_font_sheet
+00:32 +77: account_secure_sheet
+Shell: screens: OK    account_secure_sheet
+00:33 +78: account_password_sheet
+Shell: screens: OK    account_password_sheet
+00:33 +79: account_login_sheet_email
+Shell: screens: OK    account_login_sheet_email
+00:33 +80: account_login_sheet_code
+Shell: screens: OK    account_login_sheet_code
+00:33 +81: leaderboard
+Shell: screens: OK    leaderboard
+00:34 +82: leaderboard_weekly
+Shell: screens: OK    leaderboard_weekly
+00:34 +83: leaderboard_360_large
+Shell: screens: OK    leaderboard_360_large
+00:34 +84: inbox
+Shell: screens: OK    inbox
+00:34 +85: (tearDownAll)
+Shell: 
+Shell: ===== screenshots: 85 ok, 0 failed
+Shell: OK    start_loading
+Shell: OK    start_offline
+Shell: OK    home
+Shell: OK    shell_home
+Shell: OK    shell_weekend
+Shell: OK    shell_story
+Shell:         warning: nothing to tap: Found 0 widgets with text "داستان": []
+Shell: OK    shell_story_map
+Shell:         warning: nothing to tap: Found 0 widgets with text "داستان": []
+Shell: OK    story_chapter_intro
+Shell: OK    story_chapter_result
+Shell: OK    shell_profile
+Shell: OK    home_full
+Shell: OK    home_today_solved
+Shell: OK    home_streak_sheet
+Shell: OK    home_360
+Shell: OK    home_360_large
+Shell: OK    archive
+Shell: OK    archive_unsolved
+Shell: OK    archive_360_large
+Shell: OK    home_login_calendar
+Shell: OK    login_calendar_day7
+Shell: OK    case_intro
+Shell: OK    case_story
+Shell: OK    case_evidence
+Shell: OK    case_evidence_full
+Shell: OK    case_evidence_360_large
+Shell: OK    tutorial_step1
+Shell: OK    tutorial_step2
+Shell: OK    tutorial_step3
+Shell: OK    tutorial_360_large
+Shell: OK    case_suspects
+Shell: OK    case_hint_confirm
+Shell: OK    case_hint
+Shell:         warning: nothing to tap: Found 0 widgets with type "FilledButton": []
+Shell: OK    case_solved
+Shell: OK    case_solved_full
+Shell: OK    case_solved_suspects
+Shell: OK    portrait_sheet
+Shell: OK    portrait_case_suspects
+Shell: OK    suspect_sheet
+Shell: OK    suspect_sheet_question
+Shell: OK    accuse_step1
+Shell: OK    accuse_step1_picked
+Shell: OK    accuse_step2
+Shell: OK    accuse_ready
+Shell: OK    accuse_wrong
+Shell: OK    accuse_360_large
+Shell: OK    weekly_story
+Shell: OK    weekly_accuse_motive
+Shell: OK    achievements
+Shell: OK    missions_done
+Shell: OK    chest
+Shell: OK    riddles
+Shell: OK    riddle_play
+Shell: OK    riddle_answered
+Shell: OK    result_solved
+Shell: OK    result_solved_full
+Shell: OK    result_failed
+Shell: OK    result_failed_full
+Shell: OK    result_solved_more
+Shell: OK    result_360_large
+Shell: OK    scenes_grid
+Shell: OK    scenes_large_1
+Shell: OK    scenes_large_2
+Shell: OK    suspects_sheet
+Shell: OK    suspect_moods
+Shell: OK    engagement_widgets
+Shell: OK    need_coins
+Shell: OK    streak_insurance_confirm
+Shell: OK    shop
+Shell: OK    shop_full
+Shell: OK    shop_360_large
+Shell: OK    profile_guest
+Shell: OK    profile_secured
+Shell: OK    profile_rank_sheet
+Shell: OK    profile_invite_code_sheet
+Shell: OK    settings_guest
+Shell: OK    settings_secured
+Shell: OK    settings_font_sheet
+Shell: OK    account_secure_sheet
+Shell: OK    account_password_sheet
+Shell: OK    account_login_sheet_email
+Shell: OK    account_login_sheet_code
+Shell: OK    leaderboard
+Shell: OK    leaderboard_weekly
+Shell: OK    leaderboard_360_large
+Shell: OK    inbox
+00:34 +85: All tests passed!
