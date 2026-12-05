@@ -135,9 +135,9 @@ def true_of(s, paths):
 
 
 def test_every_pooled_puzzle_has_one_thief_and_one_lie():
-    for pool, suffix in ((kikoja.pool(), "n"), (kikoja.classic_pool(), "")):     # 30 nights per level, in this order
+    for pool, suffix, nights in ((kikoja.pool(), "n", 60), (kikoja.classic_pool(), "", 30)):     # 60 modern / 30 classic nights per level, in this order
         assert {lv: [p['id'] for p in pool if p['level'] == lv] for lv in kikoja.LEVELS} == {
-            lv: [f"{lv[0]}{i:03d}" + (suffix if i > 6 else "") for i in range(1, 31)] for lv in kikoja.LEVELS}
+            lv: [f"{lv[0]}{i:03d}" + (suffix if i > 6 else "") for i in range(1, nights + 1)] for lv in kikoja.LEVELS}
         assert len({p['title'] for p in pool}) == len(pool)
         assert len({p['id'] for p in pool}) == len(pool)
     for pz in [*kikoja.pool(), *kikoja.classic_pool()]:
@@ -432,11 +432,14 @@ def test_quality_of_the_later_nights():
             assert 0 <= a["hints"]["time"] < p["T"], p["id"]
 
 
-def test_the_last_night_is_day_thirty():
+def test_the_classic_pool_ends_on_day_thirty_and_the_modern_one_on_day_sixty():
     for lv in kikoja.LEVELS:
         assert kikoja.puzzle_on(lv, date(2026, 12, 28))["id"] == f"{lv[0]}030n"
         assert kikoja.puzzle_on(lv, date(2026, 12, 28), modern=False)["id"] == f"{lv[0]}030"
-        assert kikoja.puzzle_on(lv, date(2026, 12, 29)) is None
+        assert kikoja.puzzle_on(lv, date(2026, 12, 29), modern=False) is None
+        assert kikoja.puzzle_on(lv, date(2026, 12, 29), pv=2) is None and kikoja.puzzle_on(lv, date(2026, 12, 29))["id"] == f"{lv[0]}031n"
+        assert kikoja.puzzle_on(lv, date(2027, 1, 27))["id"] == f"{lv[0]}060n"
+        assert kikoja.puzzle_on(lv, date(2027, 1, 28)) is None
 
 
 def test_every_accepted_proof_is_sound_and_leaks_nothing_wrong():
@@ -626,7 +629,7 @@ async def test_witness_is_required_when_the_contradiction_alone_does_not_clear_t
     await configure(client)
     t = await make_tester(client, "kk-wit-1")
     pz = next(p for p in kikoja.level_pool("easy") if any(w for w in p["answer"]["cons"].values()))
-    monkeypatch.setattr(kikoja, "today_puzzle", lambda level="easy", back=0, modern=True: pz)
+    monkeypatch.setattr(kikoja, "today_puzzle", lambda level="easy", back=0, modern=True, pv=3: pz)
     a = pz["answer"]
     con = next((c for c, w in a["cons"].items() if w), None)
     base = {"who": a["thief"], "lie": a["lie"], "con": con}

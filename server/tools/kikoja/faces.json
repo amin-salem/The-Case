@@ -43,7 +43,25 @@
   "maliheh": "f_neutral_58_pear",
   "akram": "f_neutral_58_pear",
   "tahereh": "f_neutral_58_pear",
-  "shamsi": "f_neutral_58_pear"
+  "shamsi": "f_neutral_58_pear",
+  "elham": "f_young_student",
+  "parisa": "f_young_bookworm",
+  "sepideh": "f_neutral_27_coils",
+  "omid": "m_neutral_29_long",
+  "sina": "m_neutral_34_dimples",
+  "milad": "m_young_casual",
+  "hamid": "m_neutral_39_broad",
+  "majid": "m_neutral_45_freckles",
+  "saeed": "m_neutral_38_coils",
+  "asghar": "m_neutral_62_soft",
+  "jalal": "m_neutral_56_round",
+  "habib": "m_neutral_56_angular",
+  "azadeh": "f_neutral_48_square",
+  "shirin": "f_neutral_54_heart",
+  "nahid": "f_neutral_43_reserve01",
+  "mehri": "f_neutral_70_soft",
+  "ashraf": "f_neutral_77_angular",
+  "robabeh": "f_old_grandma"
  },
  "groups": [
   {
