@@ -90,12 +90,13 @@ def check(cid: str) -> tuple[list[str], list[str]]:
         problems.append(f"difficulty {d.get('difficulty')}: new cases are 4 or 5 (3 only when the blind test measured it, rules section 9)")
     # one case per night, contiguous publish dates
     if not weekend and not intro:
-        n = int(cid[1:])
-        prev = _path(f"c{n - 1:03d}")
-        if prev.exists():
-            pd = date.fromisoformat(json.loads(prev.read_text(encoding="utf-8"))["publish"])
+        # the night before = the case with the previous NUMBER (since 6 Dec 2026 the id and the number of a night may differ)
+        n = int(d.get("number") or cid[1:])
+        prev = next((o for o in _others(cid) if o["id"].startswith("c") and int(o.get("number") or 0) == n - 1), None)
+        if prev is not None:
+            pd = date.fromisoformat(prev["publish"])
             if date.fromisoformat(d["publish"]) - pd != timedelta(days=1):
-                problems.append(f"publish {d['publish']} is not the day after {prev.stem} ({pd})")
+                problems.append(f"publish {d['publish']} is not the day after {prev['id']} ({pd})")
     # notification teaser
     notify = json.loads((CONTENT / "notify.json").read_text(encoding="utf-8"))
     entry = notify.get(cid)

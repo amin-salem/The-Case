@@ -151,7 +151,8 @@ def next_slots() -> dict:
     n, w = nightly(), weekend()
     ln = n[-1]
     lw = max(w, key=lambda d: d["publish"])  # a weekend case may be written out of order (w012 was dated after w013)
-    nn = int(ln["id"][1:]) + 1
+    ln = max(n, key=lambda d: (d["publish"], int(d.get("number") or 0)))   # the night with the latest day (ids and numbers may differ since 6 Dec 2026)
+    nn = max(int(d.get("number") or d["id"][1:]) for d in n) + 1
     nw = max(int(d["id"][1:]) for d in w) + 1
     return {
         "nightly": [{"id": f"c{nn + i:03d}", "number": nn + i,
