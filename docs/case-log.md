@@ -655,3 +655,16 @@ Opus fixers applied the audit findings (key facts into cards, one meaning per wo
 - Fix rounds: c113 four rounds (bundle arithmetic, filler print lines, count end pinned by the red pen, money proven before 22:22, who locked the cabinet); c114 four rounds (torn not cut, Shirzad's windows closed, dating of 580 explicit, strips explained, shelf search). Last wording round was checked with one more blind run each (85% / 90%).
 - Length: both about 17.5k characters, at the top of the 15-17k target.
 - Both culprits are slot s5 (fresh portraits, no culprit reuse); a later session may prefer another slot.
+
+### 2026-12-06 nightly (Sonnet coordinator, Opus writer): c115, c116 from batch 3 (ideas 33, 34)
+
+| case | publish | type | culprit | blind test |
+|---|---|---|---|---|
+| c115 «بدرقه برای کسی دیگر» | 2027-01-21 | batch 3 idea #33, style کلاسیک, puzzle type 4, airport / travel, difficulty 4, شکل شب: شیءمحور | s1 داراب سروستانی | three runs: 85%, 88%, 85% (felt 4); no single card or tool line decides; last round's seal fix (e6) not retested |
+| c116 «اتاق بی‌صاحب» | 2027-01-22 | batch 3 idea #34, style S2, puzzle type 12, tower / business, difficulty 4, شکل شب: بازجویی‌محور | s1 لعیا آذرمهر | two runs: 85%, 85% (felt 4); no single card or tool line decides; last round's custody/print wording not retested |
+
+- Plans: docs/reviews/c115-plan.md, c116-plan.md (all fix rounds listed there). Ideas said difficulty 5; written at 4 (Thursday and Friday slots, both hard).
+- Name changes: all idea names were already used. c115: میترا -> ماهدخت خاوری, نریمان -> داراب سروستانی, آویسا -> نیکتا, فربد -> مزدک لاهیجی, اشرف -> روح‌انگیز گرمرودی. c116: پونه -> لعیا آذرمهر, شاپور -> فیروز زرین‌کوب, رامش -> رامش زرین‌کوب (his sister), آبتین -> کیارش, بهرام -> عزیزالله.
+- c115 poison is only «ماده‌ای سمی» (no name, dose or method); the victim survives. c116 has a floor plan and room numbers on card e1 (batch-3 note for #34).
+- Length: both about 17.0k characters.
+- Culprits are slot s1 (c115 m_mid_officer, c116 f_neutral_44_reserve26); fresh culprit faces.

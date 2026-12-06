@@ -33,7 +33,8 @@
 # server 1.112.0: «کی کجا؟» nights 31-60 in ten new places with new names (5 Dec 2026)
 # server 1.113.0: nightly cases c111, c112 (5 Dec 2026)
 # server 1.114.0: nightly cases c113, c114 (6 Dec 2026)
-VERSION = "1.114.0"
+# server 1.115.0: nightly cases c115, c116 (6 Dec 2026)
+VERSION = "1.115.0"
 # server 1.82.0: weekend case w011 (20 Nov 2026)
 # server 1.81.0: «آخر هفته» tag on the weekly board (20 Nov 2026)
 # server 1.80.0: weekend case w010 (20 Nov 2026)

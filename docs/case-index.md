@@ -4,7 +4,7 @@ Run `python3 server/tools/case_index.py` after adding or changing a case. One li
 puzzle type, culprit slot and portrait that the last cases did NOT use, and to find the next free slot. It carries no clue text
 and no solution. Names are in `docs/case-names.md`.
 
-Nightly cases: 114 (last: c114 published 2027-01-20). Weekend cases: 13 (last: w013 published 2026-12-24). Story chapters: 1.
+Nightly cases: 116 (last: c116 published 2027-01-22). Weekend cases: 13 (last: w013 published 2026-12-24). Story chapters: 1.
 
 ## Nightly
 
@@ -124,6 +124,8 @@ c111 | 2027-01-17 | 4 | museum | art | کف‌زدن برای بازنده | s2 
 c112 | 2027-01-18 | 4 | warehouse | family | پیش از رسیدن آب | s4 کیومرث جهان‌پور (مباشر و تعمیرکار باغ) | m_mid_fixer | 5 | 10 | batch 3 idea #30, style S7, puzzle type 11, warehouse / family, difficulty 4, شکل شب: ریزن
 c113 | 2027-01-19 | 4 | subway | crime | اسکناس‌شمار پشت دیوار | s5 مهران فرهی‌پور (صندوق‌دار ایستگاه) | m_neutral_38_reserve25 | 5 | 8 | batch 3 idea #31, style S2, puzzle type 5, subway / crime, difficulty 4, شکل شب: ترتیب‌محو
 c114 | 2027-01-20 | 4 | library | science | حاشیه‌ای برای چاپ دوم | s5 تیام مهرورز (پژوهشگر، دستیار سابق استاد) | m_neutral_35_reserve33 | 5 | 9 | batch 3 idea #32, style S5, puzzle type 1, library / science, difficulty 4, شکل شب: سندمحو
+c115 | 2027-01-21 | 4 | airport | travel | بدرقه برای کسی دیگر | s1 داراب سروستانی (شریک آژانس کاروان‌سالار؛ مسئول پذیرش گروه در فرودگاه) | m_mid_officer | 5 | 8 | batch 3 idea #33, style کلاسیک, puzzle type 4, airport / travel, difficulty 4, شکل شب: شیء
+c116 | 2027-01-22 | 4 | tower | business | اتاق بی‌صاحب | s1 لعیا آذرمهر (مدیر واگذاری) | f_neutral_44_reserve26 | 5 | 9 | batch 3 idea #34, style S2, puzzle type 12, tower / business, difficulty 4, شکل شب: بازجوی
 
 ## Weekend
 
@@ -149,8 +151,6 @@ s01ch01 | هفت‌ستاره | bazaar_night | family
 
 ## Last ten nightly cases (a new case differs from all of these)
 
-- c105: scene theater, category art, culprit slot s2, type: batch3 idea #23, style S7, puzzle type 14, theater / art, difficulty 4, شکل شب: ریزنشانه‌م
-- c106: scene villa_rain, category family, culprit slot s1, type: batch3 idea #24, style S5, puzzle type 3b, villa_rain / family, difficulty 4, شکل شب: سندم
 - c107: scene train, category travel, culprit slot s5, type: batch 3 idea #25, style S4, puzzle type 1, train / travel, difficulty 4, شکل شب: بازجویی‌م
 - c108: scene bazaar_night, category crime, culprit slot s4, type: batch 3 idea #26, style کلاسیک, puzzle type 9, bazaar_night / crime, difficulty 3, شکل شب:
 - c109: scene lab, category science, culprit slot s1, type: batch 3 idea #27, style S1, puzzle type 2, lab / science, difficulty 4, شکل شب: غیبت‌محور
@@ -159,10 +159,12 @@ s01ch01 | هفت‌ستاره | bazaar_night | family
 - c112: scene warehouse, category family, culprit slot s4, type: batch 3 idea #30, style S7, puzzle type 11, warehouse / family, difficulty 4, شکل شب: ریزن
 - c113: scene subway, category crime, culprit slot s5, type: batch 3 idea #31, style S2, puzzle type 5, subway / crime, difficulty 4, شکل شب: ترتیب‌محو
 - c114: scene library, category science, culprit slot s5, type: batch 3 idea #32, style S5, puzzle type 1, library / science, difficulty 4, شکل شب: سندمحو
+- c115: scene airport, category travel, culprit slot s1, type: batch 3 idea #33, style کلاسیک, puzzle type 4, airport / travel, difficulty 4, شکل شب: شیء
+- c116: scene tower, category business, culprit slot s1, type: batch 3 idea #34, style S2, puzzle type 12, tower / business, difficulty 4, شکل شب: بازجوی
 
 ## Counts
 
-scenes: airport 5, bazaar_night 6, desert 6, harbor 7, hospital 7, hotel 6, kitchen 5, lab 8, library 8, museum 7, office 7, school 6, snow_lodge 6, subway 5, theater 7, tower 5, train 5, villa_rain 8, warehouse 6, wedding 7
-categories: art 21, business 18, crime 19, family 17, medical 15, science 18, travel 19
-culprit slots (nightly): s1 22, s2 23, s3 23, s4 22, s5 24
-difficulty (nightly): 2 2, 3 7, 4 65, 5 40
+scenes: airport 6, bazaar_night 6, desert 6, harbor 7, hospital 7, hotel 6, kitchen 5, lab 8, library 8, museum 7, office 7, school 6, snow_lodge 6, subway 5, theater 7, tower 6, train 5, villa_rain 8, warehouse 6, wedding 7
+categories: art 21, business 19, crime 19, family 17, medical 15, science 18, travel 20
+culprit slots (nightly): s1 24, s2 23, s3 23, s4 22, s5 24
+difficulty (nightly): 2 2, 3 7, 4 67, 5 40
