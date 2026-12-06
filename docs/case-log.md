@@ -641,3 +641,17 @@ Opus fixers applied the audit findings (key facts into cards, one meaning per wo
 - Title changed: «تشویق برای بازنده» -> «کف‌زدن برای بازنده» (too close to w010).
 - Name changes: سیمین‌دخت -> مهین‌دخت; فرزین -> نوشاد, شروین‌مهر -> هوتن, نیک‌روش -> خرسندی. Two brothers/sisters became cousins (different surnames).
 - Length: about 17.3k and 17.2k characters, slightly above the 15-17k target.
+
+### 2026-12-06 nightly (Sonnet coordinator, Opus writer): c113, c114 from batch 3 (ideas 31, 32)
+
+| case | publish | type | culprit | blind test |
+|---|---|---|---|---|
+| c113 «اسکناس‌شمار پشت دیوار» | 2027-01-19 | batch 3 idea #31, style S2, puzzle type 5, subway / crime, difficulty 4, شکل شب: ترتیب‌محور | s5 مهران فرهی‌پور | six runs: first 85%, then 85%, 85%, 88%, 85%, 85% (felt difficulty 3-3.5 at first, 4 after the fixes); no single card or tool line decides |
+| c114 «حاشیه‌ای برای چاپ دوم» | 2027-01-20 | batch 3 idea #32, style S5, puzzle type 1, library / science, difficulty 4, شکل شب: سندمحور | s5 تیام مهرورز | five runs: 88%, 85%, 92%, 85%, 90% (felt 4); no single card or tool line decides |
+
+- Plans: docs/reviews/c113-plan.md, c114-plan.md (all fix rounds listed there). Ideas said difficulty 5; written at 4 (Tuesday and Wednesday slots).
+- Title changed: «قطار بعدی، صدای قبلی» -> «اسکناس‌شمار پشت دیوار» (the old one gave the trick away).
+- Name changes: c113 نیک‌بین -> راستین‌پور, دادآیین -> کوهساری, Mehran and Sima became cousins; c114 شبنم اردلان -> سوگند دیلمی, مسعودان پارسا -> غلامحسین کامبخش, سپند -> تیام (مهرورز), فرشته کاویانی -> ایران‌دخت کامبخش; the notebooks now belong to the late master یحیی کامبخش.
+- Fix rounds: c113 four rounds (bundle arithmetic, filler print lines, count end pinned by the red pen, money proven before 22:22, who locked the cabinet); c114 four rounds (torn not cut, Shirzad's windows closed, dating of 580 explicit, strips explained, shelf search). Last wording round was checked with one more blind run each (85% / 90%).
+- Length: both about 17.5k characters, at the top of the 15-17k target.
+- Both culprits are slot s5 (fresh portraits, no culprit reuse); a later session may prefer another slot.

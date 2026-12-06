@@ -1,3 +1,8 @@
+# server 1.114.0: nightly cases c113, c114 (6 Dec 2026)
+
+- c113 «اسکناس‌شمار پشت دیوار» publishes 2027-01-19, c114 «حاشیه‌ای برای چاپ دوم» publishes 2027-01-20 (batch 3 ideas 31, 32; both hard, difficulty 4), with notification teasers.
+- Server content only: no app change, no migration. Deploy from the Liara panel.
+
 # server 1.113.0: nightly cases c111, c112 (5 Dec 2026)
 
 - c111 «کف‌زدن برای بازنده» publishes 2027-01-17, c112 «پیش از رسیدن آب» publishes 2027-01-18 (batch 3 ideas 29, 30; both hard, difficulty 4), with notification teasers.
