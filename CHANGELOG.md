@@ -1,3 +1,8 @@
+# server 1.116.0: very hard nights spread out (6 Dec 2026)
+
+- Nightly cases c069-c116 (6 Dec 2026 - 22 Jan 2027) were re-ordered: number and publish day moved, ids and contents unchanged. The night of 6 Dec is c101 (medium); after it a very hard (5) night is never followed by another very hard one (about one in 2.3 nights, was every night). 21 very hard cases were still ahead and only 27 others, so one in four was not possible; as more medium/hard nights are written, swap them in front of the unpublished very hard ones.
+- `test_content.py`: the old rule «nightly c095+ is never 5» is replaced by «no two very hard nights in a row from number 69».
+
 # server 1.115.0: nightly cases c115, c116 (6 Dec 2026)
 
 - c115 «بدرقه برای کسی دیگر» publishes 2027-01-21, c116 «اتاق بی‌صاحب» publishes 2027-01-22 (batch 3 ideas 33, 34; both hard, difficulty 4), with notification teasers.

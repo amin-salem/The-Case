@@ -20,11 +20,13 @@ def test_mostly_difficulty_four():
     assert levels[4] > sum(v for k, v in levels.items() if k != 4)
 
 
-def test_nightly_from_95_is_never_very_hard():
-    # Amin, 26 Nov 2026: very hard (5) stays for weekend cases; nightly c095+ is hard (4) or medium (3)
-    for c in content.all_cases():
-        if int(c.data["number"]) >= 95:
-            assert c.data["difficulty"] in (3, 4), c.data["id"]
+def test_very_hard_nights_are_spread_out_from_tonight_on():
+    # Amin, 6 Dec 2026: from number 69 (6 Dec) on, never two very hard (5) nights in a row, and the night of 6 Dec is medium.
+    # (26 Nov: nightly c095+ was never 5; the 21 very hard cases still ahead on 6 Dec did not fit anywhere else, so they are interleaved.)
+    cases = [c for c in content.all_cases() if int(c.data["number"]) >= 69]
+    assert cases[0].data["difficulty"] == 3
+    for a, b in zip(cases, cases[1:]):
+        assert not (a.data["difficulty"] == 5 and b.data["difficulty"] == 5), (a.id, b.id)
 
 
 def test_scenes_are_varied_and_known():
