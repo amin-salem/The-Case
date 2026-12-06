@@ -35,7 +35,8 @@
 # server 1.114.0: nightly cases c113, c114 (6 Dec 2026)
 # server 1.115.0: nightly cases c115, c116 (6 Dec 2026)
 # server 1.116.0: very hard nights spread out from number 69 on, the night of 6 Dec is medium (6 Dec 2026)
-VERSION = "1.116.0"
+# server 1.117.0: nightly cases c117, c118 (6 Dec 2026)
+VERSION = "1.117.0"
 # server 1.82.0: weekend case w011 (20 Nov 2026)
 # server 1.81.0: «آخر هفته» tag on the weekly board (20 Nov 2026)
 # server 1.80.0: weekend case w010 (20 Nov 2026)

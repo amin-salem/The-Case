@@ -668,3 +668,15 @@ Opus fixers applied the audit findings (key facts into cards, one meaning per wo
 - c115 poison is only «ماده‌ای سمی» (no name, dose or method); the victim survives. c116 has a floor plan and room numbers on card e1 (batch-3 note for #34).
 - Length: both about 17.0k characters.
 - Culprits are slot s1 (c115 m_mid_officer, c116 f_neutral_44_reserve26); fresh culprit faces.
+
+### 2026-12-06 nightly (Sonnet coordinator, Opus writer): c117, c118 from batch 3 (ideas 35, 36), medium (difficulty 3)
+
+| case | publish | type | culprit | blind test |
+|---|---|---|---|---|
+| c117 «وعده‌ی آخر دفتر» | 2027-01-23 (number 117) | batch 3 idea #35, style S1, puzzle type 5, kitchen / medical, difficulty 3, شکل شب: ترتیب‌محور | s2 جمشید آذرنیا | three runs: 90%, 93%, 88% (felt 3); no single card or tool line decides; last round's ink/key-holder fix was in the third run |
+| c118 «صاحب اثر» | 2027-01-11 (number 105, spread slot) | batch 3 idea #36, style S5, puzzle type 3ج, school / art, difficulty 3, شکل شب: سندمحور | s3 شقایق نیک‌مهر | three runs: 85%, 90%, then one more fix round (camera line, swap window) not retested; felt 3 |
+
+- Plans: docs/reviews/c117-plan.md, c118-plan.md. Ideas said difficulty 5; written at 3 (Amin, 6 Dec 2026).
+- Spread: c118 took the slot of very hard c092 (number 105, 2027-01-11); c092 moved to number 118 (2027-01-24). c117 stays at number 117: a displaced very hard case there would follow c072 (very hard, number 116). Only `number` and `publish` of c092 changed; no two very hard nights in a row; publish days contiguous.
+- Changes from the ideas: c117 Jamshid 63/43 (portrait age), Soolmaz is his half-sister; c118 Shaghayegh and Ardeshiran are cousins, Nimavand 32.
+- Length: both about 13.7k characters of file (about 9k of text).

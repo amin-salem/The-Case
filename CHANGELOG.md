@@ -1,3 +1,9 @@
+# server 1.117.0: nightly cases c117, c118 (6 Dec 2026)
+
+- c117 «وعده‌ی آخر دفتر» publishes 2027-01-23 and c118 «صاحب اثر» publishes 2027-01-11 (batch 3 ideas 35, 36; both medium, difficulty 3), with notification teasers.
+- Spread (Amin, 6 Dec 2026): c118 took the slot of the very hard case c092 (number 105, 2027-01-11); c092 moved to number 118 (2027-01-24). c117 stays at the end (number 117) because a very hard case there would follow c072 (very hard) at 116. Only `number` and `publish` of c092 changed.
+- Server content only: no app change, no migration. Deploy from the Liara panel.
+
 # server 1.116.0: very hard nights spread out (6 Dec 2026)
 
 - Nightly cases c069-c116 (6 Dec 2026 - 22 Jan 2027) were re-ordered: number and publish day moved, ids and contents unchanged. The night of 6 Dec is c101 (medium); after it a very hard (5) night is never followed by another very hard one (about one in 2.3 nights, was every night). 21 very hard cases were still ahead and only 27 others, so one in four was not possible; as more medium/hard nights are written, swap them in front of the unpublished very hard ones.

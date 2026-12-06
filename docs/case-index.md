@@ -4,7 +4,7 @@ Run `python3 server/tools/case_index.py` after adding or changing a case. One li
 puzzle type, culprit slot and portrait that the last cases did NOT use, and to find the next free slot. It carries no clue text
 and no solution. Names are in `docs/case-names.md`.
 
-Nightly cases: 116 (last: c116 published 2027-01-14). Weekend cases: 13 (last: w013 published 2026-12-24). Story chapters: 1.
+Nightly cases: 118 (last: c118 published 2027-01-11). Weekend cases: 13 (last: w013 published 2026-12-24). Story chapters: 1.
 
 ## Nightly
 
@@ -101,7 +101,7 @@ c088 | 2026-12-21 | 5 | airport | travel | سفری که کوتاه‌تر شد 
 c089 | 2026-12-25 | 4 | subway | crime | گزارش مو به مو | s5 وحید شایگان (مأمور تحویل) | m_neutral_48_reserve03 | 5 | 8 | batch3 idea #7, style S6, puzzle type 8الف, subway / crime, difficulty 4, شکل شب: بازجویی‌
 c090 | 2026-12-28 | 5 | warehouse | medical | آستین تاخورده | s5 شروین فروغی (مدیر انبار) | m_neutral_46_reserve04 | 5 | 9 | batch3 idea #8, style S7, puzzle type 14, warehouse / medical, difficulty 5, شکل شب: ریزنش
 c091 | 2027-01-07 | 4 | theater | art | دسته‌ای که برگشت | s4 خشایار فخاری (مدیر صحنه) | m_neutral_48_reserve15 | 5 | 9 | batch3 idea #9, style S2, puzzle type 9, theater / art, difficulty 4, شکل شب: شیءمحور
-c092 | 2027-01-11 | 5 | office | family | اجاره برای یک غریبه | s2 فرحناز مستشار (مدیر دفتر املاک) | f_neutral_54_heart | 5 | 10 | batch3 idea #10, style S5, puzzle type 10, office / family, difficulty 5, شکل شب: سندمحور
+c092 | 2027-01-24 | 5 | office | family | اجاره برای یک غریبه | s2 فرحناز مستشار (مدیر دفتر املاک) | f_neutral_54_heart | 5 | 10 | batch3 idea #10, style S5, puzzle type 10, office / family, difficulty 5, شکل شب: سندمحور
 c093 | 2026-12-16 | 4 | harbor | travel | نامی زیر کرایه قایق | s1 کورش بستکی (راهنمای سفرهای سپیدبال) | m_neutral_50_reserve12 | 5 | 9 | batch3 idea #11, style S1, puzzle type 2, harbor / travel, difficulty 4 (idea said 5; lowe
 c094 | 2027-01-04 | 5 | kitchen | medical | بشقاب صندلی سه | s3 نریمان پاکروان (مسئول خرید مرکز توان‌بخشی پونه) | m_neutral_48_reserve07 | 5 | 9 | batch3 idea #12, style S6, puzzle type 4, kitchen / medical, difficulty 5, شکل شب: ترتیب‌م
 c095 | 2026-12-18 | 3 | tower | business | کمک برای طبقه‌ی اشتباه | s4 ریحانه ستاری (مدیر قراردادهای نوبنیاد) | f_neutral_44_reserve14 | 5 | 7 | batch3 idea #13, style S7, puzzle type 12, tower / business, difficulty 3, شکل شب: بازجویی
@@ -126,6 +126,8 @@ c113 | 2027-01-21 | 4 | subway | crime | اسکناس‌شمار پشت دیوا
 c114 | 2026-12-23 | 4 | library | science | حاشیه‌ای برای چاپ دوم | s5 تیام مهرورز (پژوهشگر، دستیار سابق استاد) | m_neutral_35_reserve33 | 5 | 9 | batch 3 idea #32, style S5, puzzle type 1, library / science, difficulty 4, شکل شب: سندمحو
 c115 | 2026-12-27 | 4 | airport | travel | بدرقه برای کسی دیگر | s1 داراب سروستانی (شریک آژانس کاروان‌سالار؛ مسئول پذیرش گروه در فرودگاه) | m_mid_officer | 5 | 8 | batch 3 idea #33, style کلاسیک, puzzle type 4, airport / travel, difficulty 4, شکل شب: شیء
 c116 | 2027-01-14 | 4 | tower | business | اتاق بی‌صاحب | s1 لعیا آذرمهر (مدیر واگذاری) | f_neutral_44_reserve26 | 5 | 9 | batch 3 idea #34, style S2, puzzle type 12, tower / business, difficulty 4, شکل شب: بازجوی
+c117 | 2027-01-23 | 3 | kitchen | medical | وعده‌ی آخر دفتر | s2 جمشید آذرنیا (مدیر سابق آسایشگاه (آن موقع ۴۳ ساله)) | m_old_rich | 5 | 8 | -
+c118 | 2027-01-11 | 3 | school | art | صاحب اثر | s3 شقایق نیک‌مهر (برگزارکننده‌ی نمایشگاه) | f_neutral_48_square | 5 | 7 | -
 
 ## Weekend
 
@@ -151,8 +153,6 @@ s01ch01 | هفت‌ستاره | bazaar_night | family
 
 ## Last ten nightly cases (a new case differs from all of these)
 
-- c107: scene train, category travel, culprit slot s5, type: batch 3 idea #25, style S4, puzzle type 1, train / travel, difficulty 4, شکل شب: بازجویی‌م
-- c108: scene bazaar_night, category crime, culprit slot s4, type: batch 3 idea #26, style کلاسیک, puzzle type 9, bazaar_night / crime, difficulty 3, شکل شب:
 - c109: scene lab, category science, culprit slot s1, type: batch 3 idea #27, style S1, puzzle type 2, lab / science, difficulty 4, شکل شب: غیبت‌محور
 - c110: scene hotel, category medical, culprit slot s3, type: batch 3 idea #28, style S3, puzzle type 6, hotel / medical, difficulty 4, شکل شب: ترتیب‌مح
 - c111: scene museum, category art, culprit slot s2, type: batch 3 idea #29, style S6, puzzle type 10, museum / art, difficulty 4, شکل شب: سندمحور
@@ -161,10 +161,12 @@ s01ch01 | هفت‌ستاره | bazaar_night | family
 - c114: scene library, category science, culprit slot s5, type: batch 3 idea #32, style S5, puzzle type 1, library / science, difficulty 4, شکل شب: سندمحو
 - c115: scene airport, category travel, culprit slot s1, type: batch 3 idea #33, style کلاسیک, puzzle type 4, airport / travel, difficulty 4, شکل شب: شیء
 - c116: scene tower, category business, culprit slot s1, type: batch 3 idea #34, style S2, puzzle type 12, tower / business, difficulty 4, شکل شب: بازجوی
+- c117: scene kitchen, category medical, culprit slot s2, type: -
+- c118: scene school, category art, culprit slot s3, type: -
 
 ## Counts
 
-scenes: airport 6, bazaar_night 6, desert 6, harbor 7, hospital 7, hotel 6, kitchen 5, lab 8, library 8, museum 7, office 7, school 6, snow_lodge 6, subway 5, theater 7, tower 6, train 5, villa_rain 8, warehouse 6, wedding 7
-categories: art 21, business 19, crime 19, family 17, medical 15, science 18, travel 20
-culprit slots (nightly): s1 24, s2 23, s3 23, s4 22, s5 24
-difficulty (nightly): 2 2, 3 7, 4 67, 5 40
+scenes: airport 6, bazaar_night 6, desert 6, harbor 7, hospital 7, hotel 6, kitchen 6, lab 8, library 8, museum 7, office 7, school 7, snow_lodge 6, subway 5, theater 7, tower 6, train 5, villa_rain 8, warehouse 6, wedding 7
+categories: art 22, business 19, crime 19, family 17, medical 16, science 18, travel 20
+culprit slots (nightly): s1 24, s2 24, s3 24, s4 22, s5 24
+difficulty (nightly): 2 2, 3 9, 4 67, 5 40

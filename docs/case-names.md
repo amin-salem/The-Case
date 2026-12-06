@@ -10,6 +10,7 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 آذرفر: c074
 آذرمهر: c116
 آذرنوش: c055, c101
+آذرنیا: c117
 آذرپاد: c088, c088
 آذرپور: c059
 آذرپیکر: c110
@@ -76,7 +77,7 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 بهزاد فرخی: c020
 بهزادی: c077
 بهشتی: c056, c056
-بهمنش: w011
+بهمنش: c117, w011
 بهنام: c043, c054, c086
 بهنام‌فر: c114
 بهنود: w010
@@ -130,7 +131,7 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 دادفر: c053
 دادمهر: c073, c112
 دادپوی: w007
-دادگر: c084
+دادگر: c084, c118
 داوودی: c007, c037
 دریابان: c082, c082
 دریامنش: w008, w008
@@ -157,6 +158,7 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 رحیمی: c008, c010, c035, c037, c038
 رزاقی: c013, c020
 رزمجو: c091
+رستار: c117
 رستمی: c002, w002, w006
 رستمیان: c081
 رستگار: c005, c005, c011, c051, c103
@@ -169,7 +171,7 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 رهگذر: c063
 رهی‌زاد: w007
 روزبه: c103
-روشن: c045, c084, w003
+روشن: c045, c084, c118, w003
 روشن‌آرا: w010
 روشن‌دل: w011
 روشن‌ضمیر: c071
@@ -282,7 +284,7 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 فرنگیس رهنورد: c047
 فرهادی: c001
 فرهمند: c028, c054, c054
-فرهمندپور: c079
+فرهمندپور: c079, c118
 فرهود: c075, c089, c089
 فرهی: c005, c070
 فرهی‌زاد: w012
@@ -315,6 +317,7 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 مختاری: c096
 مدنی: c044
 مرادی: c004, c011, c015, c018, c024, c038
+مرادیان: c117
 مستشار: c092
 مستوفی: c059, w003
 مشهدی: c048
@@ -387,9 +390,11 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 نیک‌روش‌فر: w009, w009
 نیک‌سیرت: c087
 نیک‌فر: c079, c079
+نیک‌مهر: c118
 نیک‌نام: c005, c010, c013, c017
 نیک‌پور: c002
 نیک‌پی: c009, c044, s01ch01, s01ch01
+نیک‌پیام: c117
 هاشمی: c012
 هرمزی: c027
 همتی: w005
@@ -407,6 +412,7 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 پارسا: c055, c055, c090, w003
 پارسامهر: c082
 پارساپور: c073
+پارسیان: c118
 پاکدل: c061
 پاکروان: c094
 پاکزاد: c020
@@ -502,6 +508,7 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 ابراهیم: c032, w013
 احسان: c089
 اردشیر: c053, c098
+اردشیران: c118
 اردوان: c072, c103
 ارسام: w009
 ارسلان: c073, c104
@@ -565,7 +572,7 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 جلال: c007, c018, c023, s01ch01
 جمال: c095
 جمشاد: w011
-جمشید: c027, c041
+جمشید: c027, c041, c117
 جهانگیر: c043, c071, c105, w011
 جهان‌بخش: c107
 جواد: c002, c052, w006
@@ -638,11 +645,13 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 سودابه: c081
 سورنا: c050, w012
 سوسن: c056
+سولماز: c117
 سوگل: c100
 سوگند: c114
 سپنتا: w011
 سپند: c108
 سپهر: c084
+سپهران: c118
 سپیده: c097
 سیامک: w002
 سیاوش: c025, c078, w005
@@ -657,7 +666,7 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 شایان: c073
 شبنم: c059
 شروین: c054, c090
-شقایق: c067
+شقایق: c067, c118
 شمسی: c048
 شمیم: w008
 شهاب: c085
@@ -706,6 +715,7 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 فرخ: c082
 فرخزاد: c111
 فرخنده: c076
+فرخ‌لقا: c117
 فرزام: c074
 فرزانه: c048, c088
 فرزین: c108
@@ -780,6 +790,7 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 نادر: c004, c010, c027, c041, c088
 نادیا: w013
 ناره: c040
+نازلی: c118
 نازنین: c023
 نازیلا: c093
 ناصر: c033
@@ -800,6 +811,7 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 نگین: c044
 نیلوفر: c016, c030, w007
 نیما: c071, c090, w001
+نیماوند: c118
 نیوشا: c052, c102
 نیکتا: c115
 هادی: c050, c073
@@ -836,6 +848,7 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 پوریا: c048
 پونه: w012
 پویا: c011, c069, w003
+پویان: c117
 پژمان: c034
 پگاه: c069
 پیمان: c005, c026, c077
@@ -861,6 +874,7 @@ Check one name: `python3 server/tools/case_index.py --find <name>`.
 کیومرث: c037, c112, w007
 گئورگ: c040
 گلاره: c064
+گلبانو: c117
 گلرخ: w003
 گلنار: c020, c044
 گلناز: c071
