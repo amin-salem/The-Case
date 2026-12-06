@@ -122,8 +122,8 @@ c109 | 2027-01-15 | 4 | lab | science | نامه‌ای که پست نشد | s1 
 c110 | 2027-01-16 | 4 | hotel | medical | تخت رو به پنجره | s3 دارا شادمان (رابط بیمارستان با اقامتگاه همراهان) | m_neutral_53_reserve27 | 5 | 9 | batch 3 idea #28, style S3, puzzle type 6, hotel / medical, difficulty 4, شکل شب: ترتیب‌مح
 c111 | 2027-01-17 | 4 | museum | art | کف‌زدن برای بازنده | s2 آناهیتا شروین (حامی مالی سالانه، مدیر کاشی آذین) | f_neutral_41_reserve11 | 5 | 8 | batch 3 idea #29, style S6, puzzle type 10, museum / art, difficulty 4, شکل شب: سندمحور
 c112 | 2027-01-18 | 4 | warehouse | family | پیش از رسیدن آب | s4 کیومرث جهان‌پور (مباشر و تعمیرکار باغ) | m_mid_fixer | 5 | 10 | batch 3 idea #30, style S7, puzzle type 11, warehouse / family, difficulty 4, شکل شب: ریزن
-c113 | 2027-01-19 | 4 | subway | crime | اسکناس‌شمار پشت دیوار | s5 مهران فرهی‌پور (صندوق‌دار ایستگاه) | m_mid_conductor | 5 | 8 | -
-c114 | 2027-01-20 | 4 | library | science | حاشیه‌ای برای چاپ دوم | s5 تیام مهرورز (پژوهشگر، دستیار سابق استاد) | m_neutral_35_reserve33 | 5 | 9 | -
+c113 | 2027-01-19 | 4 | subway | crime | اسکناس‌شمار پشت دیوار | s5 مهران فرهی‌پور (صندوق‌دار ایستگاه) | m_neutral_38_reserve25 | 5 | 8 | batch 3 idea #31, style S2, puzzle type 5, subway / crime, difficulty 4, شکل شب: ترتیب‌محو
+c114 | 2027-01-20 | 4 | library | science | حاشیه‌ای برای چاپ دوم | s5 تیام مهرورز (پژوهشگر، دستیار سابق استاد) | m_neutral_35_reserve33 | 5 | 9 | batch 3 idea #32, style S5, puzzle type 1, library / science, difficulty 4, شکل شب: سندمحو
 
 ## Weekend
 
@@ -157,8 +157,8 @@ s01ch01 | هفت‌ستاره | bazaar_night | family
 - c110: scene hotel, category medical, culprit slot s3, type: batch 3 idea #28, style S3, puzzle type 6, hotel / medical, difficulty 4, شکل شب: ترتیب‌مح
 - c111: scene museum, category art, culprit slot s2, type: batch 3 idea #29, style S6, puzzle type 10, museum / art, difficulty 4, شکل شب: سندمحور
 - c112: scene warehouse, category family, culprit slot s4, type: batch 3 idea #30, style S7, puzzle type 11, warehouse / family, difficulty 4, شکل شب: ریزن
-- c113: scene subway, category crime, culprit slot s5, type: -
-- c114: scene library, category science, culprit slot s5, type: -
+- c113: scene subway, category crime, culprit slot s5, type: batch 3 idea #31, style S2, puzzle type 5, subway / crime, difficulty 4, شکل شب: ترتیب‌محو
+- c114: scene library, category science, culprit slot s5, type: batch 3 idea #32, style S5, puzzle type 1, library / science, difficulty 4, شکل شب: سندمحو
 
 ## Counts
 

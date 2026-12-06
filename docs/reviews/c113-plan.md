@@ -16,7 +16,7 @@ in his backpack, waited alone until she came back at 22:38, let her seal the doo
 ## Renames / changes
 - اهورا نیک‌بین -> **اهورا راستین‌پور** (نیک‌بین used in c068). پرویز دادآیین -> **پرویز کوهساری** (دادآیین used in w011).
 - Idea: Mehran «brother of Sima» -> **پسرخاله / دخترخاله** (different surnames).
-- Culprit slot s5 (c110 s3, c111 s2, c112 s4). Culprit portrait `m_mid_conductor` (used once, c023, never a culprit; the first choice
+- Culprit slot s5 (c110 s3, c111 s2, c112 s4). Culprit portrait `m_neutral_38_reserve25` (used once, c023, never a culprit; the first choice
   `m_neutral_35_reserve33` is c114's culprit).
 - Non-suspects: آقا سلمان (tea kiosk), آقای بهاروند (morning supervisor), the Line 7 manager (unnamed), مهتاب کوهساری (Parviz's daughter,
   card only), the police expert, دفتر اسناد رسمی ۲۱۸ and the recipient at خیابان نسترن ۱۲ (waybill only).
