@@ -177,6 +177,105 @@ class Quality(BaseModel):
     cases: list[CaseQuality]
 
 
+class KPlayers(BaseModel):
+    saw_card: int
+    viewed: int
+    played: int
+    solved: int
+
+
+class KNewPlayers(KPlayers):
+    registered: int
+    saw_card_pct: float | None
+    viewed_pct: float | None
+    played_pct: float | None
+    solved_pct: float | None
+
+
+class KLevel(BaseModel):
+    players: int
+    runs: int
+    solved: int
+    failed: int
+    paid_unlock: int
+    reopened: int
+    three_stars: int
+    avg_mistakes: float | None
+    solved_pct: float | None
+    failed_pct: float | None
+    median_secs: int | None
+
+
+class KPlayDays(BaseModel):
+    d1: int
+    d2: int
+    d3_4: int
+    d5_plus: int
+
+
+class KReturn(BaseModel):
+    of: int
+    returned: int
+    pct: float | None
+
+
+class KRetention(BaseModel):
+    d1: KReturn
+    d3: KReturn
+    d7: KReturn
+
+
+class KOverlap(BaseModel):
+    case_players: int
+    kikoja_players: int
+    both: int
+    kikoja_only: int
+    cases_only: int
+    case_players_who_played_kikoja_pct: float | None
+
+
+class KDay(BaseModel):
+    day: str
+    players: int
+
+
+class KEventLevel(BaseModel):
+    guide: int
+    found: int
+    viewed: int
+    unlocked: int
+    played: int
+    solved: int
+    failed: int
+    reopened: int
+    wrong: dict[str, int]
+    hints: dict[str, int]
+
+
+class KCoin(BaseModel):
+    sum: int
+    n: int
+
+
+class KEvents(BaseModel):
+    card_players: int
+    players: int
+    capped: bool
+    levels: dict[str, KEventLevel]
+    coins: dict[str, KCoin]
+
+
+class Kikoja(BaseModel):
+    players: KPlayers
+    new_players: KNewPlayers
+    levels: dict[str, KLevel]
+    play_days: KPlayDays
+    daily: list[KDay]
+    retention: KRetention
+    overlap: KOverlap
+    events: KEvents
+
+
 class Report(BaseModel):
     days: int
     generated_at: int
@@ -189,6 +288,7 @@ class Report(BaseModel):
     drop_off: DropOff | SectionError
     money: Money | SectionError
     quality: Quality | SectionError
+    kikoja: Kikoja | SectionError | None = None
 
 
 def aggregate_only(raw: dict) -> dict:

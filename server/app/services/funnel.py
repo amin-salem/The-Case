@@ -380,6 +380,9 @@ async def _kikoja(s: AsyncSession, f: Frame) -> dict:
     out["events"] = {"card_players": rep["card_players"], "players": rep["players"], "capped": rep["capped"],
                      "levels": {lv: {k: v[k] for k in ("guide", "found", "viewed", "unlocked", "played", "solved", "failed", "reopened", "wrong", "hints")}
                                 for lv, v in rep["funnel"].items()}, "coins": rep["coins"]}
+    for v in out["events"]["levels"].values():
+        for key in ("wrong", "hints"):
+            v[key] = {str(a): int(b) for a, b in (v[key] or {}).items()}
     return out
 
 
