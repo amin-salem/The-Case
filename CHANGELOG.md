@@ -1,8 +1,11 @@
-# server 1.119.0: nightly cases c119, c120 (7 Dec 2026)
+# server 1.120.0: nightly cases c119, c120 (7 Dec 2026)
 
 - c119 «صدای پشت شال» publishes 2027-01-25 and c120 «زیر لبه‌ی جلیقه» publishes 2026-12-12 (batch 3 ideas 37, 38; both medium, difficulty 3), with notification teasers.
 - Spread (Amin, 6 Dec 2026): c120 took the slot of the very hard case c083 (number 75, 2026-12-12); c083 moved to number 120 (2027-01-26). c119 stays at number 119: a very hard case there would follow c092 (very hard) at 118. Only `number` and `publish` of c083 changed; no two very hard nights in a row; publish days contiguous.
 - Server content only: no app change, no migration. Deploy from the Liara panel.
+# server 1.119.0: «کی کجا؟» in the funnel and retention report (7 Dec 2026)
+
+- The text of «قیف و ماندگاری» («کپی به‌صورت متن») has a new block `[«کی کجا؟»]`: who saw the card, opened a puzzle, played and solved (all players and the ones who signed up in the window), per level (players, runs, solved, failed, three plaques, mistakes, median seconds, paid unlocks, reopens, guide and «impossible walk» events, wrong accusations by step, hints bought), how many different days people played, return to the puzzle D1/D3/D7 from the first play, the overlap with the cases, players per day, coins spent. Test and smoke players are left out. Source: `kikoja_runs` and the `kj_*` events (no new table, nothing to set); a failing block returns `section_failed` and the rest works.
 
 # server 1.118.0: «کی کجا؟» «undefined» fixed from the server (7 Dec 2026)
 

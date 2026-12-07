@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.db import Base
-from app.models import CaseProgress, Player, Purchase
+from app.models import CaseProgress, Event, KikojaRun, Player, Purchase
 from app.services import funnel
 
 from .conftest import ADMIN, private_engine, new_player
@@ -149,6 +149,9 @@ async def test_zero_data_page(session):
     assert d["money"]["coins"]["median"] is None and d["money"]["packs"] == []
     assert d["quality"]["median_active_seconds"] is None and d["quality"]["cases"] == []
     assert "قیف و ماندگاری" in d["text"]
+    k = d["kikoja"]
+    assert k["players"] == {"saw_card": 0, "viewed": 0, "played": 0, "solved": 0} and k["retention"]["d1"]["pct"] is None
+    assert k["levels"]["easy"]["runs"] == 0 and k["levels"]["easy"]["median_secs"] is None and "[«کی کجا؟»]" in d["text"]
 
 
 async def test_one_failing_section_does_not_break_the_rest(session, monkeypatch):
@@ -191,3 +194,38 @@ async def test_funnel_call_needs_the_key_validates_days_and_holds_no_personal_da
 async def test_the_panel_page_has_the_funnel_screen(client):
     page = (await client.get("/admin/ui")).text
     assert "قیف و ماندگاری" in page and "/admin/api/funnel" in page and "کپی به‌صورت متن" in page
+
+
+def run(s, pid, puzzle, when, mistakes=0, solved=False, stars=0, secs=0, unlocked=False):
+    s.add(KikojaRun(player_id=f"p{pid}", puzzle_id=puzzle, mistakes=mistakes, solved=solved, stars=stars, secs=secs, unlocked=unlocked,
+                    hints=[], proof=[], created_at=when, updated_at=when))
+
+
+async def test_kikoja_section_levels_days_retention_and_overlap(session):
+    await seed(session)
+    run(session, "A", "e001", at(21), solved=True, stars=3, secs=100)
+    run(session, "A", "m001", at(22), mistakes=3, unlocked=True)
+    run(session, "A", "e002", at(24), solved=True, stars=3, secs=120)
+    run(session, "B", "e001", at(21), mistakes=1)
+    run(session, "E", "e001", at(28), solved=True, stars=3, secs=90)
+    run(session, "E", "e002", at(29), solved=True, stars=2, secs=60)
+    run(session, "S", "e001", at(21), solved=True, stars=3, secs=5)          # a test account never counts
+    for who in ("A", "B", "C", "E", "S"):
+        session.add(Event(player_id=f"p{who}", name="kj_card", props={}, ts=at(25)))
+    for who in ("A", "B", "E"):
+        session.add(Event(player_id=f"p{who}", name="kj_view", props={"level": "easy"}, ts=at(25)))
+    await session.commit()
+    d = await funnel.build(session, 10, NOW)
+    assert d["kikoja"] != {"error": "section_failed"}
+    k = d["kikoja"]
+    assert k["players"] == {"saw_card": 4, "viewed": 3, "played": 3, "solved": 2}
+    assert k["new_players"]["registered"] == 6 and k["new_players"]["played"] == 3 and k["new_players"]["played_pct"] == 50.0
+    e, m = k["levels"]["easy"], k["levels"]["medium"]
+    assert (e["players"], e["runs"], e["solved"], e["failed"], e["three_stars"]) == (3, 5, 4, 0, 3) and e["median_secs"] == 90
+    assert (m["runs"], m["failed"], m["paid_unlock"], m["solved"]) == (1, 1, 1, 0) and k["levels"]["hard"]["runs"] == 0
+    assert k["play_days"] == {"d1": 1, "d2": 1, "d3_4": 1, "d5_plus": 0}
+    assert (k["retention"]["d1"]["of"], k["retention"]["d1"]["returned"]) == (3, 2) and k["retention"]["d3"]["pct"] == 50.0 and k["retention"]["d7"]["pct"] == 0.0
+    assert k["overlap"] == {"case_players": 4, "kikoja_players": 3, "both": 3, "kikoja_only": 0, "cases_only": 1,
+                            "case_players_who_played_kikoja_pct": 75.0}
+    assert [x["players"] for x in k["daily"]][0] == 2 and len(k["daily"]) == 10
+    assert "[«کی کجا؟»]" in d["text"] and "هم‌پوشانی با پرونده‌ها" in d["text"] and "p" + "A" not in json.dumps(k)

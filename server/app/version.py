@@ -37,8 +37,9 @@
 # server 1.116.0: very hard nights spread out from number 69 on, the night of 6 Dec is medium (6 Dec 2026)
 # server 1.117.0: nightly cases c117, c118 (6 Dec 2026)
 # server 1.118.0: «کی کجا؟» wording lines no longer read «undefined» (7 Dec 2026)
-# server 1.119.0: nightly cases c119, c120 (7 Dec 2026)
-VERSION = "1.119.0"
+# server 1.119.0: «کی کجا؟» section in the funnel report (7 Dec 2026)
+# server 1.120.0: nightly cases c119, c120 (7 Dec 2026)
+VERSION = "1.120.0"
 # server 1.82.0: weekend case w011 (20 Nov 2026)
 # server 1.81.0: «آخر هفته» tag on the weekly board (20 Nov 2026)
 # server 1.80.0: weekend case w010 (20 Nov 2026)
