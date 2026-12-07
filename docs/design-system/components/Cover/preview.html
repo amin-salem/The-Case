@@ -1,0 +1,29 @@
+<!-- @dsCard height=300 -->
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;900&display=swap">
+<style>
+body{margin:0;background:var(--night)}
+.c{position:relative;width:960px;height:300px;overflow:hidden;background:var(--night)}
+svg{position:absolute;left:0;top:0}
+.brass{fill:var(--brass)}.paper{fill:var(--paper)}.kraft{fill:var(--kraft)}.stamp{fill:var(--stamp)}.teal{fill:var(--teal)}.n3{fill:var(--night-3)}
+.pp{rx:var(--radius-paper)}.cd{rx:var(--radius-card)}
+.t{position:absolute;right:32px;bottom:32px;max-width:880px;text-align:right;font-family:var(--font-fa)}
+.t h1{margin:0;font-size:64px;line-height:.95;font-weight:900;color:var(--text)}
+.t p{margin:12px 0 0;font-size:14px;color:var(--text-soft)}
+</style></head><body><div class="c">
+<!--
+blocks: brass 432x112 (radius-card), paper 208x112 (radius-paper), kraft 144x112 (radius-paper), stamp 64x112, teal 64x112, night-3 ground strip
+arrangement: top band of unequal blocks right to left (RTL), bleeding off the right edge, a desk seen from above
+pattern: literal motif, plaques: three discs on the paper sheet in brass, like the three plaques of a solved case
+steps and radii: gap space-4 (16), pitch space-6 (32), radius-paper 6, radius-card 16, discs half of 24
+-->
+<svg width="960" height="300" viewBox="0 0 960 300" aria-hidden="true">
+<rect class="brass cd" x="544" y="16" width="432" height="112"/>
+<rect class="paper pp" x="320" y="16" width="208" height="112"/>
+<circle class="brass" cx="480" cy="72" r="12"/><circle class="brass" cx="448" cy="72" r="12"/><circle class="brass" cx="416" cy="72" r="12"/>
+<rect class="kraft pp" x="160" y="16" width="144" height="112"/>
+<rect class="stamp pp" x="80" y="16" width="64" height="112"/>
+<rect class="teal pp" x="0" y="16" width="64" height="112"/>
+</svg>
+<div class="t"><h1>دیزاین سیستم پرونده</h1><p>میز کارآگاه در شب: زمینه‌ی تیره، برگه‌ی کاغذی، مهر قرمز و جزئیات برنجی.</p></div>
+</div><script></script></body></html>
