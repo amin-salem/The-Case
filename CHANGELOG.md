@@ -1,3 +1,9 @@
+# server 1.121.0: nightly cases c121, c122 (7 Dec 2026)
+
+- c121 «هفت ثانیه» publishes 2027-01-27 and c122 «تسویه در تاریکی» publishes 2026-12-24 (batch 3 ideas 39, 40; both medium, difficulty 3), with notification teasers.
+- Spread (Amin, 6 Dec 2026): c122 took the slot of the very hard case c080 (number 87, 2026-12-24, the 5-slot farthest from any medium night); c080 moved to number 122 (2027-01-28). c121 stays at number 121: a very hard case there would follow c083 (very hard) at 120. Only `number` and `publish` of c080 changed; no two very hard nights in a row; publish days contiguous.
+- Server content only: no app change, no migration. Deploy from the Liara panel.
+
 # server 1.120.0: nightly cases c119, c120 (7 Dec 2026)
 
 - c119 «صدای پشت شال» publishes 2027-01-25 and c120 «زیر لبه‌ی جلیقه» publishes 2026-12-12 (batch 3 ideas 37, 38; both medium, difficulty 3), with notification teasers.

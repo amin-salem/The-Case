@@ -693,3 +693,17 @@ Opus fixers applied the audit findings (key facts into cards, one meaning per wo
 - Renames from the ideas (names already used): c119 فرزان -> کامیاد دادآفرین, مرجان -> ماهپاره پورنیک, ساسان‌مهر کاویانی/پریماه رهنما -> سپهرآرا (the dead owner is a woman, توران‌دخت مهربان); c120 title «دکمه زیر جلیقه» -> «زیر لبه‌ی جلیقه», فرنازک -> مرضیه دادور, بهزادان -> تهمورث گیلانی, مهوش -> سمیه بهمن‌یار (his cousin), آرشام فرهی -> آرشام کلانتری, هوشنگ‌فر -> نادعلی کاشفی.
 - Length: about 15.9k (c119) and 15.6k (c120) characters of file, above the medium target (fix rounds added explanations).
 - Culprit portraits: c119 m_mid_barista, c120 m_mid_technician (fresh faces).
+
+### 2026-12-07 nightly, second session (Sonnet coordinator, Opus writer): c121, c122 from batch 3 (ideas 39, 40), medium (difficulty 3)
+
+| case | publish | type | culprit | blind test |
+|---|---|---|---|---|
+| c121 «هفت ثانیه» | 2027-01-27 (number 121) | batch 3 idea #39, style S2, puzzle type 13, train / science, difficulty 3, شکل شب: غیبت‌محور | s3 آذرمین زرین‌کلک | two runs: 92%, 92% (felt 3); no single card or tool line decides; after run 2 the culprit's surface motive was softened and the gate-log bag weight was made clear (wording only) |
+| c122 «تسویه در تاریکی» | 2026-12-24 (number 87, spread slot) | batch 3 idea #40, style S7, puzzle type 17, wedding / business, difficulty 3, شکل شب: سندمحور | s5 مهدیار اسدی | two runs: 92%, 95% (felt 3); no single card or tool line decides; the last fix round (four tool lines, the s4 question, the culprit's dismissal tied in) was not retested |
+
+- Plans: docs/reviews/c121-plan.md, c122-plan.md (fix rounds listed). Ideas said difficulty 5; written at 3 (Amin, 6 Dec 2026).
+- Fixes from blind run 1: cards re-ordered so the first three cards do not solve either case; c121 gets a card saying where the cracked crystal is (e8) and the investor's chronometer line no longer suggests a platform count; c122 states the open Azar shortage and the balanced safe on cards (e1, e7), one timeline for Forough, Arvand's lie only about the van, weak tool lines rewritten.
+- Spread: c122 took the slot of very hard c080 (number 87, 2026-12-24); c080 moved to number 122 (2027-01-28). c121 stays at 121 (a very hard case there would follow c083 at 120). Only `number` and `publish` of c080 changed.
+- Renames from the ideas (names used or not natural): c121 آذرمین مهرجو -> آذرمین زرین‌کلک (age 46), رامین‌فر دادمهر -> آریو ایرانپور, فرهود نیک‌آیین -> ولی‌الله روشن‌پور (Shahrnaz's brother), کیخسرو -> عطاالله بهرام‌پور; c122 ناهیدک فرزان -> فروغ امانی, بهروزان دادخواه -> مهدیار اسدی (age 31), سحرناز مهرآیین -> معصومه اسدی (his sister), پروانه‌دخت رادمنش -> اقدس بنکدار; اروند نیک‌زاد kept (age 40).
+- Culprit portraits: c121 f_neutral_49_reserve32, c122 m_neutral_29_coils (fresh culprit faces). Every male face fitting 45-60 is already a culprit's face: new male faces are needed (rules §8).
+- Length: about 15.8k (c121) and 15.2k (c122) characters of file.
