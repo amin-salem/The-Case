@@ -88,11 +88,11 @@ class _CoachMarksState extends State<CoachMarks> {
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(color: K.stamp, borderRadius: BorderRadius.circular(10)),
-                child: Text('تازه', style: T.micro.copyWith(color: Colors.white)),
+                child: Text('تازه', style: Ts.micro.copyWith(color: Colors.white)),
               ),
-            Text(title, style: T.displayM.copyWith(color: K.ink)),
+            Text(title, style: Ts.displayM.copyWith(color: K.ink)),
             const SizedBox(height: 8),
-            Text(text, style: T.body.copyWith(color: K.ink)),
+            Text(text, style: Ts.body.copyWith(color: K.ink)),
             const SizedBox(height: 12),
             Row(children: [
               if (widget.showCounter)
@@ -108,7 +108,7 @@ class _CoachMarksState extends State<CoachMarks> {
                 key: const ValueKey('guide-skip'),
                 style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: K.inkSoft),
                 onPressed: widget.onSkip,
-                child: Text(widget.skipLabel ?? 'رد کردن', style: T.body.copyWith(color: K.inkSoft)),
+                child: Text(widget.skipLabel ?? 'رد کردن', style: Ts.body.copyWith(color: K.inkSoft)),
               ),
               const SizedBox(width: 4),
               FilledButton(
@@ -116,7 +116,7 @@ class _CoachMarksState extends State<CoachMarks> {
                 style: FilledButton.styleFrom(
                     minimumSize: const Size(44, 44), backgroundColor: K.ink, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                 onPressed: widget.onNext,
-                child: Text(widget.nextLabel ?? (last ? 'فهمیدم' : 'بعدی'), style: T.button.copyWith(color: K.paper)),
+                child: Text(widget.nextLabel ?? (last ? 'فهمیدم' : 'بعدی'), style: Ts.button.copyWith(color: K.paper)),
               ),
             ]),
           ]),

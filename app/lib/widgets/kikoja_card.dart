@@ -88,7 +88,7 @@ class _KikojaHomeCardState extends State<KikojaHomeCard> {
             child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Padding(padding: EdgeInsets.only(top: 2), child: KikojaFlame()),
               const SizedBox(width: 4),
-              Text(fa(days), style: T.button.copyWith(color: K.brass)),
+              Text(fa(days), style: Ts.button.copyWith(color: K.brass)),
             ]),
           ),
         ),
@@ -135,7 +135,7 @@ class _KikojaHomeCardState extends State<KikojaHomeCard> {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(seenBy, key: const ValueKey('kikoja-seen-by'), maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: T.caption.copyWith(color: done ? K.textSoft : const Color(0xFF9FB9B6))),
+                    style: Ts.caption.copyWith(color: done ? K.textSoft : const Color(0xFF9FB9B6))),
               ),
           ]),
         ),

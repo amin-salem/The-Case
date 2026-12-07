@@ -27,10 +27,10 @@ class WelcomeScreen extends StatelessWidget {
                   height: 40,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: i == 0 ? K.brass : K.night3, borderRadius: BorderRadius.circular(10)),
-                  child: Text(fa(i + 1), style: T.button.copyWith(color: i == 0 ? K.night : K.text)),
+                  child: Text(fa(i + 1), style: Ts.button.copyWith(color: i == 0 ? K.night : K.text)),
                 ),
                 const SizedBox(width: 12),
-                Expanded(child: Text(t.title, style: T.body)),
+                Expanded(child: Text(t.title, style: Ts.body)),
               ]),
             ),
           ),
@@ -52,9 +52,9 @@ class WelcomeScreen extends StatelessWidget {
                   Expanded(
                     child: ListView(children: [
                       const SizedBox(height: 16),
-                      Text('خوش اومدی کارآگاه', style: T.displayXl),
+                      Text('خوش اومدی کارآگاه', style: Ts.displayXl),
                       const SizedBox(height: 8),
-                      Text('یه دور کوتاه بزنیم تا ببینی هر چیزی کجاست. هر جا خواستی رد کن.', style: T.body.copyWith(color: K.textSoft)),
+                      Text('یه دور کوتاه بزنیم تا ببینی هر چیزی کجاست. هر جا خواستی رد کن.', style: Ts.body.copyWith(color: K.textSoft)),
                       const SizedBox(height: 24),
                       for (var i = 0; i < topics.length; i++) _row(context, i, topics[i]),
                     ]),
@@ -66,7 +66,7 @@ class WelcomeScreen extends StatelessWidget {
                       style: FilledButton.styleFrom(
                           backgroundColor: K.brass, foregroundColor: K.night, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                       onPressed: () => Navigator.of(context).pop(topics),
-                      child: Text('شروع کنیم', style: T.button.copyWith(color: K.night)),
+                      child: Text('شروع کنیم', style: Ts.button.copyWith(color: K.night)),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -75,10 +75,10 @@ class WelcomeScreen extends StatelessWidget {
                     child: TextButton(
                       key: const ValueKey('welcome-skip'),
                       onPressed: () => Navigator.of(context).pop(),
-                      child: Text('رد کردن؛ خودم پیدا می‌کنم', style: T.body.copyWith(color: K.textSoft)),
+                      child: Text('رد کردن؛ خودم پیدا می‌کنم', style: Ts.body.copyWith(color: K.textSoft)),
                     ),
                   ),
-                  Text('از تنظیمات هر وقت خواستی دوباره ببینش', textAlign: TextAlign.center, style: T.caption.copyWith(color: K.textSoft)),
+                  Text('از تنظیمات هر وقت خواستی دوباره ببینش', textAlign: TextAlign.center, style: Ts.caption.copyWith(color: K.textSoft)),
                 ]),
               );
             },

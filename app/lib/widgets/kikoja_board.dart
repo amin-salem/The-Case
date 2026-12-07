@@ -85,7 +85,7 @@ class _KikojaBoardState extends State<KikojaBoard> with AutomaticKeepAliveClient
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: on ? K.night3 : null, borderRadius: BorderRadius.circular(99), border: Border.all(color: on ? K.text : K.locked)),
-                child: Text(label, maxLines: 1, style: T.body.copyWith(height: 1.2, color: on ? K.text : K.textSoft, fontWeight: on ? FontWeight.w700 : null)),
+                child: Text(label, maxLines: 1, style: Ts.body.copyWith(height: 1.2, color: on ? K.text : K.textSoft, fontWeight: on ? FontWeight.w700 : null)),
               ),
             ),
           ),
@@ -105,16 +105,16 @@ class _KikojaBoardState extends State<KikojaBoard> with AutomaticKeepAliveClient
         SizedBox(
             width: 28,
             child: FittedBox(
-                fit: BoxFit.scaleDown, child: Text(fa(rank), style: T.bodyStrong.copyWith(fontWeight: FontWeight.w900, color: me || rank == 1 ? K.brass : K.textSoft)))),
+                fit: BoxFit.scaleDown, child: Text(fa(rank), style: Ts.bodyStrong.copyWith(fontWeight: FontWeight.w900, color: me || rank == 1 ? K.brass : K.textSoft)))),
         const SizedBox(width: 8),
         AvatarWithFrame(avatar: '${r['avatar_id'] ?? ''}', frame: '${r['avatar_frame'] ?? ''}', size: 36),
         const SizedBox(width: 12),
-        Expanded(child: Text(me ? 'تو' : '${r['nickname'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: T.bodyStrong.copyWith(color: color))),
+        Expanded(child: Text(me ? 'تو' : '${r['nickname'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: Ts.bodyStrong.copyWith(color: color))),
         KikojaDots((r['stars'] as num?)?.toInt() ?? 0),
         const SizedBox(width: 12),
         ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 44),
-            child: Text(boardTime((r['secs'] as num?)?.toInt() ?? 0), textAlign: TextAlign.end, style: T.bodyStrong.copyWith(fontWeight: FontWeight.w900, color: color))),
+            child: Text(boardTime((r['secs'] as num?)?.toInt() ?? 0), textAlign: TextAlign.end, style: Ts.bodyStrong.copyWith(fontWeight: FontWeight.w900, color: color))),
       ]),
     );
   }
@@ -169,14 +169,14 @@ class _KikojaBoardState extends State<KikojaBoard> with AutomaticKeepAliveClient
                     setState(() => _loading = true);
                     _load(offset: offset);
                   },
-                  child: Text('بیشتر نشون بده', style: T.body.copyWith(color: K.textSoft))),
+                  child: Text('بیشتر نشون بده', style: Ts.body.copyWith(color: K.textSoft))),
           ]),
         ),
       ),
       if (_total > 0 && !widget.friends)
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: Text('${fa(_total)} کارآگاه امروز حلش کردن · فردا ساعت ۹ از نو', textAlign: TextAlign.center, style: T.caption.copyWith(color: K.textSoft)),
+          child: Text('${fa(_total)} کارآگاه امروز حلش کردن · فردا ساعت ۹ از نو', textAlign: TextAlign.center, style: Ts.caption.copyWith(color: K.textSoft)),
         ),
     ]);
   }

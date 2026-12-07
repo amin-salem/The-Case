@@ -31,7 +31,7 @@ class _KikojaStreakScreenState extends State<KikojaStreakScreen> {
               shape: BoxShape.circle, color: done ? K.brass : today ? null : K.night3, border: today && !done ? Border.all(color: K.brass, width: 2) : null),
         ),
         const SizedBox(height: 4),
-        Text('${d['name']}', style: T.caption.copyWith(color: K.textSoft)),
+        Text('${d['name']}', style: Ts.caption.copyWith(color: K.textSoft)),
       ]),
     );
   }
@@ -46,7 +46,7 @@ class _KikojaStreakScreenState extends State<KikojaStreakScreen> {
         child: Column(children: [
           Container(width: 34, height: 34, decoration: BoxDecoration(shape: BoxShape.circle, color: got ? K.brass : K.locked)),
           const SizedBox(height: 4),
-          Text('${b['title']}', textAlign: TextAlign.center, style: T.caption.copyWith(color: got ? K.text : K.textSoft)),
+          Text('${b['title']}', textAlign: TextAlign.center, style: Ts.caption.copyWith(color: got ? K.text : K.textSoft)),
         ]),
       ),
     );
@@ -60,11 +60,11 @@ class _KikojaStreakScreenState extends State<KikojaStreakScreen> {
         const SizedBox(width: 4),
         Text(fa((j['streak'] as num?) ?? 0), key: const ValueKey('kk-streak'), style: tDisplay(56, color: K.brass)),
       ]),
-      Text('روز پشت‌سرهم «کی کجا؟»', textAlign: TextAlign.center, style: T.body.copyWith(color: K.textSoft)),
+      Text('روز پشت‌سرهم «کی کجا؟»', textAlign: TextAlign.center, style: Ts.body.copyWith(color: K.textSoft)),
       const SizedBox(height: 24),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final d in _list(j['week'])) _day(d)]),
       const SizedBox(height: 24),
-      Text('نشان‌های «کی کجا؟»', style: T.caption.copyWith(color: K.textSoft)),
+      Text('نشان‌های «کی کجا؟»', style: Ts.caption.copyWith(color: K.textSoft)),
       const SizedBox(height: 8),
       IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -76,8 +76,8 @@ class _KikojaStreakScreenState extends State<KikojaStreakScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: K.night2, borderRadius: BorderRadius.circular(16)),
         child: Column(children: [
-          Text(fa((j['solved'] as num?) ?? 0), style: T.displayXl),
-          Text('معمای «کی کجا؟» حل کردی', style: T.caption.copyWith(color: K.textSoft)),
+          Text(fa((j['solved'] as num?) ?? 0), style: Ts.displayXl),
+          Text('معمای «کی کجا؟» حل کردی', style: Ts.caption.copyWith(color: K.textSoft)),
         ]),
       ),
     ]);

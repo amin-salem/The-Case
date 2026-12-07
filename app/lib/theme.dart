@@ -34,7 +34,7 @@ class K {
 }
 
 /// The text styles of docs/design-system/tokens.json. New screens use only these; older ones keep their own sizes.
-class T {
+class Ts {
   static TextStyle get displayXl => tDisplay(28);
   static TextStyle get displayM => tDisplay(18).copyWith(height: 1.3);
   static TextStyle get button => tDisplay(16).copyWith(height: 1.3);
