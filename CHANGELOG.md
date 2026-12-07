@@ -3,6 +3,7 @@
 - c119 «صدای پشت شال» publishes 2027-01-25 and c120 «زیر لبه‌ی جلیقه» publishes 2026-12-12 (batch 3 ideas 37, 38; both medium, difficulty 3), with notification teasers.
 - Spread (Amin, 6 Dec 2026): c120 took the slot of the very hard case c083 (number 75, 2026-12-12); c083 moved to number 120 (2027-01-26). c119 stays at number 119: a very hard case there would follow c092 (very hard) at 118. Only `number` and `publish` of c083 changed; no two very hard nights in a row; publish days contiguous.
 - Server content only: no app change, no migration. Deploy from the Liara panel.
+
 # server 1.119.0: «کی کجا؟» in the funnel and retention report (7 Dec 2026)
 
 - The text of «قیف و ماندگاری» («کپی به‌صورت متن») has a new block `[«کی کجا؟»]`: who saw the card, opened a puzzle, played and solved (all players and the ones who signed up in the window), per level (players, runs, solved, failed, three plaques, mistakes, median seconds, paid unlocks, reopens, guide and «impossible walk» events, wrong accusations by step, hints bought), how many different days people played, return to the puzzle D1/D3/D7 from the first play, the overlap with the cases, players per day, coins spent. Test and smoke players are left out. Source: `kikoja_runs` and the `kj_*` events (no new table, nothing to set); a failing block returns `section_failed` and the rest works.
@@ -18,6 +19,7 @@
 - Spread (Amin, 6 Dec 2026): c118 took the slot of the very hard case c092 (number 105, 2027-01-11); c092 moved to number 118 (2027-01-24). c117 stays at the end (number 117) because a very hard case there would follow c072 (very hard) at 116. Only `number` and `publish` of c092 changed.
 - Server content only: no app change, no migration. Deploy from the Liara panel.
 
+
 # server 1.116.0: very hard nights spread out (6 Dec 2026)
 
 - Nightly cases c069-c116 (6 Dec 2026 - 22 Jan 2027) were re-ordered: number and publish day moved, ids and contents unchanged. The night of 6 Dec is c101 (medium); after it a very hard (5) night is never followed by another very hard one (about one in 2.3 nights, was every night). 21 very hard cases were still ahead and only 27 others, so one in four was not possible; as more medium/hard nights are written, swap them in front of the unpublished very hard ones.
@@ -28,15 +30,18 @@
 - c115 «بدرقه برای کسی دیگر» publishes 2027-01-21, c116 «اتاق بی‌صاحب» publishes 2027-01-22 (batch 3 ideas 33, 34; both hard, difficulty 4), with notification teasers.
 - Server content only: no app change, no migration. Deploy from the Liara panel.
 
+
 # server 1.114.0: nightly cases c113, c114 (6 Dec 2026)
 
 - c113 «اسکناس‌شمار پشت دیوار» publishes 2027-01-19, c114 «حاشیه‌ای برای چاپ دوم» publishes 2027-01-20 (batch 3 ideas 31, 32; both hard, difficulty 4), with notification teasers.
 - Server content only: no app change, no migration. Deploy from the Liara panel.
 
+
 # server 1.113.0: nightly cases c111, c112 (5 Dec 2026)
 
 - c111 «کف‌زدن برای بازنده» publishes 2027-01-17, c112 «پیش از رسیدن آب» publishes 2027-01-18 (batch 3 ideas 29, 30; both hard, difficulty 4), with notification teasers.
 - Server content only: no app change, no migration. Deploy from the Liara panel.
+
 
 # server 1.112.0 + app 1.60.0+117: «کی کجا؟» 60 nights (5 Dec 2026)
 
@@ -106,6 +111,7 @@
 - c109 «نامه‌ای که پست نشد» publishes 2027-01-15, c110 «تخت رو به پنجره» publishes 2027-01-16 (batch 3 ideas 27, 28; both hard, difficulty 4), with notification teasers.
 - Server content only: no app change, no migration. Deploy from the Liara panel.
 
+
 # server 1.106.0 + app 1.54.0+109: «کی کجا؟» variety, portraits per puzzle, daily mission (1 Dec 2026)
 
 - Puzzles 5-30 of every level are redrawn (puzzles 1-4 are byte for byte the same). Every level now uses both houses, 14 places (house + room), at most 3 nights per place, all 8 people as thief (at most 4 nights each), and no two nights running with the same thief or place. New objects and evenings.
@@ -129,15 +135,18 @@
 - Day n is `pool[n-1]` from 29 Nov 2026: with 30 puzzles the last day with a puzzle is 28 Dec 2026 (its puzzles stay until 29 Dec 09:00 Tehran), unless the start day was moved in the admin panel.
 - Server content only: no app change, no migration. Deploy from the Liara panel.
 
+
 # server 1.102.0: nightly cases c107, c108 (30 Nov 2026)
 
 - c107 «دفتر خاطره‌های واگن چهار» publishes 2027-01-13 (batch 3 idea 25, hard, difficulty 4), c108 «کیف دوخت‌خورده» publishes 2027-01-14 (batch 3 idea 26, medium, difficulty 3), with notification teasers.
 - Server content only: no app change, no migration. Deploy from the Liara panel.
 
+
 # server 1.101.0: nightly cases c105, c106 (29 Nov 2026)
 
 - c105 «قالبی که در غبار گم شد» publishes 2027-01-11, c106 «پاکت مهرشده‌ی باران‌دخت» publishes 2027-01-12 (batch 3 ideas 23, 24; both hard, difficulty 4), with notification teasers.
 - Server content only: no app change, no migration. Deploy from the Liara panel.
+
 
 # server 1.100.0: «کی کجا؟» step log and report in the admin panel (29 Nov 2026)
 
