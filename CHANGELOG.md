@@ -1,3 +1,9 @@
+# server 1.119.0: nightly cases c119, c120 (7 Dec 2026)
+
+- c119 «صدای پشت شال» publishes 2027-01-25 and c120 «زیر لبه‌ی جلیقه» publishes 2026-12-12 (batch 3 ideas 37, 38; both medium, difficulty 3), with notification teasers.
+- Spread (Amin, 6 Dec 2026): c120 took the slot of the very hard case c083 (number 75, 2026-12-12); c083 moved to number 120 (2027-01-26). c119 stays at number 119: a very hard case there would follow c092 (very hard) at 118. Only `number` and `publish` of c083 changed; no two very hard nights in a row; publish days contiguous.
+- Server content only: no app change, no migration. Deploy from the Liara panel.
+
 # server 1.118.0: «کی کجا؟» «undefined» fixed from the server (7 Dec 2026)
 
 - In nights with an id like `e009n` a statement «۲۱:۴۵ تو انبار بودم؛ undefined.» appeared (the page reads the digits after the first letter of the puzzle id to choose the wording; `+"009n"` is NaN, so the room's activity line was missing). The server now sends the page the id without the trailing `n` (`kikoja.public`), so every build from page 2 on is fixed without a new APK. Only the wording variant of some lines changes.

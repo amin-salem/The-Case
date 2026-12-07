@@ -4,7 +4,7 @@ Run `python3 server/tools/case_index.py` after adding or changing a case. One li
 puzzle type, culprit slot and portrait that the last cases did NOT use, and to find the next free slot. It carries no clue text
 and no solution. Names are in `docs/case-names.md`.
 
-Nightly cases: 118 (last: c118 published 2027-01-11). Weekend cases: 13 (last: w013 published 2026-12-24). Story chapters: 1.
+Nightly cases: 120 (last: c120 published 2026-12-12). Weekend cases: 13 (last: w013 published 2026-12-24). Story chapters: 1.
 
 ## Nightly
 
@@ -92,7 +92,7 @@ c079 | 2026-12-08 | 5 | subway | medical | صندوقِ خروج اضطراری 
 c080 | 2026-12-24 | 5 | library | crime | نامِ مستعارِ شاهد | s4 بهداد آریامنش (پژوهشگر نمایشگاه) | m_neutral_49_reserve29 | 5 | 10 | batch 1 idea #28, style S5, puzzle type 2 (library / crime), difficulty 5, شکل شب: پرونده‌
 c081 | 2027-01-13 | 5 | kitchen | business | رزرو به نام مهمان | s3 هوتن کیانفر (شریک شرکت ادویه) | m_neutral_45_freckles | 5 | 11 | batch 1 idea #29, style classic, puzzle type 4 (kitchen / business), difficulty 5
 c082 | 2026-12-17 | 5 | harbor | crime | نور زیرِ اسکله | s5 فرخ پارسامهر (پیمانکار باربری) | m_neutral_43_reserve31 | 5 | 11 | batch 1 idea #30, style S3, puzzle type 1 (harbor / crime), difficulty 5, شکل شب: ظاهراً م
-c083 | 2026-12-12 | 5 | hospital | medical | نوبتی که نرسید | s1 مهرداد پویان (مدیر اداری) | m_neutral_41_oval | 5 | 11 | batch3 idea #1, style classic, puzzle type 12, hospital / medical, difficulty 5, شکل شب: ب
+c083 | 2027-01-26 | 5 | hospital | medical | نوبتی که نرسید | s1 مهرداد پویان (مدیر اداری) | m_neutral_41_oval | 5 | 11 | batch3 idea #1, style classic, puzzle type 12, hospital / medical, difficulty 5, شکل شب: ب
 c084 | 2026-12-15 | 5 | school | art | برگه‌ی شماره‌ی پنج | s1 سپهر روشن (مربی سابق کلاس طراحی کارگاه) | m_neutral_46_reserve30 | 5 | 11 | batch3 idea #2, style S1, puzzle type 17, school / art, difficulty 5, شکل شب: سندمحور
 c085 | 2026-12-26 | 5 | villa_rain | family | قاب رو به دیوار | s2 رویا آراسته (دخترعمه‌ی مریم و شهاب؛ شریک کارگاه قاب‌سازی نقش‌بند) | f_neutral_43_reserve06 | 5 | 10 | batch3 idea #3, style S2, puzzle type 16, villa_rain / family, difficulty 5, شکل شب: شیءمح
 c086 | 2026-12-31 | 5 | lab | science | سوت باغ شیشه‌ای | s4 داریوش فرزان (مدیر مرکز) | m_neutral_47_reserve05 | 5 | 10 | batch3 idea #4, style S3, puzzle type 13, lab / science, difficulty 5, شکل شب: غیبت‌محور
@@ -126,8 +126,10 @@ c113 | 2027-01-21 | 4 | subway | crime | اسکناس‌شمار پشت دیوا
 c114 | 2026-12-23 | 4 | library | science | حاشیه‌ای برای چاپ دوم | s5 تیام مهرورز (پژوهشگر، دستیار سابق استاد) | m_neutral_35_reserve33 | 5 | 9 | batch 3 idea #32, style S5, puzzle type 1, library / science, difficulty 4, شکل شب: سندمحو
 c115 | 2026-12-27 | 4 | airport | travel | بدرقه برای کسی دیگر | s1 داراب سروستانی (شریک آژانس کاروان‌سالار؛ مسئول پذیرش گروه در فرودگاه) | m_mid_officer | 5 | 8 | batch 3 idea #33, style کلاسیک, puzzle type 4, airport / travel, difficulty 4, شکل شب: شیء
 c116 | 2027-01-14 | 4 | tower | business | اتاق بی‌صاحب | s1 لعیا آذرمهر (مدیر واگذاری) | f_neutral_44_reserve26 | 5 | 9 | batch 3 idea #34, style S2, puzzle type 12, tower / business, difficulty 4, شکل شب: بازجوی
-c117 | 2027-01-23 | 3 | kitchen | medical | وعده‌ی آخر دفتر | s2 جمشید آذرنیا (مدیر سابق آسایشگاه (آن موقع ۴۳ ساله)) | m_old_rich | 5 | 8 | -
-c118 | 2027-01-11 | 3 | school | art | صاحب اثر | s3 شقایق نیک‌مهر (برگزارکننده‌ی نمایشگاه) | f_neutral_48_square | 5 | 7 | -
+c117 | 2027-01-23 | 3 | kitchen | medical | وعده‌ی آخر دفتر | s2 جمشید آذرنیا (مدیر سابق آسایشگاه (آن موقع ۴۳ ساله)) | m_old_rich | 5 | 8 | batch 3 idea #35, style S1, puzzle type 5, kitchen / medical, difficulty 3, شکل شب: ترتیب‌
+c118 | 2027-01-11 | 3 | school | art | صاحب اثر | s3 شقایق نیک‌مهر (برگزارکننده‌ی نمایشگاه) | f_neutral_48_square | 5 | 7 | batch 3 idea #36, style S5, puzzle type 3ج, school / art, difficulty 3, شکل شب: سندمحور
+c119 | 2027-01-25 | 3 | snow_lodge | family | صدای پشت شال | s4 کامیاد دادآفرین (آشپز رستوران، خواهرزاده‌ی خانم‌جان) | m_mid_barista | 5 | 8 | batch 3 idea #37, style S3, puzzle type 16, snow_lodge / family, difficulty 3, شکل شب: شیء
+c120 | 2026-12-12 | 3 | harbor | crime | زیر لبه‌ی جلیقه | s4 تهمورث گیلانی (مأمور تحویل کالای توقیفی) | m_mid_technician | 5 | 8 | batch 3 idea #38, style S6, puzzle type 14, harbor / crime, difficulty 3, شکل شب: ریزنشانه
 
 ## Weekend
 
@@ -153,20 +155,20 @@ s01ch01 | هفت‌ستاره | bazaar_night | family
 
 ## Last ten nightly cases (a new case differs from all of these)
 
-- c109: scene lab, category science, culprit slot s1, type: batch 3 idea #27, style S1, puzzle type 2, lab / science, difficulty 4, شکل شب: غیبت‌محور
-- c110: scene hotel, category medical, culprit slot s3, type: batch 3 idea #28, style S3, puzzle type 6, hotel / medical, difficulty 4, شکل شب: ترتیب‌مح
 - c111: scene museum, category art, culprit slot s2, type: batch 3 idea #29, style S6, puzzle type 10, museum / art, difficulty 4, شکل شب: سندمحور
 - c112: scene warehouse, category family, culprit slot s4, type: batch 3 idea #30, style S7, puzzle type 11, warehouse / family, difficulty 4, شکل شب: ریزن
 - c113: scene subway, category crime, culprit slot s5, type: batch 3 idea #31, style S2, puzzle type 5, subway / crime, difficulty 4, شکل شب: ترتیب‌محو
 - c114: scene library, category science, culprit slot s5, type: batch 3 idea #32, style S5, puzzle type 1, library / science, difficulty 4, شکل شب: سندمحو
 - c115: scene airport, category travel, culprit slot s1, type: batch 3 idea #33, style کلاسیک, puzzle type 4, airport / travel, difficulty 4, شکل شب: شیء
 - c116: scene tower, category business, culprit slot s1, type: batch 3 idea #34, style S2, puzzle type 12, tower / business, difficulty 4, شکل شب: بازجوی
-- c117: scene kitchen, category medical, culprit slot s2, type: -
-- c118: scene school, category art, culprit slot s3, type: -
+- c117: scene kitchen, category medical, culprit slot s2, type: batch 3 idea #35, style S1, puzzle type 5, kitchen / medical, difficulty 3, شکل شب: ترتیب‌
+- c118: scene school, category art, culprit slot s3, type: batch 3 idea #36, style S5, puzzle type 3ج, school / art, difficulty 3, شکل شب: سندمحور
+- c119: scene snow_lodge, category family, culprit slot s4, type: batch 3 idea #37, style S3, puzzle type 16, snow_lodge / family, difficulty 3, شکل شب: شیء
+- c120: scene harbor, category crime, culprit slot s4, type: batch 3 idea #38, style S6, puzzle type 14, harbor / crime, difficulty 3, شکل شب: ریزنشانه
 
 ## Counts
 
-scenes: airport 6, bazaar_night 6, desert 6, harbor 7, hospital 7, hotel 6, kitchen 6, lab 8, library 8, museum 7, office 7, school 7, snow_lodge 6, subway 5, theater 7, tower 6, train 5, villa_rain 8, warehouse 6, wedding 7
-categories: art 22, business 19, crime 19, family 17, medical 16, science 18, travel 20
-culprit slots (nightly): s1 24, s2 24, s3 24, s4 22, s5 24
-difficulty (nightly): 2 2, 3 9, 4 67, 5 40
+scenes: airport 6, bazaar_night 6, desert 6, harbor 8, hospital 7, hotel 6, kitchen 6, lab 8, library 8, museum 7, office 7, school 7, snow_lodge 7, subway 5, theater 7, tower 6, train 5, villa_rain 8, warehouse 6, wedding 7
+categories: art 22, business 19, crime 20, family 18, medical 16, science 18, travel 20
+culprit slots (nightly): s1 24, s2 24, s3 24, s4 24, s5 24
+difficulty (nightly): 2 2, 3 11, 4 67, 5 40

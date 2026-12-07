@@ -680,3 +680,16 @@ Opus fixers applied the audit findings (key facts into cards, one meaning per wo
 - Spread: c118 took the slot of very hard c092 (number 105, 2027-01-11); c092 moved to number 118 (2027-01-24). c117 stays at number 117: a displaced very hard case there would follow c072 (very hard, number 116). Only `number` and `publish` of c092 changed; no two very hard nights in a row; publish days contiguous.
 - Changes from the ideas: c117 Jamshid 63/43 (portrait age), Soolmaz is his half-sister; c118 Shaghayegh and Ardeshiran are cousins, Nimavand 32.
 - Length: both about 13.7k characters of file (about 9k of text).
+
+### 2026-12-07 nightly (Sonnet coordinator, Opus writer): c119, c120 from batch 3 (ideas 37, 38), medium (difficulty 3)
+
+| case | publish | type | culprit | blind test |
+|---|---|---|---|---|
+| c119 «صدای پشت شال» | 2027-01-25 (number 119) | batch 3 idea #37, style S3, puzzle type 16, snow_lodge / family, difficulty 3, شکل شب: شیءمحور | s4 کامیاد دادآفرین | three runs: 93%, 90%, 90% (felt 3 to 3.5); no single card or tool line decides; the last fix round (stand tracks, ledger window, s3 lines) was not retested |
+| c120 «زیر لبه‌ی جلیقه» | 2026-12-12 (number 75, spread slot) | batch 3 idea #38, style S6, puzzle type 14, harbor / crime, difficulty 3, شکل شب: ریزنشانه‌محور | s4 تهمورث گیلانی | three runs: 93%, 92%, 93-95% (felt 3); no single card or tool line decides; the last fix round (Marzieh line, pliers time, grandson, seal-number column) was not retested |
+
+- Plans: docs/reviews/c119-plan.md, c120-plan.md (all fix rounds listed). Ideas said difficulty 5; written at 3 (Amin, 6 Dec 2026).
+- Spread: c120 took the slot of very hard c083 (number 75, 2026-12-12); c083 moved to number 120 (2027-01-26). c119 stays at 119 (a very hard case there would follow c092 at 118). Only `number` and `publish` of c083 changed.
+- Renames from the ideas (names already used): c119 فرزان -> کامیاد دادآفرین, مرجان -> ماهپاره پورنیک, ساسان‌مهر کاویانی/پریماه رهنما -> سپهرآرا (the dead owner is a woman, توران‌دخت مهربان); c120 title «دکمه زیر جلیقه» -> «زیر لبه‌ی جلیقه», فرنازک -> مرضیه دادور, بهزادان -> تهمورث گیلانی, مهوش -> سمیه بهمن‌یار (his cousin), آرشام فرهی -> آرشام کلانتری, هوشنگ‌فر -> نادعلی کاشفی.
+- Length: about 15.9k (c119) and 15.6k (c120) characters of file, above the medium target (fix rounds added explanations).
+- Culprit portraits: c119 m_mid_barista, c120 m_mid_technician (fresh faces).
