@@ -129,14 +129,23 @@ class _KikojaBoardState extends State<KikojaBoard> with AutomaticKeepAliveClient
         child: MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1.15,
           child: Row(children: [
-            for (final l in _levels.entries) ...[
-              _pill(ValueKey('kk-level-${l.key}'), l.value, _level == l.key, () {
-                setState(() => _level = l.key);
-                _load();
-              }),
-              const SizedBox(width: 8),
-            ],
-            const Spacer(),
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    for (final l in _levels.entries) ...[
+                      _pill(ValueKey('kk-level-${l.key}'), l.value, _level == l.key, () {
+                        setState(() => _level = l.key);
+                        _load();
+                      }),
+                      const SizedBox(width: 8),
+                    ],
+                  ]),
+                ),
+              ),
+            ),
             if (Api.i.friendsOn) _pill(const ValueKey('kk-friends'), 'دوستان', widget.friends, () => widget.onFriends(!widget.friends)),
           ]),
         ),

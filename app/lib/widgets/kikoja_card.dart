@@ -125,12 +125,16 @@ class _KikojaHomeCardState extends State<KikojaHomeCard> {
             Text(done && foot.isNotEmpty ? foot : (title.isEmpty ? '' : 'امروز گم شده: $title'),
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: tBody(12, color: done ? K.textSoft : const Color(0xFF9FB9B6))),
             const SizedBox(height: 6),
-            Row(children: [
-              for (var i = 0; i < ls.length; i++) ...[
-                if (i > 0) const SizedBox(width: 6),
-                _Door(l: ls[i], onTap: () => _tap(ls[i])),
-              ],
-            ]),
+            // a very large system font makes the three doors smaller instead of cutting them
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                for (var i = 0; i < ls.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  _Door(l: ls[i], onTap: () => _tap(ls[i])),
+                ],
+              ]),
+            ),
             if (seenBy.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4),

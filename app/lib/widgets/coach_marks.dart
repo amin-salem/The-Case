@@ -103,7 +103,7 @@ class _CoachMarksState extends State<CoachMarks> {
                     margin: const EdgeInsetsDirectional.only(end: 4),
                     decoration: BoxDecoration(color: i <= widget.step ? K.kraftDark : K.kraft.withValues(alpha: 0.45), borderRadius: BorderRadius.circular(99)),
                   ),
-              const Spacer(),
+              Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
               TextButton(
                 key: const ValueKey('guide-skip'),
                 style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: K.inkSoft),
@@ -118,6 +118,7 @@ class _CoachMarksState extends State<CoachMarks> {
                 onPressed: widget.onNext,
                 child: Text(widget.nextLabel ?? (last ? 'فهمیدم' : 'بعدی'), style: Ts.button.copyWith(color: K.paper)),
               ),
+              ])))),
             ]),
           ]),
         ),
