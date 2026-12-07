@@ -25,9 +25,9 @@ Rules for anyone who writes or generates puzzles:
 - A detective who started a night's classic puzzle on an old build keeps it after updating; the reward and the unlock price are never taken or paid twice for the same night and level.
 - **Movement rule:** build 110 gets it as `rules` and shows signs; only older builds get the sentence inside `story`.
 - **Discovery moment:** `tools/kikoja_page/move.js` marks two pinned statements that need an impossible walk (doors and locks only, never the answer). First-time guide and discovery are logged as `kj_guide` / `kj_find` (`POST /v1/kikoja/{level}/seen`) and shown in the admin funnel.
-- **Daily mission** `kikoja_solve` (`app/missions.py`): every day since server 1.121.0 (third place; on a weekend day second place, the weekend case keeps its own), only when `kikoja.mission_open`. Counted in the accuse endpoint on a real first solve; no coins of its own.
+- **Daily mission** `kikoja_solve` (`app/missions.py`): every day since server 1.122.0 (third place; on a weekend day second place, the weekend case keeps its own), only when `kikoja.mission_open`. Counted in the accuse endpoint on a real first solve; no coins of its own.
 
-## «کی کجا؟»: fair and visible (7 Dec 2026, server 1.121.0, app build 118)
+## «کی کجا؟»: fair and visible (7 Dec 2026, server 1.122.0, app build 118)
 
 - **Lighter nights from 8 Dec (night 10).** Goal: about 70% / 40% / 25% solved (easy / medium / hard); it was 47% / 10% / 0%. Nights 10-60 were redrawn with `node server/tools/kikoja/relight.js --from 10` (only what is said; place, cast, object and thief stay). `--table` prints the difficulty. Easy: one clear pair, nights 10-23 need no witness; medium and hard: a clear pair and one plain witness. Judge with the funnel report after a week. **Deploy before 09:00 Tehran on 8 Dec**, otherwise night 10 changes after it opened. `generate.js` still makes the old, harder nights: run `relight.js --from N` on whatever it appends, before those nights open.
 - **Mistakes:** the first wrong «who» of a run is free (`kikoja_runs.free_who_used`, logged `kj_wrong` with `free`). Wrong lie / contradiction / witness always cost.

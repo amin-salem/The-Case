@@ -1,4 +1,4 @@
-# server 1.121.0 + app 1.61.0+118: «کی کجا؟» fair and visible, new-feature notes, short guide (7 Dec 2026)
+# server 1.122.0 + app 1.61.0+118: «کی کجا؟» fair and visible, new-feature notes, short guide (7 Dec 2026)
 
 Server:
 - Nights 10-60 of all three levels (from 8 Dec 2026, 09:00) were redrawn lighter; nights 1-9 and `puzzles_classic.json` are byte for byte as before. Place, room, evening, object, cast, roles, faces, thief and `pv` of every night are unchanged. Tool: `server/tools/kikoja/relight.js` (measure in `engine.js`).
@@ -11,6 +11,11 @@ App:
 - «کی کجا؟»: streak flame and one line of numbers on the home card, a new result page, a tab in «برترها» (levels, friends), a streak page. Leaving a puzzle and coming back no longer resets its clock.
 - After an update each new feature is shown once on the home screen (`kNewFeatures` in `data/whats_new.dart`). A new install gets a short welcome guide (`data/guide_topics.dart`); Settings → «راهنما» replays it; the first opening of «کی کجا؟» has its own short tour. Everything closes with «رد کردن».
 - The design system lives in `docs/design-system/`.
+# server 1.121.0: nightly cases c121, c122 (7 Dec 2026)
+
+- c121 «هفت ثانیه» publishes 2027-01-27 and c122 «تسویه در تاریکی» publishes 2026-12-24 (batch 3 ideas 39, 40; both medium, difficulty 3), with notification teasers.
+- Spread (Amin, 6 Dec 2026): c122 took the slot of the very hard case c080 (number 87, 2026-12-24, the 5-slot farthest from any medium night); c080 moved to number 122 (2027-01-28). c121 stays at number 121: a very hard case there would follow c083 (very hard) at 120. Only `number` and `publish` of c080 changed; no two very hard nights in a row; publish days contiguous.
+- Server content only: no app change, no migration. Deploy from the Liara panel.
 
 # server 1.120.0: nightly cases c119, c120 (7 Dec 2026)
 

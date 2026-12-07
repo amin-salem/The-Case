@@ -899,7 +899,7 @@ class Api extends ChangeNotifier {
     }
   }
 
-  /// «کی کجا؟» is shown to this detective by a server that also has its board, streak and experience (1.121.0+).
+  /// «کی کجا؟» is shown to this detective by a server that also has its board, streak and experience (1.122.0+).
   bool kikojaOn = false;
 
   void _setKikojaOn(bool on) {
