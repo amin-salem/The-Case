@@ -1,3 +1,7 @@
+# server 1.119.0: «کی کجا؟» in the funnel and retention report (7 Dec 2026)
+
+- The text of «قیف و ماندگاری» («کپی به‌صورت متن») has a new block `[«کی کجا؟»]`: who saw the card, opened a puzzle, played and solved (all players and the ones who signed up in the window), per level (players, runs, solved, failed, three plaques, mistakes, median seconds, paid unlocks, reopens, guide and «impossible walk» events, wrong accusations by step, hints bought), how many different days people played, return to the puzzle D1/D3/D7 from the first play, the overlap with the cases, players per day, coins spent. Test and smoke players are left out. Source: `kikoja_runs` and the `kj_*` events (no new table, nothing to set); a failing block returns `section_failed` and the rest works.
+
 # server 1.118.0: «کی کجا؟» «undefined» fixed from the server (7 Dec 2026)
 
 - In nights with an id like `e009n` a statement «۲۱:۴۵ تو انبار بودم؛ undefined.» appeared (the page reads the digits after the first letter of the puzzle id to choose the wording; `+"009n"` is NaN, so the room's activity line was missing). The server now sends the page the id without the trailing `n` (`kikoja.public`), so every build from page 2 on is fixed without a new APK. Only the wording variant of some lines changes.

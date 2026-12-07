@@ -329,7 +329,7 @@ The list is data in `app/lib/data/whats_new.dart` (`kWhatsNew`, newest first). T
 
 ## Funnel and retention (17 Oct 2026, server 1.27.0)
 
-Panel tab **🧭 قیف و ماندگاری** (`/admin/ui`), data from `GET /admin/api/funnel?days=30` (1-90 days; cached 60 s per worker, so a number can be a minute old; «تازه‌سازی» asks again). «کپی به‌صورت متن» copies a plain-text summary to paste to Claude.
+Panel tab **🧭 قیف و ماندگاری** (`/admin/ui`), data from `GET /admin/api/funnel?days=30` (1-90 days; cached 60 s per worker, so a number can be a minute old; «تازه‌سازی» asks again). «کپی به‌صورت متن» copies a plain-text summary to paste to Claude. Since server 1.119.0 the text has a `[«کی کجا؟»]` block (levels, days played, return from the first play, overlap with the cases; from `kikoja_runs` and the `kj_*` events, test accounts left out).
 
 - **Where the numbers come from:** only existing tables. **Retention is derived from case activity**, not from app opens: a player «returned on day N» if one of his cases was opened or finished on the Tehran calendar day N days after his signup day. If a player opens the app and does nothing, he is not counted as returned (he is counted in DAU/WAU, which use `last_seen`). Days are Tehran calendar days.
 - **Left out of every number:** test accounts (device id «smoke-…») and banned players.

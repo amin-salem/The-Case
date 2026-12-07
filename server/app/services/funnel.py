@@ -23,9 +23,9 @@ from typing import Any, Awaitable, Callable
 from sqlalchemy import Integer, and_, case, cast, extract, func, literal_column, not_, or_, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .. import content, economy
+from .. import content, economy, kikoja, kikoja_log
 from ..models import CaseProgress as CP
-from ..models import Player, Purchase
+from ..models import Event, KikojaRun, Player, Purchase
 from ..purge import SMOKE_PREFIX
 
 log = logging.getLogger("funnel")
@@ -291,9 +291,101 @@ async def _quality(s: AsyncSession, f: Frame) -> dict:
             "cases_days": QUALITY_DAYS, "cases": cases}
 
 
+LEVEL_LETTER = {"easy": "e", "medium": "m", "hard": "h"}
+
+
+async def _kikoja(s: AsyncSession, f: Frame) -> dict:
+    """«کی کجا؟» (Amin, 7 Dec 2026): how detectives meet the daily puzzle. Runs (kikoja_runs) give who really played, the log events
+    (kj_card / kj_view) give who only saw the card or opened it. Per level, per days played, retention of the first-play cohorts, the
+    overlap with the cases, and the event report of `kikoja_log` for wrong steps, hints and coin sinks."""
+    pl = _players(f)
+    ok = _valid_player()
+    runs_day = f.idx(KikojaRun.created_at)
+    run_base = [KikojaRun.created_at >= f.start, ok]
+    out: dict[str, Any] = {}
+
+    async def distinct_events(name, only_new=False):
+        q = select(func.count(func.distinct(Event.player_id))).select_from(Event).join(Player, Player.id == Event.player_id).where(
+            Event.name == name, Event.ts >= f.start, ok)
+        if only_new:
+            q = q.where(Event.player_id.in_(select(pl.c.pid)))
+        return _i(await s.scalar(q))
+
+    async def distinct_runs(*cond, only_new=False):
+        q = select(func.count(func.distinct(KikojaRun.player_id))).select_from(KikojaRun).join(Player, Player.id == KikojaRun.player_id).where(*run_base, *cond)
+        if only_new:
+            q = q.where(KikojaRun.player_id.in_(select(pl.c.pid)))
+        return _i(await s.scalar(q))
+
+    registered = _i(await s.scalar(select(func.count()).select_from(pl)))
+    allp = {"saw_card": await distinct_events("kj_card"), "viewed": await distinct_events("kj_view"), "played": await distinct_runs(),
+            "solved": await distinct_runs(KikojaRun.solved.is_(True))}
+    new = {"registered": registered, "saw_card": await distinct_events("kj_card", True), "viewed": await distinct_events("kj_view", True),
+           "played": await distinct_runs(only_new=True), "solved": await distinct_runs(KikojaRun.solved.is_(True), only_new=True)}
+    out["players"] = allp
+    out["new_players"] = {**new, **{f"{k}_pct": _pct(new[k], registered) for k in ("saw_card", "viewed", "played", "solved")}}
+    # per level
+    letter = func.substr(KikojaRun.puzzle_id, 1, 1)
+    failed = and_(KikojaRun.solved.is_(False), KikojaRun.mistakes >= kikoja.MAX_MISTAKES)
+    per = (await s.execute(select(
+        letter, func.count(func.distinct(KikojaRun.player_id)), func.count(),
+        func.sum(case((KikojaRun.solved.is_(True), 1), else_=0)), func.sum(case((failed, 1), else_=0)),
+        func.sum(case((KikojaRun.unlocked.is_(True), 1), else_=0)), func.sum(case((KikojaRun.reopened.is_(True), 1), else_=0)),
+        func.sum(case((and_(KikojaRun.solved.is_(True), KikojaRun.stars >= 3), 1), else_=0)),
+        func.avg(KikojaRun.mistakes))
+        .select_from(KikojaRun).join(Player, Player.id == KikojaRun.player_id).where(*run_base).group_by(letter))).all()
+    meds = await _percentiles(s, select(KikojaRun.secs.label("v"), letter.label("g")).select_from(KikojaRun).join(Player, Player.id == KikojaRun.player_id)
+                              .where(*run_base, KikojaRun.solved.is_(True), KikojaRun.secs > 0), group=True)
+    got = {r[0]: r for r in per}
+    levels = {}
+    for lv, ch in LEVEL_LETTER.items():
+        r = got.get(ch)
+        n = _i(r[2]) if r else 0
+        m = meds.get(ch, [None])[0]
+        levels[lv] = {"players": _i(r[1]) if r else 0, "runs": n, "solved": _i(r[3]) if r else 0, "failed": _i(r[4]) if r else 0,
+                      "paid_unlock": _i(r[5]) if r else 0, "reopened": _i(r[6]) if r else 0,
+                      "three_stars": _i(r[7]) if r else 0, "avg_mistakes": round(float(r[8]), 2) if r and r[8] is not None else None,
+                      "solved_pct": _pct(_i(r[3]), n) if r else None, "failed_pct": _pct(_i(r[4]), n) if r else None,
+                      "median_secs": None if m is None else round(m)}
+    out["levels"] = levels
+    # days: distinct play days per player (1, 2, 3-4, 5+) and the people per day
+    pdays = (select(KikojaRun.player_id.label("pid"), runs_day.label("a")).select_from(KikojaRun).join(Player, Player.id == KikojaRun.player_id)
+             .where(*run_base).distinct().subquery())
+    cnt = select(func.count().label("n")).select_from(pdays).group_by(pdays.c.pid).subquery()
+    dist = dict((await s.execute(select(cnt.c.n, func.count()).group_by(cnt.c.n))).all())
+    out["play_days"] = {"d1": _i(dist.get(1)), "d2": _i(dist.get(2)), "d3_4": _i(dist.get(3)) + _i(dist.get(4)), "d5_plus": sum(_i(v) for k, v in dist.items() if k >= 5)}
+    daily = dict((await s.execute(select(pdays.c.a, func.count()).group_by(pdays.c.a))).all())
+    out["daily"] = [{"day": d.isoformat(), "players": _i(daily.get(i))} for i, d in enumerate(f.dates)]
+    # retention of the people by their first play day: back on the puzzle exactly N days later
+    first = select(pdays.c.pid.label("pid"), func.min(pdays.c.a).label("a0")).group_by(pdays.c.pid).subquery()
+    ret = {}
+    for n in RETENTION_DAYS:
+        lim = f.eligible(n)
+        if lim < 0:
+            ret[f"d{n}"] = {"of": 0, "returned": 0, "pct": None}
+            continue
+        back = select(pdays.c.pid).where(pdays.c.pid == first.c.pid, pdays.c.a == first.c.a0 + n).exists()
+        of, got_back = (await s.execute(select(func.count(), func.sum(case((back, 1), else_=0))).select_from(first).where(first.c.a0 <= lim))).one()
+        ret[f"d{n}"] = {"of": _i(of), "returned": _i(got_back), "pct": _pct(_i(got_back), _i(of))}
+    out["retention"] = ret
+    # overlap with the cases (this window)
+    kj_players = select(KikojaRun.player_id).join(Player, Player.id == KikojaRun.player_id).where(*run_base).distinct()
+    case_players = select(CP.player_id).join(Player, Player.id == CP.player_id).where(CP.opened_at >= f.start, ok).distinct()
+    both = _i(await s.scalar(select(func.count()).select_from(kj_players.where(KikojaRun.player_id.in_(case_players)).subquery())))
+    case_n = _i(await s.scalar(select(func.count()).select_from(case_players.subquery())))
+    out["overlap"] = {"case_players": case_n, "kikoja_players": allp["played"], "both": both, "kikoja_only": max(0, allp["played"] - both),
+                      "cases_only": max(0, case_n - both), "case_players_who_played_kikoja_pct": _pct(both, case_n)}
+    # the event log: guide, wrong steps, hints, coin sinks
+    rep = await kikoja_log.report(s, days=min(f.days, 60), testers=False)
+    out["events"] = {"card_players": rep["card_players"], "players": rep["players"], "capped": rep["capped"],
+                     "levels": {lv: {k: v[k] for k in ("guide", "found", "viewed", "unlocked", "played", "solved", "failed", "reopened", "wrong", "hints")}
+                                for lv, v in rep["funnel"].items()}, "coins": rep["coins"]}
+    return out
+
+
 SECTIONS: dict[str, Callable[[AsyncSession, Frame], Awaitable[dict]]] = {
     "signups": _signups, "funnel": _funnel, "retention": _retention, "drop_off": _drop_off,
-    "money": _money, "quality": _quality}
+    "money": _money, "quality": _quality, "kikoja": _kikoja}
 
 
 async def build(session: AsyncSession, days: int = 30, now: datetime | None = None) -> dict:
@@ -371,4 +463,33 @@ def summary_text(d: dict) -> str:
               f"میانه‌ی زمان فعال تا حل: {q['median_active_seconds']} ثانیه؛ میانگین سرنخ: {q['avg_hints']}"]
         L += [f"{c['case']} {c['title']}: باز {c['opened']}، حل {_p(c['solved_pct'])}، شکست {_p(c['failed_pct'])}، میانه {c['median_active_seconds']}ث"
               for c in q["cases"]]
+    L.append("\n[«کی کجا؟»]" + (" خطا" if bad("kikoja") else ""))
+    if not bad("kikoja") and d.get("kikoja"):
+        k = d["kikoja"]
+        a, n = k["players"], k["new_players"]
+        L += [f"همه‌ی کارآگاه‌ها: کارت را دیدند {a['saw_card']}، پازل را باز کردند {a['viewed']}، بازی کردند {a['played']}، حل کردند {a['solved']}",
+              f"ثبت‌نامی‌های همین بازه ({n['registered']}): کارت را دیدند {n['saw_card']} ({_p(n['saw_card_pct'])})، باز کردند {n['viewed']} ({_p(n['viewed_pct'])})، "
+              f"بازی کردند {n['played']} ({_p(n['played_pct'])})، حل کردند {n['solved']} ({_p(n['solved_pct'])})"]
+        for lv, fa in kikoja_log.LEVEL_FA.items():
+            v, e = k["levels"][lv], k["events"]["levels"][lv]
+            L.append(f"{fa}: بازیکن {v['players']}، بازی {v['runs']}، حل {v['solved']} ({_p(v['solved_pct'])})، شکست {v['failed']} ({_p(v['failed_pct'])})، پلاک ۳ {v['three_stars']}، "
+                     f"میانگین اشتباه {v['avg_mistakes'] if v['avg_mistakes'] is not None else '—'}، میانه‌ی زمان تا حل {v['median_secs'] if v['median_secs'] is not None else '—'} ثانیه؛ "
+                     f"باز کردن با سکه {v['paid_unlock']}، فرصت دوباره {v['reopened']}؛ از لاگ: باز کرد {e['viewed']}، شروع {e['played']}، "
+                     f"راهنمای اول {e['guide']}، «جای ناممکن» {e['found']}")
+            if e["wrong"]:
+                L.append("  اتهام اشتباه به تفکیک مرحله (دزد/دروغ/تناقض/شاهد): " + "، ".join(f"{kikoja_log.STEP_FA.get(x, x)} {c}" for x, c in e["wrong"].items()))
+            if e["hints"]:
+                L.append("  راهنماهای خرج‌شده: " + "، ".join(f"{x} {c}" for x, c in e["hints"].items()))
+        pdn = k["play_days"]
+        L.append(f"در چند روز مختلف بازی کردند: ۱ روز {pdn['d1']}، ۲ روز {pdn['d2']}، ۳ تا ۴ روز {pdn['d3_4']}، ۵ روز یا بیشتر {pdn['d5_plus']}")
+        r = k["retention"]
+        L.append("برگشت به «کی کجا؟» از اولین بازی: " + "؛ ".join(f"D{x} {_p(r[f'd{x}']['pct'])} ({r[f'd{x}']['returned']} از {r[f'd{x}']['of']})" for x in RETENTION_DAYS))
+        o = k["overlap"]
+        L.append(f"هم‌پوشانی با پرونده‌ها: بازیکن پرونده {o['case_players']}، بازیکن «کی کجا؟» {o['kikoja_players']}، هر دو {o['both']}، فقط «کی کجا؟» {o['kikoja_only']}؛ "
+                 f"{_p(o['case_players_who_played_kikoja_pct'])} از بازیکن‌های پرونده «کی کجا؟» را هم بازی کردند")
+        L.append("بازیکن در هر روز (۱۴ روز آخر): " + "، ".join(f"{x['day'][5:]}: {x['players']}" for x in k["daily"][-14:]))
+        if k["events"]["coins"]:
+            L.append("سکه‌ی «کی کجا؟»: " + "، ".join(f"{x} {c['n']} بار، جمع {c['sum']}" for x, c in k["events"]["coins"].items()))
+        if k["events"]["capped"]:
+            L.append("هشدار: لاگ رویدادها به سقف خواندن رسیده؛ عددهای بخش لاگ ممکن است کم باشد.")
     return "\n".join(L)
