@@ -33,7 +33,12 @@ import 'package:the_case/screens/case_screen.dart';
 import 'package:the_case/screens/dialogs.dart';
 import 'package:the_case/screens/home_screen.dart';
 import 'package:the_case/screens/inbox_sheet.dart';
+import 'package:the_case/data/guide_topics.dart';
+import 'package:the_case/data/whats_new.dart';
+import 'package:the_case/screens/kikoja_streak_screen.dart';
 import 'package:the_case/screens/leaderboard_screen.dart';
+import 'package:the_case/screens/welcome_screen.dart';
+import 'package:the_case/widgets/guide_tour.dart';
 import 'package:the_case/screens/main_shell.dart';
 import 'package:the_case/screens/result_screen.dart';
 import 'package:the_case/screens/riddles_screen.dart';
@@ -235,6 +240,7 @@ Map<String, dynamic> _freshProgress() =>
 
 /// Per-case progress the fake server answers with (tests change it before rendering).
 final Map<String, Map<String, dynamic>> _progress = {};
+bool _kikoja = false; // the fake server shows «کی کجا؟»
 bool _offline = false;
 bool _todaySolved = false;
 Duration _configDelay = Duration.zero;
@@ -447,6 +453,27 @@ Future<http.Response> _serve(http.Request req) async {
       'correct': true, 'answer': 0, 'explain': _riddleRaw[i]['explain'], 'reward': 10, 'coins': 850,
       'item': _riddleItem(i, answered: true, correct: true),
       'gains': {'xp': 5, 'missions_done': ['۳ معمای سریع جواب بده'], 'achievements': [], 'rank_up': null},
+    };
+  } else if (path == '/v1/kikoja') {
+    Map<String, dynamic> lv(String l, bool open, bool solved) => {'level': l, 'id': 'x', 'title': 'شمعدانِ مینا', 'open': open, 'solved': solved, 'failed': false, 'price': open ? 0 : 50, 'n': 4, 'T': 4};
+    body = !_kikoja
+        ? {'visible': false}
+        : {
+            'visible': true, 'coins': 850, 'next_at': '2030-01-01T09:00:00+03:30', 'streak': 4, 'solvers': 18, 'friends_rank': 3,
+            'levels': [lv('easy', true, true), lv('medium', true, false), lv('hard', false, false)],
+          };
+  } else if (path == '/v1/kikoja/board') {
+    Map<String, dynamic> row(int i, String name, int stars, int secs) =>
+        {'pid': 'k$i', 'nickname': name, 'avatar_id': '', 'avatar_frame': '', 'rank': i, 'stars': stars, 'secs': secs, 'me': i == 4};
+    body = {
+      'rows': [row(1, 'نگار', 3, 58), row(2, 'کیوان', 3, 64), row(3, 'مهسا', 3, 75), row(4, 'آرش', 3, 102), row(5, 'بهراد', 2, 110), row(6, 'لیلا', 1, 160)],
+      'me': row(4, 'آرش', 3, 102), 'total': 22, 'next_offset': null,
+    };
+  } else if (path == '/v1/kikoja/streak') {
+    body = {
+      'streak': 5, 'solved': 23,
+      'week': [for (final (i, n) in 'شیدسچپج'.split('').indexed) {'name': n, 'done': i < 5, 'today': i == 5}],
+      'badges': [for (final (i, b) in ['هفت روز پشت‌سرهم', 'اولین معمای سخت', 'ده بار سه پلاک', 'زیر یک دقیقه'].indexed) {'id': b, 'title': b, 'got': i.isEven}],
     };
   } else if (path == '/v1/leaderboard') {
     body = _leaderboard(req.url.queryParameters['period'] ?? 'daily');
@@ -1181,5 +1208,30 @@ void main() {
   });
   shot('leaderboard_360_large', () => const LeaderboardScreen(),
       size: const Size(360, 780), textScale: 1.3, wait: const Duration(milliseconds: 1200));
+  // «کی کجا؟» seen by others, the guide and the new-feature note (docs/design-system/kikoja-canvas)
+  void kikojaOn() {
+    _kikoja = true;
+    addTearDown(() {
+      _kikoja = false;
+      Api.i.kikojaOn = false;
+    });
+  }
+
+  shot('kikoja_home', () => const HomeScreen(), before: kikojaOn, wait: const Duration(milliseconds: 1600));
+  shot('kikoja_home_360_large', () => const HomeScreen(), before: kikojaOn, size: const Size(360, 780), textScale: 1.3, wait: const Duration(milliseconds: 1600));
+  shot('kikoja_board', () => const LeaderboardScreen(), before: () {
+    kikojaOn();
+    Api.i.kikojaOn = true;
+  }, then: (t) async => _tap(t, find.text('کی کجا؟'), wait: const Duration(milliseconds: 1200)));
+  shot('kikoja_streak', () => const KikojaStreakScreen());
+  shot('guide_welcome', () => const WelcomeScreen(), before: () => Api.i.kikojaOn = true);
+  shot('guide_tour', () => const HomeScreen(), before: kikojaOn, wait: const Duration(milliseconds: 1600), then: (t) async {
+    unawaited(showGuideTour(t.element(find.byType(HomeScreen)), kGuideTopics[1].steps));
+    await _frames(t, const Duration(milliseconds: 1000));
+  });
+  shot('guide_new_feature', () => const HomeScreen(), before: kikojaOn, wait: const Duration(milliseconds: 1600), then: (t) async {
+    unawaited(showGuideTour(t.element(find.byType(HomeScreen)), [kNewFeatures.first.step], fresh: true));
+    await _frames(t, const Duration(milliseconds: 1000));
+  });
   shot('inbox', () => _Host(open: showInbox), wait: const Duration(milliseconds: 1200));
 }
