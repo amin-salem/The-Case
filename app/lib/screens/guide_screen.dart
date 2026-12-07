@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../services/api.dart';
 import '../theme.dart';
 
 class _Page {
@@ -53,18 +52,9 @@ const _pages = <_Page>[
       ['راهنمای کامل همیشه توی تنظیمات هست']),
 ];
 
-/// First-run intro and the always-available full guide (Settings → راهنما).
+/// The full guide (Settings → «راهنمای کامل بازی»). A new install starts with the short one (widgets/guide_tour.dart).
 class GuideScreen extends StatefulWidget {
-  const GuideScreen({super.key, this.firstRun = false});
-  final bool firstRun;
-
-  /// Shows the intro once; returns when the player finishes or skips.
-  static Future<void> maybeShowFirstRun(BuildContext context) async {
-    if (Api.i.flag('intro_done')) return;
-    await Api.i.setFlag('intro_done');
-    if (!context.mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GuideScreen(firstRun: true)));
-  }
+  const GuideScreen({super.key});
 
   @override
   State<GuideScreen> createState() => _GuideScreenState();
@@ -101,7 +91,7 @@ class _GuideScreenState extends State<GuideScreen> {
               alignment: AlignmentDirectional.centerEnd,
               child: TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text(widget.firstRun ? 'رد کردن' : 'بستن', style: const TextStyle(color: K.textSoft)),
+                child: const Text('بستن', style: TextStyle(color: K.textSoft)),
               ),
             ),
             Expanded(
@@ -168,7 +158,7 @@ class _GuideScreenState extends State<GuideScreen> {
                 child: FilledButton(
                   style: FilledButton.styleFrom(backgroundColor: K.brass, foregroundColor: K.ink),
                   onPressed: _next,
-                  child: Text(last ? (widget.firstRun ? 'شروع پرونده‌ها' : 'تمام') : 'بعدی',
+                  child: Text(last ? 'تمام' : 'بعدی',
                       style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                 ),
               ),

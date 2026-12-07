@@ -12,6 +12,7 @@ import '../services/haptics.dart';
 import '../services/reminders.dart';
 import '../services/sound.dart';
 import '../theme.dart';
+import '../widgets/guide_tour.dart';
 import '../widgets/notifications_card.dart';
 import '../widgets/offline.dart';
 import 'account_sheets.dart';
@@ -168,6 +169,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ]),
                 _group('پشتیبانی و قوانین', [
+                  SettingsRow(key: const ValueKey('settings-guide'), icon: Icons.tips_and_updates_rounded, title: 'راهنما', onTap: () => openWelcome(context)),
                   SettingsRow(
                     icon: Icons.menu_book_rounded,
                     title: 'راهنمای کامل بازی',

@@ -7,6 +7,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../services/api.dart';
 import '../theme.dart';
+import '../widgets/guide_tour.dart' show kKikojaGuideSeen;
 
 /// «کی کجا؟» (Amin, 25 Nov 2026): the small deduction game. The game itself is one page shipped with the app
 /// (assets/kikoja/index.html); it never knows an answer. Everything that earns something (today's puzzle, hints, the
@@ -25,12 +26,70 @@ class KikojaScreen extends StatefulWidget {
   State<KikojaScreen> createState() => _KikojaScreenState();
 }
 
-class _KikojaScreenState extends State<KikojaScreen> {
+class _KikojaScreenState extends State<KikojaScreen> with WidgetsBindingObserver {
   late final WebViewController _web;
+
+  // Leaving a puzzle and coming back must not reset its clock: the seconds of earlier visits are kept on this phone (the last few
+  // puzzles only) and added to the time the page reports.
+  static const _kSecs = 'kikoja_secs', _keepSecs = 12;
+  final _visit = Stopwatch();
+  String _timed = ''; // the unsolved puzzle being timed
+  int _before = 0;
+
+  Future<Map<String, dynamic>> _savedSecs(SharedPreferences p) async {
+    try {
+      return (jsonDecode(p.getString(_kSecs) ?? '{}') as Map).cast<String, dynamic>();
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<int> _startClock(Map<String, dynamic> state) async {
+    final run = (state['run'] as Map?) ?? const {};
+    if (state['puzzle'] == null || run['solved'] == true) return 0;
+    _timed = '${state['id']}';
+    try {
+      _before = ((await _savedSecs(await SharedPreferences.getInstance()))[_timed] as num?)?.toInt() ?? 0;
+    } catch (_) {}
+    _visit
+      ..reset()
+      ..start();
+    return _before;
+  }
+
+  Future<void> _saveClock() async {
+    final id = _timed, secs = _before + _visit.elapsed.inSeconds;
+    if (id.isEmpty) return;
+    try {
+      final p = await SharedPreferences.getInstance();
+      final all = await _savedSecs(p);
+      all.remove(id);
+      all[id] = secs;
+      while (all.length > _keepSecs) {
+        all.remove(all.keys.first);
+      }
+      await p.setString(_kSecs, jsonEncode(all));
+    } catch (e) {
+      debugPrint('kikoja clock: $e');
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) _saveClock();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _saveClock();
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(K.night)
@@ -44,7 +103,7 @@ class _KikojaScreenState extends State<KikojaScreen> {
       ..loadFlutterAsset('assets/kikoja/index.html');
   }
 
-  static const _kGuide = 'kikoja_guide_seen';
+  static const _kGuide = kKikojaGuideSeen;
 
   Future<bool> _guideSeen() async {
     try {
@@ -91,6 +150,7 @@ class _KikojaScreenState extends State<KikojaScreen> {
             if (day != null) s['levels'] = day['levels'];
           }
           s['guide'] = !await _guideSeen(); // the three-step guide, once on this phone
+          s['elapsed'] = await _startClock(s);
           await _reply(id, true, s);
           return;
         case 'guide_done':
@@ -109,7 +169,9 @@ class _KikojaScreenState extends State<KikojaScreen> {
         case 'hint':
         case 'accuse':
         case 'reopen':
-          await _reply(id, true, await Api.i.kikojaAction(widget.level, '${m['op']}', body, back: widget.back));
+          final r = await Api.i.kikojaAction(widget.level, '${m['op']}', body, back: widget.back);
+          if (r['solved'] == true) _timed = ''; // done: nothing to keep
+          await _reply(id, true, r);
           return;
         default:
           await _reply(id, false, 'bad_op');

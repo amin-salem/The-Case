@@ -899,10 +899,27 @@ class Api extends ChangeNotifier {
     }
   }
 
+  /// «کی کجا؟» is shown to this detective by a server that also has its board, streak and experience (1.121.0+).
+  bool kikojaOn = false;
+
+  void _setKikojaOn(bool on) {
+    if (kikojaOn == on) return;
+    kikojaOn = on;
+    notifyListeners();
+  }
+
+  /// Today's solvers of one level (throws when it cannot be read).
+  Future<Map<String, dynamic>> kikojaBoard(String level, {bool friends = false, int offset = 0}) async =>
+      (await _call('GET', '/v1/kikoja/board?pv=$kKikojaPage&level=$level&scope=${friends ? 'friends' : 'all'}&offset=$offset') as Map).cast<String, dynamic>();
+
+  /// My «کی کجا؟» days in a row, this week and the badges (throws when it cannot be read).
+  Future<Map<String, dynamic>> kikojaStreak() async => (await _call('GET', '/v1/kikoja/streak') as Map).cast<String, dynamic>();
+
   /// The three tiles of today («کی کجا؟»), or null when the server hides the game from this player (off, testers only) or is offline.
   Future<Map<String, dynamic>?> kikojaToday() async {
     try {
       final j = await _call('GET', '/v1/kikoja?pv=$kKikojaPage');
+      _setKikojaOn(j is Map && j['visible'] == true && j['streak'] is int);
       if (j is! Map || j['visible'] != true) return null;
       if (j['coins'] is int) _setCoins(j['coins'] as int);
       return j.cast<String, dynamic>();

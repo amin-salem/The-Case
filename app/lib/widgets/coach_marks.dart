@@ -15,7 +15,13 @@ class CoachMarks extends StatefulWidget {
     this.nextLabel,
     this.skipLabel,
     this.showCounter = true,
+    this.paperNote = false,
+    this.fresh = false,
   });
+
+  /// The note of docs/design-system (CoachMark): progress dots from the right, a text «رد کردن» and a dark button. [fresh] adds the
+  /// «تازه» tag and a faint ring around the target.
+  final bool paperNote, fresh;
 
   /// Optional button texts and the «N از M» counter, for a single-step spotlight (the help teaching).
   final String? nextLabel, skipLabel;
@@ -43,7 +49,10 @@ class _CoachMarksState extends State<CoachMarks> {
   @override
   void didUpdateWidget(covariant CoachMarks old) {
     super.didUpdateWidget(old);
-    if (old.step != widget.step) _measureSoon();
+    if (old.step != widget.step) {
+      if (widget.paperNote && widget.targets[old.step] != widget.targets[widget.step]) _hole = null; // the next target may not be on screen
+      _measureSoon();
+    }
   }
 
   /// The targets are laid out by now (or after the tab switch settles), so measure after the frame.
@@ -59,10 +68,60 @@ class _CoachMarksState extends State<CoachMarks> {
     final target = widget.targets[i].currentContext?.findRenderObject();
     final me = _self.currentContext?.findRenderObject();
     if (target is! RenderBox || me is! RenderBox || !target.hasSize || !me.hasSize || !target.attached) return;
-    final topLeft = target.localToGlobal(Offset.zero, ancestor: me);
+    final topLeft = me.globalToLocal(target.localToGlobal(Offset.zero)); // the target may live under another route
     final r = (topLeft & target.size).inflate(6);
     if (r != _hole) setState(() => _hole = r);
   }
+
+  Widget _paperNote(String title, String text, bool last) => Material(
+        color: Colors.transparent,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: K.paper,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8))],
+          ),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (widget.fresh)
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(color: K.stamp, borderRadius: BorderRadius.circular(10)),
+                child: Text('تازه', style: T.micro.copyWith(color: Colors.white)),
+              ),
+            Text(title, style: T.displayM.copyWith(color: K.ink)),
+            const SizedBox(height: 8),
+            Text(text, style: T.body.copyWith(color: K.ink)),
+            const SizedBox(height: 12),
+            Row(children: [
+              if (widget.showCounter)
+                for (var i = 0; i < widget.steps.length; i++)
+                  Container(
+                    width: i == widget.step ? 16 : 8,
+                    height: 8,
+                    margin: const EdgeInsetsDirectional.only(end: 4),
+                    decoration: BoxDecoration(color: i <= widget.step ? K.kraftDark : K.kraft.withValues(alpha: 0.45), borderRadius: BorderRadius.circular(99)),
+                  ),
+              const Spacer(),
+              TextButton(
+                key: const ValueKey('guide-skip'),
+                style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: K.inkSoft),
+                onPressed: widget.onSkip,
+                child: Text(widget.skipLabel ?? 'رد کردن', style: T.body.copyWith(color: K.inkSoft)),
+              ),
+              const SizedBox(width: 4),
+              FilledButton(
+                key: const ValueKey('guide-next'),
+                style: FilledButton.styleFrom(
+                    minimumSize: const Size(44, 44), backgroundColor: K.ink, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                onPressed: widget.onNext,
+                child: Text(widget.nextLabel ?? (last ? 'فهمیدم' : 'بعدی'), style: T.button.copyWith(color: K.paper)),
+              ),
+            ]),
+          ]),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +134,7 @@ class _CoachMarksState extends State<CoachMarks> {
         final hole = _hole;
         // the note sits under a target in the top half, above one in the bottom half
         final below = hole == null || hole.center.dy < box.maxHeight / 2;
-        final note = Material(
+        final note = widget.paperNote ? _paperNote(title, text, last) : Material(
           color: Colors.transparent,
           child: Container(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -109,7 +168,7 @@ class _CoachMarksState extends State<CoachMarks> {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () {},
-              child: CustomPaint(painter: _HolePainter(hole)),
+              child: CustomPaint(painter: _HolePainter(hole, scrim: widget.paperNote ? K.scrim : const Color(0xB3000000), ring: widget.fresh)),
             ),
           ),
           Positioned(
@@ -126,19 +185,29 @@ class _CoachMarksState extends State<CoachMarks> {
 }
 
 class _HolePainter extends CustomPainter {
-  _HolePainter(this.hole);
+  _HolePainter(this.hole, {required this.scrim, required this.ring});
   final Rect? hole;
+  final Color scrim;
+  final bool ring;
 
   @override
   void paint(Canvas c, Size s) {
     final all = Path()..addRect(Offset.zero & s);
     final h = hole;
     if (h == null) {
-      c.drawPath(all, Paint()..color = const Color(0xB3000000));
+      c.drawPath(all, Paint()..color = scrim);
       return;
     }
     final rr = RRect.fromRectAndRadius(h, const Radius.circular(14));
-    c.drawPath(Path.combine(PathOperation.difference, all, Path()..addRRect(rr)), Paint()..color = const Color(0xB3000000));
+    c.drawPath(Path.combine(PathOperation.difference, all, Path()..addRRect(rr)), Paint()..color = scrim);
+    if (ring) {
+      c.drawRRect(
+          rr.inflate(8),
+          Paint()
+            ..color = K.brass.withValues(alpha: 0.45)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2);
+    }
     c.drawRRect(
         rr,
         Paint()
@@ -148,5 +217,5 @@ class _HolePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _HolePainter old) => old.hole != hole;
+  bool shouldRepaint(covariant _HolePainter old) => old.hole != hole || old.ring != ring;
 }

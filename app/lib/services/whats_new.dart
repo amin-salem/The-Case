@@ -13,6 +13,8 @@ class WhatsNew extends ChangeNotifier {
   static const tagDays = 7;
 
   List<WhatsNewRelease> releases = kWhatsNew;
+  List<NewFeature> features = kNewFeatures;
+  final Set<String> _featuresSeen = {};
   SharedPreferences? _p;
   int _seen = 0;
   bool _snoozed = false; // «بعداً یادم بنداز»: hidden until the next app start
@@ -20,14 +22,20 @@ class WhatsNew extends ChangeNotifier {
   final Set<String> _tagOpened = {};
 
   /// Call once at start, BEFORE Api.init (a phone with no saved player is a fresh install: nothing is "new" to it).
-  Future<void> init({List<WhatsNewRelease>? list}) async {
+  Future<void> init({List<WhatsNewRelease>? list, List<NewFeature>? newFeatures}) async {
     if (list != null) releases = list;
+    if (newFeatures != null) features = newFeatures;
     _p = await SharedPreferences.getInstance();
     _snoozed = false;
     _tagFirst.clear();
     _tagOpened.clear();
     final latest = latestId;
     final fresh = !_p!.containsKey('player');
+    _featuresSeen.clear();
+    for (final f in features) {
+      if (fresh) await _p!.setBool('nf_${f.id}', true); // a new install: nothing is "new" to it, now or at the next start
+      if (_p!.getBool('nf_${f.id}') ?? false) _featuresSeen.add(f.id);
+    }
     if (!_p!.containsKey('wn_seen')) {
       _seen = fresh ? latest : 0;
       await _p!.setInt('wn_seen', _seen);
@@ -50,6 +58,14 @@ class WhatsNew extends ChangeNotifier {
       }
     }
     notifyListeners();
+  }
+
+  /// New features this phone has not shown yet (empty before [init]).
+  List<NewFeature> get unseenFeatures => _p == null ? const [] : [for (final f in features) if (!_featuresSeen.contains(f.id)) f];
+
+  Future<void> featureSeen(String id) async {
+    _featuresSeen.add(id);
+    await _p?.setBool('nf_$id', true);
   }
 
   int get latestId => releases.isEmpty ? 0 : releases.first.id;

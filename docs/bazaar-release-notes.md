@@ -505,3 +505,21 @@ Build 116
 
 ## developer_note
 Build 117
+
+<!-- build: 118 -->
+## changelog_fa
+- «کی کجا؟» منصفانه‌تر شد: معماهای روان‌تر، یک فرصت دوباره‌ی رایگان در سطح‌های سکه‌ای
+- حل «کی کجا؟» حالا تجربه دارد و روزهای پشت‌سرهم شمرده می‌شود
+- تب تازه‌ی «کی کجا؟» در جدول برترها، همراه با نتیجه‌ی دوستان
+- راهنمای کوتاه تازه برای شروع بازی، همیشه در تنظیمات
+- بهبودهای کوچک
+
+## changelog_en
+- "Who was where?" is fairer: smoother puzzles and one free second chance in coin levels
+- Solving it now earns experience and counts your days in a row
+- A new leaderboard tab for it, including your friends' results
+- A new short guide, always available in Settings
+- Small improvements
+
+## developer_note
+Build 118

@@ -12,6 +12,7 @@ import '../widgets/streak_flame.dart';
 import '../widgets/player_card_overlay.dart';
 import '../services/board_text.dart';
 import '../widgets/friends_sheet.dart';
+import '../widgets/kikoja_board.dart';
 import '../widgets/mini_plaques.dart';
 
 const _bg = Color(0xFF0E0F11);
@@ -28,7 +29,10 @@ class LeaderboardScreen extends StatefulWidget {
 }
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
-  static const _labels = ['پرونده‌ی امروز', 'این هفته', 'همیشه'];
+  static const _labels = {'daily': 'پرونده‌ی امروز', 'kikoja': 'کی کجا؟', 'weekly': 'این هفته', 'all': 'همیشه'};
+
+  /// «کی کجا؟» has its tab only for who sees the game.
+  List<String> get _tabs => [for (final t in _labels.keys) if (t != 'kikoja' || Api.i.kikojaOn) t];
 
   late bool _friends = widget.initialFriends; // the «همه / دوستان» filter, the same on all three tabs
   int _requests = 0; // friend requests waiting: the dot on the add button
@@ -50,8 +54,12 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   bool _wasOn = Api.i.friendsOn;
 
+  bool _wasKikoja = Api.i.kikojaOn;
+
   void _onApi() {
-    if (_wasOn == Api.i.friendsOn || !mounted) return;
+    if (!mounted) return;
+    if (_wasKikoja != Api.i.kikojaOn) setState(() => _wasKikoja = Api.i.kikojaOn);
+    if (_wasOn == Api.i.friendsOn) return;
     setState(() => _wasOn = Api.i.friendsOn);
     _loadRequests();
   }
@@ -120,8 +128,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tabs = _tabs;
     return DefaultTabController(
-      length: 3,
+      key: ValueKey('lb-tabs-${tabs.length}'),
+      length: tabs.length,
       child: Scaffold(
         backgroundColor: _bg,
         body: Stack(children: [
@@ -166,7 +176,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                           style: IconButton.styleFrom(backgroundColor: const Color(0x0AFFFFFF), side: const BorderSide(color: Color(0x14FFFFFF))),
                           icon: const Icon(Icons.info_outline_rounded, color: Color(0xFFB9B5AA), size: 20),
-                          onPressed: () => showBoardInfo(context, c.index, leagues: _knownLeagues),
+                          onPressed: () => showBoardInfo(context, switch (tabs[c.index]) { 'weekly' => 1, 'all' => 2, 'kikoja' => 3, _ => 0 }, leagues: _knownLeagues),
                         ),
                         if (Api.i.friendsOn) ...[const SizedBox(width: 8), _addButton()],
                       ]),
@@ -178,7 +188,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(color: _panel, borderRadius: BorderRadius.circular(16), border: Border.all(color: _line)),
                         child: Row(children: [
-                          for (var i = 0; i < 3; i++)
+                          for (var i = 0; i < tabs.length; i++)
                             Expanded(
                               child: GestureDetector(
                                 key: ValueKey('lb-tab-$i'),
@@ -195,25 +205,36 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                         : null,
                                     boxShadow: c.animation!.value.round() == i ? const [BoxShadow(color: Color(0x40E0A526), blurRadius: 14, offset: Offset(0, 4))] : null,
                                   ),
-                                  child: Text(_labels[i],
+                                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(_labels[tabs[i]]!,
                                       maxLines: 1,
-                                      style: tBody(13.5, w: FontWeight.w900, color: c.animation!.value.round() == i ? const Color(0xFF17120A) : const Color(0xFFB9B5AA))),
+                                      style: tBody(13.5, w: FontWeight.w900, color: c.animation!.value.round() == i ? const Color(0xFF17120A) : const Color(0xFFB9B5AA)))),
                                 ),
                               ),
                             ),
                         ]),
                       ),
                     ),
-                    if (Api.i.friendsOn) ...[
-                      const SizedBox(height: 12),
-                      Row(children: [_filterPill('همه', false), const SizedBox(width: 8), _filterPill('دوستان', true)]),
-                    ],
+                    if (Api.i.friendsOn)
+                      AnimatedBuilder(
+                        animation: c.animation!,
+                        // «کی کجا؟» has its own row (the level and the friends in one line)
+                        builder: (_, __) => tabs[c.animation!.value.round()] == 'kikoja'
+                            ? const SizedBox.shrink()
+                            : Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: Row(children: [_filterPill('همه', false), const SizedBox(width: 8), _filterPill('دوستان', true)]),
+                              ),
+                      ),
                   ]),
                 );
               }),
               Expanded(
                 child: TabBarView(children: [
-                  for (final p in const ['daily', 'weekly', 'all']) LeaderboardBoard(p, key: ValueKey('board-$p-$_friends'), friends: _friends),
+                  for (final p in tabs)
+                    if (p == 'kikoja')
+                      KikojaBoard(key: const ValueKey('board-kikoja'), friends: _friends, onFriends: (on) => setState(() => _friends = on))
+                    else
+                      LeaderboardBoard(p, key: ValueKey('board-$p-$_friends'), friends: _friends),
                 ]),
               ),
             ]),
@@ -231,7 +252,7 @@ List<LeagueInfo> _knownLeagues = const [];
 const _kPrizeText = 'اول ۶۰ سکه، دوم ۴۰ سکه، سوم ۲۵ سکه';
 
 /// The full explanation of the boards, in a bottom sheet (opens from the «i» next to the title, closes in one tap).
-/// [tab] 0 = today's case, 1 = this week, 2 = all time; the sheet shows that tab's part first.
+/// [tab] 0 = today's case, 1 = this week, 2 = all time, 3 = «کی کجا؟»; the sheet shows that tab's part first.
 Future<void> showBoardInfo(BuildContext context, int tab, {List<LeagueInfo> leagues = const []}) {
   final daily = _infoBlock('پرونده‌ی امروز', 'کارآگاه‌هایی که پرونده‌ی امروز رو همون روز حل کردن. ترتیب: پلاک بیشتر بالاتره؛ اگه پلاک‌ها برابر بود، زمان کمتر بالاتره (زیر هر نام می‌بینی)؛ اگه زمان هم برابر بود، اونی که زودتر حل کرده. برای جایگاه جدول باید پرونده رو واقعاً بررسی کرده باشی (بازجویی و مدارک)؛ پلاک و جایزه‌ات در هر حال مال خودته.');
   final all = _infoBlock('همیشه', 'جمع همه‌ی پلاک‌هایی که هر کارآگاه از اول تا حالا گرفته.');
@@ -252,7 +273,8 @@ Future<void> showBoardInfo(BuildContext context, int tab, {List<LeagueInfo> leag
     _infoBlock('ترتیب جدول هفته', 'اول پلاک، بعد تعداد شب‌ها، بعد شب‌های سر وقت، آخرش سرعت. یعنی ۱۰ پلاک توی ۴ شب از ۸ پلاک توی ۵ شب بالاتره؛ سرعت فقط وقتی حساب می‌شه که بقیه‌چیز برابر باشه.'),
     _infoBlock('اگه امتیازها برابر شد', 'اول پلاک بیشتر، بعد شب‌های بیشتر، بعد شب‌های بیشتری که همون شب حل کردی، بعد زمان کمتر، و بعد حسابِ قدیمی‌تر بالاتره.'),
   ];
-  final order = tab == 1 ? [...weekly, daily, all] : tab == 2 ? [all, daily, ...weekly] : [daily, all, ...weekly];
+  final kikoja = _infoBlock('کی کجا؟', 'کارآگاه‌هایی که معمای امروز رو حل کردن. پلاک بیشتر بالاتره؛ اگه برابر بود، زمان کمتر. هر روز ساعت ۹ صبح از نو شروع می‌شه و سکه‌ای نداره.');
+  final order = tab == 3 ? [kikoja, daily, all, ...weekly] : tab == 1 ? [...weekly, daily, all] : tab == 2 ? [all, daily, ...weekly] : [daily, all, ...weekly];
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,

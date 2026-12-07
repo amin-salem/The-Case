@@ -25,6 +25,23 @@ class K {
   static const brass = Color(0xFFE0A526);
   static const ok = Color(0xFF5DAE7E);
   static const clue = Color(0xFFFFE08A);
+  // the rest of docs/design-system/tokens.json
+  static const line = Color(0xFF3A3B40);
+  static const locked = Color(0xFF45464A);
+  static const brassDim = Color(0xFF2E2A1E); // my own row, an earned badge
+  static const teal = Color(0xFF7FC8C2); // only inside «کی کجا؟»
+  static const scrim = Color(0xC70A0A0C);
+}
+
+/// The text styles of docs/design-system/tokens.json. New screens use only these; older ones keep their own sizes.
+class T {
+  static TextStyle get displayXl => tDisplay(28);
+  static TextStyle get displayM => tDisplay(18).copyWith(height: 1.3);
+  static TextStyle get button => tDisplay(16).copyWith(height: 1.3);
+  static TextStyle get body => tBody(14);
+  static TextStyle get bodyStrong => tBody(14, w: FontWeight.w700);
+  static TextStyle get caption => tBody(12).copyWith(height: 1.6);
+  static TextStyle get micro => tBody(11, w: FontWeight.w900).copyWith(height: 1.5);
 }
 
 /// Badge wall (messages hub): the gold ring of an earned badge, and the grey of a locked one.

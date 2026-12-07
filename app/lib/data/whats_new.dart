@@ -2,6 +2,8 @@
 /// [WhatsNewRelease] at the TOP of [kWhatsNew] (see docs/operations.md, "What's new").
 library;
 
+import 'guide_topics.dart';
+
 /// Where a «برو به …» jump takes the player.
 enum WhatsNewTarget { weekend, avatars, comments, caseToday, missions, archive, leaderboard }
 
@@ -40,6 +42,26 @@ class WhatsNewRelease {
   final String date; // yyyy-mm-dd
   final List<WhatsNewItem> items;
 }
+
+/// A new feature, shown ONCE after an update as a note on the part of the home screen it lives in (what it is and how to use it).
+/// To announce one, add one entry to [kNewFeatures]: nothing else. A brand-new install never sees them (it gets the welcome guide).
+class NewFeature {
+  const NewFeature(this.id, this.step, {this.needs = GuideNeeds.nothing});
+
+  /// Unique and stable: «seen» is stored per id on the phone.
+  final String id;
+  final GuideStep step;
+  final GuideNeeds needs;
+}
+
+const kNewFeatures = <NewFeature>[
+  NewFeature('kikoja_board_118',
+      GuideStep('«کی کجا؟» حالا دیده می‌شه', 'حلش کن تا تجربه بگیری و اسمت بیاد توی برترها. روزهای پشت‌سرهم هم شمرده می‌شه.', GuideTarget.kikoja),
+      needs: GuideNeeds.kikoja),
+  NewFeature('kikoja_friends_118',
+      GuideStep('نتیجه‌ی دوستات', 'توی «برترها» تب «کی کجا؟» رو باز کن و «دوستان» رو بزن تا پلاک و زمانشون رو ببینی.', GuideTarget.board),
+      needs: GuideNeeds.kikojaFriends),
+];
 
 /// Newest first.
 const List<WhatsNewRelease> kWhatsNew = [

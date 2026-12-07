@@ -1,3 +1,17 @@
+# server 1.121.0 + app 1.61.0+118: «کی کجا؟» fair and visible, new-feature notes, short guide (7 Dec 2026)
+
+Server:
+- Nights 10-60 of all three levels (from 8 Dec 2026, 09:00) were redrawn lighter; nights 1-9 and `puzzles_classic.json` are byte for byte as before. Place, room, evening, object, cast, roles, faces, thief and `pv` of every night are unchanged. Tool: `server/tools/kikoja/relight.js` (measure in `engine.js`).
+- The first wrong «who» of a run costs no mistake. A level opened with coins includes one free «فرصت دوباره». Migration 0046 (additive).
+- The «کی کجا؟» mission is there every day (on weekend days in the second place, so the weekend case keeps its own). Same chest.
+- A solve gives experience by plaque (15 / 10 / 5), once per detective and day, today's puzzles only. It is not on the weekly board.
+- New: `GET /v1/kikoja/board`, `GET /v1/kikoja/streak`; `streak`, `solvers`, `friends_rank` in `GET /v1/kikoja`; `result` with a solved puzzle.
+
+App:
+- «کی کجا؟»: streak flame and one line of numbers on the home card, a new result page, a tab in «برترها» (levels, friends), a streak page. Leaving a puzzle and coming back no longer resets its clock.
+- After an update each new feature is shown once on the home screen (`kNewFeatures` in `data/whats_new.dart`). A new install gets a short welcome guide (`data/guide_topics.dart`); Settings → «راهنما» replays it; the first opening of «کی کجا؟» has its own short tour. Everything closes with «رد کردن».
+- The design system lives in `docs/design-system/`.
+
 # server 1.120.0: nightly cases c119, c120 (7 Dec 2026)
 
 - c119 «صدای پشت شال» publishes 2027-01-25 and c120 «زیر لبه‌ی جلیقه» publishes 2026-12-12 (batch 3 ideas 37, 38; both medium, difficulty 3), with notification teasers.

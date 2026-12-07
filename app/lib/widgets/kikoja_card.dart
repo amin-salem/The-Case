@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../screens/dialogs.dart';
 import '../screens/kikoja_screen.dart';
+import '../screens/kikoja_streak_screen.dart';
 import '../services/api.dart';
 import '../theme.dart';
+import 'guide_tour.dart';
+import 'kikoja_flame.dart';
 
 /// Bumped whenever a «کی کجا؟» game screen closes: the home card and the daily missions reload.
 final ValueNotifier<int> kikojaPlayed = ValueNotifier(0);
@@ -62,9 +65,39 @@ class _KikojaHomeCardState extends State<KikojaHomeCard> {
     return '${cur['title'] ?? ''}';
   }
 
+  static const _places = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم'];
+
+  /// «۱۸ کارآگاه امروز حلش کردن · سوم بین دوستان»; each half only when it is true, nothing from an older server.
+  String _seenBy() {
+    final n = (_today?['solvers'] as int?) ?? 0, r = (_today?['friends_rank'] as int?) ?? 0;
+    return [
+      if (n > 0) '${fa(n)} کارآگاه امروز حلش کردن',
+      if (r > 0) r <= _places.length ? '${_places[r - 1]} بین دوستان' : 'رتبه‌ی ${fa(r)} بین دوستان',
+    ].join(' · ');
+  }
+
+  Widget _flame(int days) => Semantics(
+        button: true,
+        label: '${fa(days)} روز پشت‌سرهم',
+        child: GestureDetector(
+          key: const ValueKey('kikoja-streak'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const KikojaStreakScreen())),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Padding(padding: EdgeInsets.only(top: 2), child: KikojaFlame()),
+              const SizedBox(width: 4),
+              Text(fa(days), style: T.button.copyWith(color: K.brass)),
+            ]),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final ls = _levels;
+    final days = (_today?['streak'] as int?) ?? 0, seenBy = _seenBy();
     if (_today == null || ls.isEmpty) return const SizedBox.shrink();
     final foot = _footer();
     final done = ls.every((l) => l['solved'] == true);
@@ -82,7 +115,7 @@ class _KikojaHomeCardState extends State<KikojaHomeCard> {
             : const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF17393A), Color(0xFF14292B), Color(0xFF1A1D1F)]),
         border: Border.all(color: done ? K.night3 : _kBlue, width: 2),
       ),
-      child: Row(children: [
+      child: Stack(children: [Row(children: [
         _PlanIcon(grey: done, pin: fresh),
         const SizedBox(width: 14),
         Expanded(
@@ -98,9 +131,15 @@ class _KikojaHomeCardState extends State<KikojaHomeCard> {
                 _Door(l: ls[i], onTap: () => _tap(ls[i])),
               ],
             ]),
+            if (seenBy.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(seenBy, key: const ValueKey('kikoja-seen-by'), maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: T.caption.copyWith(color: done ? K.textSoft : const Color(0xFF9FB9B6))),
+              ),
           ]),
         ),
-      ]),
+      ]), if (days > 0) PositionedDirectional(top: 0, end: 0, child: _flame(days))]),
     );
   }
 }
@@ -155,6 +194,8 @@ class _PlanPainter extends CustomPainter {
 Future<void> openKikojaTile(BuildContext context, Map<String, dynamic> l,
     {required int coins, required List<Map<String, dynamic>> siblings, required Future<void> Function() reload, int back = 0}) async {
   Future<void> play(String level) async {
+    await maybeShowKikojaTour(context, level, back: back);
+    if (!context.mounted) return;
     final r = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => KikojaScreen(level: level, back: back)));
     kikojaPlayed.value++;
     await reload();

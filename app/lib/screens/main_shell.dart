@@ -6,11 +6,12 @@ import '../theme.dart';
 import '../services/whats_new.dart';
 import '../services/api.dart';
 import '../services/app_update.dart';
+import '../widgets/guide_tour.dart';
+import '../data/guide_topics.dart';
 import '../widgets/update_card.dart';
 import 'account_sheets.dart';
 import 'archive_screen.dart';
 import 'account_screen.dart';
-import 'guide_screen.dart';
 import 'home_screen.dart';
 import 'invite_step_screen.dart';
 import 'leaderboard_screen.dart';
@@ -94,9 +95,9 @@ class _MainShellState extends State<MainShell> {
     });
   }
 
-  /// First run: the guide, then the optional "friend's invite code" step (both shown once).
+  /// First run: the welcome guide (skippable at any step), then the optional "friend's invite code" step (both shown once).
   Future<void> _firstRun() async {
-    await GuideScreen.maybeShowFirstRun(context);
+    await maybeShowWelcome(context);
     if (mounted) await InviteStepScreen.maybeShow(context);
   }
 
@@ -239,8 +240,10 @@ class _MainShellState extends State<MainShell> {
                       icon: _dotIcon(Icons.inventory_2_outlined, MainShell.archiveNew, 'archive-dot'),
                       selectedIcon: _dotIcon(Icons.inventory_2_rounded, MainShell.archiveNew, 'archive-dot'),
                       label: 'بایگانی'),
-                  const NavigationDestination(
-                      icon: Icon(Icons.emoji_events_outlined), selectedIcon: Icon(Icons.emoji_events_rounded), label: 'برترها'),
+                  NavigationDestination(
+                      icon: KeyedSubtree(key: guideKeys[GuideTarget.board], child: const Icon(Icons.emoji_events_outlined)),
+                      selectedIcon: const Icon(Icons.emoji_events_rounded),
+                      label: 'برترها'),
                   NavigationDestination(
                       icon: ListenableBuilder(
                           listenable: Api.i,

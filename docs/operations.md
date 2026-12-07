@@ -25,7 +25,16 @@ Rules for anyone who writes or generates puzzles:
 - A detective who started a night's classic puzzle on an old build keeps it after updating; the reward and the unlock price are never taken or paid twice for the same night and level.
 - **Movement rule:** build 110 gets it as `rules` and shows signs; only older builds get the sentence inside `story`.
 - **Discovery moment:** `tools/kikoja_page/move.js` marks two pinned statements that need an impossible walk (doors and locks only, never the answer). First-time guide and discovery are logged as `kj_guide` / `kj_find` (`POST /v1/kikoja/{level}/seen`) and shown in the admin funnel.
-- **Daily mission** `kikoja_solve` (`app/missions.py`): third mission every other day from `KIKOJA_FROM` = 3 Dec 2026, never on weekend days, only when `kikoja.mission_open`. Counted in the accuse endpoint on a real first solve; no coins of its own.
+- **Daily mission** `kikoja_solve` (`app/missions.py`): every day since server 1.121.0 (third place; on a weekend day second place, the weekend case keeps its own), only when `kikoja.mission_open`. Counted in the accuse endpoint on a real first solve; no coins of its own.
+
+## «کی کجا؟»: fair and visible (7 Dec 2026, server 1.121.0, app build 118)
+
+- **Lighter nights from 8 Dec (night 10).** Goal: about 70% / 40% / 25% solved (easy / medium / hard); it was 47% / 10% / 0%. Nights 10-60 were redrawn with `node server/tools/kikoja/relight.js --from 10` (only what is said; place, cast, object and thief stay). `--table` prints the difficulty. Easy: one clear pair, nights 10-23 need no witness; medium and hard: a clear pair and one plain witness. Judge with the funnel report after a week. **Deploy before 09:00 Tehran on 8 Dec**, otherwise night 10 changes after it opened. `generate.js` still makes the old, harder nights: run `relight.js --from N` on whatever it appends, before those nights open.
+- **Mistakes:** the first wrong «who» of a run is free (`kikoja_runs.free_who_used`, logged `kj_wrong` with `free`). Wrong lie / contradiction / witness always cost.
+- **Paid level:** one free «فرصت دوباره» (`kj_reopen` with `price=0`), the next one costs 15 coins. Easy always costs 15.
+- **Experience:** gold 15, silver 10, bronze 5, once per detective and day (the first level he solves that day), never from the archive. Unique index `uq_kikoja_xp_day`. It counts for the rank, not for the weekly board or its prizes.
+- **Board:** `app/kikoja_board.py`; today's solvers of one level, plaques then time, 200 places, cached 20 s per worker. No prize. The time comes from the phone, so a solve under 10 seconds is never listed. Testers are hidden.
+- **Streak:** read from `kikoja_runs` (the day's own puzzle solved on its day, any level). The bought streak insurance is for the nightly cases and does not cover it.
 
 ## «کی کجا؟» (25 Nov 2026, server 1.88.0, app build 103)
 
@@ -37,9 +46,8 @@ Rules for anyone who writes or generates puzzles:
 
 - Three puzzles a day (easy, medium, hard) as a card on the home screen. They open at 09:00 Tehran (`kikoja.OPEN_HOUR`), one puzzle a day per level (60 puzzles per level since 5 Dec 2026, no cycle). Day n is `pool[n-1]` for ever. More puzzles: see «کی کجا؟: تنوع» below.
 - Admin panel → پرونده‌ها → «کی کجا؟»: set «فقط تسترها» after the server is deployed and the testers (player page → «تستر شود») have build 103; «همه» opens it to everybody; «خاموش» hides it at once. «پاک‌کردن بازی‌ها» clears everybody's runs for another test (refused when the audience is «همه»). The panel shows runs / solved / unlocked per level and the coins spent on unlocks.
-- Money (all in `app/kikoja.py`: `UNLOCK`, `PRICES`, `REWARD`): easy is free and pays 5 coins for a clean first solve; medium 30 and hard 50 coins to open (once per day per puzzle, idempotent, no coin reward); hints 15 (time) / 35 (pair) once per puzzle; reopen after 3 mistakes 15 coins (1 plaque, no reward). Everything is decided on the server.
+- Money (all in `app/kikoja.py`: `UNLOCK`, `PRICES`, `REWARD`): easy is free and pays 5 coins for a clean first solve; medium 30 and hard 50 coins to open (once per day per puzzle, idempotent, no coin reward); hints 15 (time) / 35 (pair) once per puzzle; reopen after 3 mistakes 15 coins, free once in a level opened with coins (1 plaque, no reward). Everything is decided on the server.
 - Archive (build 104): the archive tab's «کی کجا؟» tab lists the last `ARCHIVE_DAYS` = 7 days (`GET /v1/kikoja/archive`); the same endpoints take `?back=N`. Same prices, plaques only (no coins back). When more days are added, add puzzles first: the pool of each level must stay bigger than the archive (a test checks it).
-- Plaques and time are not in any board or league for now; judge with the admin numbers after 2-3 weeks.
 - Migration 0042 adds `kikoja_runs.unlocked`. The page is built from `tools/kikoja_page` (`python3 tools/kikoja_page/build.py`).
 
 ## «شکار سه‌روزه» (18 Nov 2026, server 1.77.0)

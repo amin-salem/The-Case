@@ -149,3 +149,6 @@ Every design is minimal: no clutter, no decoration that does not carry meaning, 
   write «گذشتی» or «تو اینجایی» under the shields; the current one is larger and lit, passed ones are in colour, the ones
   ahead are grey.
 - One idea per surface (the back of the ID card shows one big number, not a stats grid).
+
+## Design system (Amin, 7 Dec 2026)
+Every new design and screen follows `docs/design-system/` (README rules and review checklist, `tokens.json`, `components/`, approved screens).

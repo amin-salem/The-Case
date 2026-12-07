@@ -17,6 +17,8 @@ import '../theme.dart';
 import '../widgets/crime_tape.dart';
 import '../widgets/engagement.dart';
 import '../widgets/gift_case.dart';
+import '../widgets/guide_tour.dart';
+import '../data/guide_topics.dart';
 import '../widgets/missions_card.dart';
 import '../widgets/notifications_card.dart';
 import '../widgets/name_sheet.dart';
@@ -87,6 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _calendarDone = true;
     if (mounted) await Reminders.i.askOnce();
     _maybeShowUpdate();
+    unawaited(_maybeShowFeatures());
   }
 
   /// The «نسخه‌ی تازه آماده‌ست» modal: once per launch, only when the home page is the visible route (never over a case
@@ -95,6 +98,17 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted || !AppUpdate.i.modalDue || !_calendarDone) return;
     if (MainShell.tab.value != MainShell.home || ModalRoute.of(context)?.isCurrent != true) return;
     showUpdateModal(context);
+  }
+
+  bool _featuresOpen = false;
+
+  /// After an update: the new features, once each, on the home page and never over anything else.
+  Future<void> _maybeShowFeatures() async {
+    if (!mounted || _featuresOpen || !_calendarDone || _cases == null || AppUpdate.i.modalDue || !newFeaturesDue) return;
+    if (MainShell.tab.value != MainShell.home || ModalRoute.of(context)?.isCurrent != true) return;
+    _featuresOpen = true;
+    await showNewFeatures(context);
+    _featuresOpen = false;
   }
 
   /// «ممنون که آپدیت کردی»: shown once when the server has just paid the update coins.
@@ -132,6 +146,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _showCalendar();
     }
     _maybeShowUpdate();
+    unawaited(_maybeShowFeatures());
   }
 
   /// Back in the foreground (also after the phone's settings screen): fresh cases and a fresh reminder plan.
@@ -372,14 +387,14 @@ class _HomeScreenState extends State<HomeScreen> {
     return [
       if (intro != null && !intro.solved && !intro.failed) ...[_introCard(intro), const SizedBox(height: 10)],
       if (!finished) ...[
-        FadeSlideIn(child: _hero(c)),
+        KeyedSubtree(key: guideKeys[GuideTarget.tonight], child: FadeSlideIn(child: _hero(c))),
         const SizedBox(height: 10),
         _giftCard(cs),
-        const KikojaHomeCard(),
+        KeyedSubtree(key: guideKeys[GuideTarget.kikoja], child: const KikojaHomeCard()),
       ] else ...[
         // tonight is done: the daily puzzle moves up, the result stays as a short strip below it
         _giftCard(cs),
-        const KikojaHomeCard(),
+        KeyedSubtree(key: guideKeys[GuideTarget.kikoja], child: const KikojaHomeCard()),
         if (c.solved) _solvedCard(c, cs) else _lostCard(c, cs),
         const SizedBox(height: 10),
       ],
