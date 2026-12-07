@@ -1212,6 +1212,7 @@ void main() {
   // «کی کجا؟» seen by others, the guide and the new-feature note (docs/design-system/kikoja-canvas)
   void kikojaOn() {
     _kikoja = true;
+    MainShell.tab.value = MainShell.home; // an earlier shot left another tab
     addTearDown(() {
       _kikoja = false;
       Api.i.kikojaOn = false;

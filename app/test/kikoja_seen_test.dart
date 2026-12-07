@@ -236,6 +236,10 @@ void main() {
       await _settle(t);
       expect(find.text('تازه'), findsOneWidget);
       expect(find.text(kNewFeatures[0].step.title), findsOneWidget);
+      // the note stands beside the card it talks about, never on it
+      final card = t.getRect(find.byKey(const ValueKey('kikoja-card')));
+      final title = t.getRect(find.text(kNewFeatures[0].step.title)), button = t.getRect(find.byKey(const ValueKey('guide-next')));
+      expect(title.top >= card.bottom || button.bottom <= card.top, isTrue, reason: '$card $title $button');
       expect(find.byKey(const ValueKey('guide-skip')), findsOneWidget);
       await t.tap(find.byKey(const ValueKey('guide-next')));
       await _settle(t);
