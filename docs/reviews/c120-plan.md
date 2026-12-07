@@ -137,7 +137,7 @@ the hatch is ب-۷۰۲۳, from the office's own seal box. Nothing is missing fro
 - Contradicting clue? Vest colour discrepancy explained (sodium lamps); hatch side = right side = wall side in e1, e2, e3.
 - Unaccounted object? See list; nothing left open.
 - Every innocent lie explained by a card or answer (e7, e8, answers). The culprit's lies contradicted by e4, e5, e6.
-- `motive` fields are surface beliefs only. Portraits: culprit m_mid_technician (no culprit used it before); others least-used fits:
+- `motive` fields are surface beliefs only. Portraits: culprit m_mid_technician (no culprit used it before; role text «مأمور تحویل و تکنسین پلمب» so the portrait role contract passes); others least-used fits:
   f_neutral_44_reserve14, f_neutral_40_reserve08 (both covered by a matte headscarf), m_mid_worker, m_mid_captain.
 - check_case: clean except the expected «no entry in notify.json» (left to the coordinator, entry below).
 

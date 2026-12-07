@@ -129,7 +129,7 @@ c116 | 2027-01-14 | 4 | tower | business | اتاق بی‌صاحب | s1 لعی�
 c117 | 2027-01-23 | 3 | kitchen | medical | وعده‌ی آخر دفتر | s2 جمشید آذرنیا (مدیر سابق آسایشگاه (آن موقع ۴۳ ساله)) | m_old_rich | 5 | 8 | batch 3 idea #35, style S1, puzzle type 5, kitchen / medical, difficulty 3, شکل شب: ترتیب‌
 c118 | 2027-01-11 | 3 | school | art | صاحب اثر | s3 شقایق نیک‌مهر (برگزارکننده‌ی نمایشگاه) | f_neutral_48_square | 5 | 7 | batch 3 idea #36, style S5, puzzle type 3ج, school / art, difficulty 3, شکل شب: سندمحور
 c119 | 2027-01-25 | 3 | snow_lodge | family | صدای پشت شال | s4 کامیاد دادآفرین (آشپز رستوران، خواهرزاده‌ی خانم‌جان) | m_mid_barista | 5 | 8 | batch 3 idea #37, style S3, puzzle type 16, snow_lodge / family, difficulty 3, شکل شب: شیء
-c120 | 2026-12-12 | 3 | harbor | crime | زیر لبه‌ی جلیقه | s4 تهمورث گیلانی (مأمور تحویل کالای توقیفی) | m_mid_technician | 5 | 8 | batch 3 idea #38, style S6, puzzle type 14, harbor / crime, difficulty 3, شکل شب: ریزنشانه
+c120 | 2026-12-12 | 3 | harbor | crime | زیر لبه‌ی جلیقه | s4 تهمورث گیلانی (مأمور تحویل و تکنسین پلمب کالای توقیفی) | m_mid_technician | 5 | 8 | batch 3 idea #38, style S6, puzzle type 14, harbor / crime, difficulty 3, شکل شب: ریزنشانه
 
 ## Weekend
 
