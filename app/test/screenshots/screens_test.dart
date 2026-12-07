@@ -8,6 +8,7 @@
 // The screens talk to a fake server (package:http MockClient) that serves the real case files
 // from ../server/app/content/cases, so home, case, accuse, result, leaderboard ... all show real data.
 // Sound is never initialised, so every Sfx call is a quiet no-op.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
