@@ -1039,3 +1039,11 @@ async def test_a_solve_finishes_the_mission_once_and_pays_nothing_extra(client, 
     _, hard = good_accusation("hard")
     j = (await client.post(url("hard", "accuse"), headers=t["headers"], json=hard)).json()
     assert j["ok"] and j["gains"]["missions_done"] == []
+
+
+def test_the_page_gets_an_id_whose_digits_it_can_read():
+    # 7 Dec 2026: the page computes `+id.slice(1)`; an id like «e009n» gave NaN and «تو X بودم؛ undefined».
+    for p in kikoja.pool():
+        q = kikoja.public(p, True)
+        assert q["id"][1:].isdigit() and q["id"][0] == p["id"][0], p["id"]
+    assert kikoja.public(kikoja.classic_pool()[10], False)["id"][1:].isdigit()

@@ -1,3 +1,8 @@
+# server 1.118.0: «کی کجا؟» «undefined» fixed from the server (7 Dec 2026)
+
+- In nights with an id like `e009n` a statement «۲۱:۴۵ تو انبار بودم؛ undefined.» appeared (the page reads the digits after the first letter of the puzzle id to choose the wording; `+"009n"` is NaN, so the room's activity line was missing). The server now sends the page the id without the trailing `n` (`kikoja.public`), so every build from page 2 on is fixed without a new APK. Only the wording variant of some lines changes.
+- Checked all 180 puzzles in a headless browser: no `undefined`, `NaN` or `null` on any board. Test `test_the_page_gets_an_id_whose_digits_it_can_read`.
+
 # server 1.117.0: nightly cases c117, c118 (6 Dec 2026)
 
 - c117 «وعده‌ی آخر دفتر» publishes 2027-01-23 and c118 «صاحب اثر» publishes 2027-01-11 (batch 3 ideas 35, 36; both medium, difficulty 3), with notification teasers.

@@ -202,6 +202,9 @@ def public(p: dict, modern: bool = True) -> dict:
         out["story"] = f"{p['story']} {RULE_NOTE}" + (f" {LOCK_NOTE}" if p.get("locks") else "")
         return out
     place, night = place_of(p)
+    # the page picks the wording variants from the digits after the first letter of the id (`+id.slice(1)`); «e009n» is NaN there and
+    # every «تو X بودم؛ …» line read «undefined» (7 Dec 2026). The page only uses this id for that, so it gets the digits alone.
+    out["id"] = p["id"][:-1] if p["id"].endswith("n") else p["id"]
     room = next((r["n"] for r in houses().get(p["house"], {}).get("rooms", []) if r["id"] == p["target"]), "")
     out |= {"place": place, "night": night,
             "short": f"{p['obj']} ساعت {hour_label(p, 0)} توی {room} بود. ساعت {hour_label(p, p['T'] - 1)} نبود.",
