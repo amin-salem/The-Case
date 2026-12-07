@@ -227,4 +227,109 @@ function generate(cfg, seed) {
 }
 function ctx(g) { const house = HOUSES[g.house]; return { n: g.n, T: g.T, k: g.k, target: g.target, roomIds: house.rooms.map(x => x.id), nb: neighbours(house), locks: g.locks || [], lockSet: lockSetOf(g.locks || []) }; }
 
-if (typeof module !== 'undefined') module.exports = { lockSetOf, HOUSES, generate, ctx, pairUnsat, suspects, trueOf, neighbours, feasible };
+// ---- how hard is a puzzle for a person? (Amin, 7 Dec 2026) --------------------------------------------------------------------
+// The shortest proof is: the lie + the statement that cannot stand beside it (the pair) + what clears the other speaker.
+// 'direct' = the same person at the same hour in two places; 'walk' = one step of 15 minutes through no (or a locked) door;
+// anything that needs more than one look is 'deep'.
+function pairKind(a, b, P) {
+  const shut = (r1, r2, t) => !P.nb[r1].has(r2) || (r1 !== r2 && P.lockSet.has(r1 + '|' + r2 + '|' + t));
+  let walk = false;
+  for (const [q, t, r, neg] of a) for (const [q2, t2, r2, neg2] of b) {
+    if (q !== q2) continue;
+    if (t === t2 && ((!neg && !neg2 && r !== r2) || (neg !== neg2 && r === r2))) return 'direct';
+    if (!neg && !neg2 && Math.abs(t - t2) === 1 && shut(t < t2 ? r : r2, t < t2 ? r2 : r, Math.min(t, t2))) walk = true;
+  }
+  return walk ? 'walk' : 'deep';
+}
+// «X was alone with it»: what a witness has to refute to clear X
+const aloneWith = (X, P) => [...Array(P.n).keys()].map(q => [q, P.k, P.target, q !== X]);
+// steps: looks the solver needs (pair 1, deep pair 2; one plain witness 1, a deep one or two witnesses 2); used: statements he combines;
+// idle: statements that neither belong to an accepted proof nor say where an innocent suspect was at the hour of the theft.
+function measure(p) {
+  const P = ctx(p), by = Object.fromEntries(p.S.map(s => [s.id, s])), a = p.answer, L = by[a.lie];
+  let best = null; const useful = new Set([a.lie]);
+  for (const [c, wits] of Object.entries(a.cons)) {
+    const pk = pairKind(L.cons, by[c].cons, P), pair = pk === 'deep' ? 2 : 1;
+    const opts = wits.length ? wits.map(w => ({ w, st: w.length === 1 && pairKind(by[w[0]].cons, aloneWith(by[c].p, P), P) !== 'deep' ? 1 : 2 })) : [{ w: [], st: 0 }];
+    const low = Math.min(...opts.map(o => o.w.length));
+    useful.add(c); for (const o of opts) if (o.w.length === low) o.w.forEach(x => useful.add(x));
+    for (const o of opts) { const m = { steps: pair + o.st, used: 2 + o.w.length, pair: pk }; if (!best || m.steps < best.steps || (m.steps === best.steps && m.used < best.used)) best = m; }
+  }
+  const alibi = s => s.cons.some(([q, t, r, neg]) => q !== a.thief && t === P.k && !neg && r !== P.target);
+  return Object.assign(best, { said: p.S.length, idle: p.S.filter(s => !useful.has(s.id) && !alibi(s)).length });
+}
+
+// every accepted proof: {contradicting statement: [witness sets that clear its speaker]} ([] = nobody has to be cleared)
+function proofs(S, L, th, P) {
+  const clears = (list, X) => { const c = list.flatMap(s => s.cons); c.push([X, P.k, P.target, false]); for (let q = 0; q < P.n; q++) if (q !== X) c.push([q, P.k, P.target, true]); return !feasible(c, P.n, P.T, P.roomIds, P.nb, P.lockSet); };
+  const cons = {};
+  for (const c of S) {
+    if (c === L || c.p === th || !pairUnsat(L, c, P)) continue;
+    if (c.p < 0 || clears([L], c.p)) { cons[c.id] = []; continue; }
+    const others = S.filter(s => s.p !== c.p && s !== L), wits = [];
+    others.forEach((x, i) => { if (clears([L, x], c.p)) wits.push([x.id]); for (const y of others.slice(i + 1)) if (clears([L, x, y], c.p)) wits.push([x.id, y.id]); });
+    if (wits.length) cons[c.id] = wits;
+  }
+  return cons;
+}
+
+// One light night with a fixed place, thief and number of people. want: {lie, steps: [min, max], witness, idle, said, walk, atK, facts, locks}
+function tryLight(cfg, want, r) {
+  const house = HOUSES[cfg.house], nb = neighbours(house), th = cfg.thief;
+  const P = { n: cfg.n, T: cfg.T, k: 1 + Math.floor(r() * (cfg.T - 2)), target: cfg.target, roomIds: house.rooms.map(x => x.id), nb };
+  const paths = [];
+  for (let i = 0; i < P.n; i++) { const p = i === th ? randomPath(r, P, nb, P.k, P.target) : randomPath(r, P, nb, null, null, P.k, P.target); if (!p) return null; paths.push(p); }
+  if (paths[th].filter(x => x === P.target).length > 2) return null;
+  const locks = [];
+  for (let a = 0; a < 30 && locks.length < want.locks; a++) {
+    const [da, db] = pick(r, house.doors), t = Math.floor(r() * (P.T - 1));
+    if (!paths.some(p => (p[t] === da && p[t + 1] === db) || (p[t] === db && p[t + 1] === da))) locks.push([da, db, t]);
+  }
+  P.locks = locks; P.lockSet = lockSetOf(locks);
+  const covers = s => s.t === P.k || (s.t2 != null && s.t <= P.k && s.t2 >= P.k);
+  const lies = lieCandidates(th, paths, P).filter(s => s.kind === want.lie && (!want.atK || covers(s)));
+  if (!lies.length) return null;
+  const L = pick(r, lies), pools = paths.map((_, i) => truthPool(i, paths, P)), facts = factPool(paths, P);
+  const plain = { self: 3, saw: 3, alone: 2, only: 1.5, heard: 2, stayed: 1.5, absent: want.witness ? 1 : 0.2, never: want.witness ? 0.6 : 0.1 };
+  const all = [...facts, ...pools.filter((_, i) => i !== th).flat()];
+  const contra = all.filter(s => pairUnsat(L, s, P) && pairKind(L.cons, s.cons, P) === (want.walk ? 'walk' : 'direct') && (want.witness ? s.p >= 0 : true)
+    && (!want.witness || L.kind !== 'heard' || s.p === L.y));      // «I heard him in that room» already clears everybody else
+  if (!contra.length) return null;
+  const S = [L, pick(r, contra)], C = S[1];
+  const key = s => [s.kind, s.p, s.t, s.t2, s.r, s.y].join(), count = i => S.filter(s => s.p === i).length;
+  // nobody simply says «the thief was in that room», except to settle a false «I heard him there»
+  const places = s => s.cons.some(([q, t, rm, neg]) => q === th && t === P.k && rm === P.target && !neg);
+  const add = (list, tell) => { const free = list.filter(s => (tell || !places(s)) && !S.some(x => key(x) === key(s)) && !pairUnsat(L, s, P) && (s.p < 0 || (count(s.p) < 2 && !S.some(x => x.p === s.p && x.t === s.t)))); if (!free.length) return false; S.push(wpick(r, free, s => s.p < 0 ? 2 : plain[s.kind])); return true; };
+  if (want.witness) {                                  // what clears the speaker of the contradiction
+    const goal = aloneWith(C.p, P);
+    const wit = all.filter(s => s.p !== C.p && (L.kind === 'heard' ? places(s) : s.cons.some(c => c[0] === C.p)) && pairKind(s.cons, goal, P) !== 'deep');
+    if (!add(wit, L.kind === 'heard')) return null;
+  }
+  const order = shuffle(r, [...Array(P.n).keys()].filter(i => i !== th));
+  for (const i of order) if (!count(i) && !add(pools[i].filter(s => want.witness > 1 || covers(s) || r() < 0.15))) return null;
+  for (let g = 0; g < 12 && S.length < want.said; g++) {
+    const i = pick(r, [th, ...order]);
+    if (S.filter(s => s.p < 0).length < want.facts && r() < 0.5) add(facts);
+    else if (i === th) add(pools[th].filter(s => !covers(s) && s.r !== P.target && s.kind !== 'never' && s.kind !== 'stayed'));
+    else add(pools[i]);
+  }
+  if (S.length !== want.said || S.filter(s => s.p < 0).length > want.facts) return null;
+  if (suspects(S, P).join() !== String(th)) return null;
+  S.sort((a, b) => a.p - b.p || (a.t ?? -1) - (b.t ?? -1));
+  S.forEach((s, i) => { s.id = 's' + i; delete s.w; });
+  const cons = proofs(S, L, th, P), ways = Object.values(cons);
+  if (S.some(s => s !== L && s.p !== th && pairUnsat(L, s, P) && !cons[s.id])) return null;      // every real contradiction is accepted
+  if (!ways.length || (want.witness ? ways.some(w => !w.length) : ways.some(w => w.length))) return null;
+  const out = { house: cfg.house, n: P.n, T: P.T, k: P.k, target: P.target, locks, S, answer: { thief: th, lie: L.id, paths, cons } };
+  const m = measure(out);
+  if (m.steps < want.steps[0] || m.steps > want.steps[1] || m.pair === 'deep' || m.idle > want.idle) return null;
+  const other = C.p >= 0 ? C.p : order[0];
+  out.answer.hints = { time: L.t != null ? L.t : P.k, pair: r() < 0.5 ? [th, other] : [other, th] };
+  return out;
+}
+function light(cfg, want, seed) {
+  for (let a = 0; a < 20000; a++) { const r = rng(seed * 7919 + a * 104729 + 17); for (let w = 0; w < 12; w++) r(); const g = tryLight(cfg, want, r); if (g) return g; }
+  return null;
+}
+
+if (typeof module !== 'undefined') module.exports = { lockSetOf, HOUSES, generate, ctx, pairUnsat, suspects, trueOf, neighbours, feasible, measure, light };

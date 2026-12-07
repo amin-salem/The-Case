@@ -1,0 +1,25 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-07T15:59:44Z"
+ },
+ "title": "دیزاین سیستم پرونده",
+ "namespace": "Parvandeh",
+ "libraries": [],
+ "sections": {},
+ "groups": [],
+ "assetGroups": {},
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Amin",
+  "at": "2026-12-07T15:59:44Z",
+  "via": "Claude chat",
+  "note": "First version from the app code (theme.dart) and the owner's rules"
+ }
+}

@@ -65,7 +65,7 @@ async def mission_day(session: AsyncSession, player: Player, day: str | None = N
 
 
 async def missions_of(session: AsyncSession, player: Player, day: str) -> list[missions.Mission]:
-    """The three missions of `day` for this player (those who see «کی کجا؟» sometimes get it as the third)."""
+    """The three missions of `day` for this player (those who see «کی کجا؟» have it as one of them)."""
     cfg = kikoja.config(await load_config(session))
     if kikoja.mission_open(cfg, player, day):
         return missions.for_day(day, kikoja=True)

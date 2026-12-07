@@ -12,13 +12,13 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from app import content, db, kikoja, missions
-from app.models import ConfigValue, Event, KikojaRun
+from app import content, db, kikoja, kikoja_board, missions
+from app.models import ConfigValue, Event, KikojaRun, Player
 from app.services import remote_config
 from .conftest import ADMIN, new_player
 from .test_difficulty_economy import balance, fund
@@ -171,11 +171,23 @@ FROZEN_FIRST_6 = {
     "medium": "f7ed0c06c61667d8ff0fade460a8bdd4f33b8155b37d30261f8f8166d4b5f3e2",
     "hard": "b1fc081e5f078f56f9c7a371934fb20aeac83177db3f422d1679d37b054cf0d4"
 }
-FROZEN_30 = {
-    "easy": "2132b00af3b1afd834267847e59ff55c9c8c0f06b73feb241027ca909a4efe42",
-    "medium": "e18de007535a081de9195643c1e583c270395f6070da40759bec1c850521b70c",
-    "hard": "e447c3b1c45c7aaa5e6a5a8785b3e1aa7897be6249bb8fddf181cc7d9e9a2ee8"
+# Amin, 7 Dec 2026: lighter nights from 8 Dec (night 10). Nights 1-9 had opened and are the bytes that were on main before.
+FROZEN_FIRST_9 = {
+    "easy": "fcafea9edd368c2d9503c9f7beee4a3ed323fa2fe493d1835552c0ae7c9cac4f",
+    "medium": "a8925b02b3cdc2a5762a2441934b67e8d37ca89dbafeb220cf550a8c6e0528fc",
+    "hard": "bbbece7eeb6392b74eb8a0d79c1114ab4a4118e828d3efc4bcba2f05d2f419be"
 }
+FROZEN_30 = {
+    "easy": "3a7b98d6c0a5350c1c47d44c5e3b9d5da607387741ad11dd867a21dd4567d893",
+    "medium": "2cfa68c90113d9510f90e2d562170d91f8852aa9e8b530859b87f2a3379f8d3b",
+    "hard": "4dd7b077f1e2c4e7bd4e47b52f3458dbe69d94634d844eb1f6b38ff16a021427"
+}
+FROZEN_60 = {
+    "easy": "c64ff67d169df01e387205938f88071d0abef839e6510bc72160346a0eb7b703",
+    "medium": "20056bd99ef0152d2357a84446431caecdd0554382bb7ffee2ba98d5935796ad",
+    "hard": "eecbad971fc8fe3c296d52cc7ea4ccd68f3efe8d1ee8e3f73ecdab952b466304"
+}
+BEFORE_THE_LIGHTER_NIGHTS = "4b876fee2863cc9b864c636d56e133defb27d60228362b4b01b7dbb6dcc1482e"      # puzzles.json of server 1.120.0
 
 
 def raw_puzzles(text):
@@ -211,12 +223,13 @@ def test_the_days_already_played_are_byte_for_byte_what_shipped():
         assert digest(lv, 4) == FROZEN_FIRST_4[lv], lv
         assert rows_of(kikoja.POOL, lv)[:6] == rows_of(kikoja.CLASSIC, lv)[:6], lv
         assert digest(lv, 6) == FROZEN_FIRST_6[lv], lv
+        assert digest(lv, 9) == FROZEN_FIRST_9[lv], lv
         assert not any("faces" in p for p in kikoja.level_pool(lv)[:4]), lv
 
 
 def test_both_pools_are_frozen():
     for lv in kikoja.LEVELS:
-        assert digest(lv, 30) == FROZEN_30[lv], lv
+        assert digest(lv, 30) == FROZEN_30[lv] and digest(lv, 60) == FROZEN_60[lv], lv
         assert digest(lv, 30, kikoja.CLASSIC) == FROZEN_30_CLASSIC[lv], lv
 
 
@@ -228,10 +241,44 @@ def test_compared_with_main_the_played_nights_are_identical_and_later_work_only_
     redrawn = not any(o["id"].endswith("n") for o, _ in raw_puzzles(text))
     for lv in kikoja.LEVELS:
         old = [x for o, x in raw_puzzles(text) if o["level"] == lv]
-        keep = 6 if redrawn else len(old)
+        keep = 6 if redrawn else 9 if hashlib.sha256(text.encode()).hexdigest() == BEFORE_THE_LIGHTER_NIGHTS else len(old)
         assert rows_of(kikoja.POOL, lv)[:keep] == old[:keep], lv
     classic = text if redrawn else main_pool_text("puzzles_classic.json")
     assert [x for _, x in raw_puzzles(kikoja.CLASSIC.read_text(encoding="utf-8"))] == [x for _, x in raw_puzzles(classic)]
+
+
+def measured():
+    """The generator's own measure of every modern night: steps, statements combined (used), statements said, idle ones, kind of pair."""
+    script = """const E = require(process.argv[1]), P = require(process.argv[2]);
+console.log(JSON.stringify(P.map(p => Object.assign(E.measure(p), {id: p.id, level: p.level, n: parseInt(p.id.slice(1), 10)}))));"""
+    engine = Path(__file__).resolve().parents[1] / "tools" / "kikoja" / "engine.js"
+    r = subprocess.run(["node", "-e", script, str(engine), str(kikoja.POOL)], capture_output=True, text=True, check=True)
+    return json.loads(r.stdout)
+
+
+def test_the_nights_from_8_december_are_lighter():
+    """Amin, 7 Dec 2026: 47% / 10% / 0% of the runs were solved. One look at a pair in easy, at most two looks in medium and hard."""
+    assert kikoja.puzzle_on("easy", date(2026, 12, 8))["id"] == "e010n"
+    rows = measured()
+    board = {"easy": (6, 1), "medium": (7, 3), "hard": (8, 4)}       # most statements on the board, most idle ones among them
+    for lv, (said, idle) in board.items():
+        old = [m for m in rows if m["level"] == lv and m["n"] < 10]
+        new = [m for m in rows if m["level"] == lv and m["n"] >= 10]
+        assert len(new) == 51
+        assert all(m["pair"] in ("direct", "walk") and m["steps"] <= 2 and m["said"] <= said and m["idle"] <= idle for m in new), lv
+        assert max(m["said"] for m in new) < min(m["said"] for m in old), lv
+    first = [m for m in rows if m["level"] == "easy" and 10 <= m["n"] <= 23]
+    assert len(first) == 14 and all(m["steps"] == 1 and m["pair"] == "direct" and m["used"] == 2 and m["idle"] == 0 for m in first)
+
+
+def test_every_real_contradiction_of_the_lighter_nights_is_accepted():
+    for lv in kikoja.LEVELS:
+        for pz in kikoja.level_pool(lv)[9:]:
+            rooms, nb, locks = house_graph(pz)
+            lie = next(s for s in pz["S"] if s["id"] == pz["answer"]["lie"])
+            real = {s["id"] for s in pz["S"] if s["p"] != pz["answer"]["thief"]
+                    and not feasible(lie["cons"] + s["cons"], pz["n"], pz["T"], nb, rooms, locks)}
+            assert real == set(pz["answer"]["cons"]), pz["id"]
 
 
 def test_no_night_is_repeated():
@@ -575,7 +622,9 @@ async def test_wrong_accusations_say_the_step_and_three_fail_the_file(client):
     pz, ok = good_accusation()
     r = await client.post(url("easy", "accuse"), headers=t["headers"], json=ok | {"who": wrong_who(pz)})
     j = r.json()
-    assert r.status_code == 200 and j["ok"] is False and j["step"] == "who" and j["run"]["mistakes"] == 1
+    assert r.status_code == 200 and j["ok"] is False and j["step"] == "who" and j["free"] is True and j["run"]["mistakes"] == 0
+    r = await client.post(url("easy", "accuse"), headers=t["headers"], json=ok | {"who": wrong_who(pz)})
+    assert r.json()["free"] is False and r.json()["run"]["mistakes"] == 1                    # only the first one is free
     r = await client.post(url("easy", "accuse"), headers=t["headers"], json=ok | {"lie": next(s["id"] for s in pz["S"] if s["id"] != ok["lie"])})
     assert r.json()["step"] == "lie" and r.json()["run"]["mistakes"] == 2
     r = await client.post(url("easy", "accuse"), headers=t["headers"], json=ok | {"con": "zz"})
@@ -589,7 +638,7 @@ async def test_reopen_costs_once_and_the_win_is_worth_one_star_and_no_reward(cli
     await configure(client)
     t = await make_tester(client, "kk-reopen-1")
     pz, ok = good_accusation()
-    for _ in range(3):
+    for _ in range(4):           # the first wrong «who» is free
         await client.post(url("easy", "accuse"), headers=t["headers"], json=ok | {"who": wrong_who(pz)})
     assert (await client.post(url("easy", "reopen"), headers=t["headers"])).status_code == 200
     assert await balance(t["player_id"]) == 500 - kikoja.PRICES["reopen"]
@@ -830,7 +879,7 @@ async def test_every_step_is_logged_and_the_admin_report_and_log_show_it(client)
     await client.post(url("easy", "accuse"), headers=t["headers"], json=ok | {"who": wrong_who(pz)})
     assert (await client.post(url("easy", "accuse"), headers=t["headers"], json=ok)).json()["ok"] is True
     await client.get(url("easy"), headers=other["headers"])
-    for _ in range(3):
+    for _ in range(4):
         await client.post(url("easy", "accuse"), headers=other["headers"], json=ok | {"who": wrong_who(pz)})
 
     log = (await client.get("/admin/api/kikoja/log", headers=ADMIN)).json()["items"]
@@ -848,7 +897,7 @@ async def test_every_step_is_logged_and_the_admin_report_and_log_show_it(client)
     r = (await client.get("/admin/api/kikoja/report?days=1", headers=ADMIN)).json()
     e = r["funnel"]["easy"]
     assert r["card_players"] == 1 and e["viewed"] == 2 and e["played"] == 2 and e["solved"] == 1 and e["failed"] == 1
-    assert e["wrong"] == {"who": 4} and e["hints"] == {"time": 1} and e["stars"] == {"1": 1}   # 3 - one mistake - one hint
+    assert e["wrong"] == {"who": 5} and e["hints"] == {"time": 1} and e["stars"] == {"2": 1}   # 3 - one hint; the first wrong «who» is free
     assert e["played_to_solved"] == 50.0 and r["funnel"]["hard"]["viewed"] == 0
     assert r["coins"]["kikoja_hint"]["n"] >= 1      # the coin log is shared with the other tests of the run
     assert any(x["id"] == pz["id"] and x["players"] == 2 and x["solved"] == 1 for x in r["puzzles"])
@@ -907,6 +956,7 @@ async def test_a_file_started_on_an_old_build_stays_after_the_update(client):
     t = await make_tester(client, "kk-pv-2")
     pz = kikoja.today_puzzle("easy", 0, False)
     wrong = {"who": wrong_who(pz), "lie": "s0", "con": "s1"}
+    await client.post(url("easy", "accuse", pv=None), headers=t["headers"], json=wrong)      # the free one
     assert (await client.post(url("easy", "accuse", pv=None), headers=t["headers"], json=wrong)).json()["run"]["mistakes"] == 1
     j = (await client.get(url("easy"), headers=t["headers"])).json()
     assert j["id"] == pz["id"] and j["run"]["mistakes"] == 1
@@ -986,25 +1036,23 @@ async def mission_ids(client, p):
     return [m["id"] for m in (await client.get("/v1/missions", headers=p["headers"])).json()["missions"]]
 
 
-def test_the_kikoja_mission_takes_the_third_place_every_other_day_and_never_a_weekend():
-    seen = 0
+def test_the_kikoja_mission_is_there_every_day_and_the_weekend_case_keeps_its_place():
+    weekends = 0
     for n in range(28):
         d = (missions.KIKOJA_FROM + timedelta(days=n)).isoformat()
         base, mine = missions.for_day(d), missions.for_day(d, kikoja=True)
-        assert len(mine) == 3 and mine[:2] == base[:2]
-        if base[2].group != "weekend" and n % 2 == 0:
-            assert mine[2].id == "kikoja_solve" and mine[2].title == KK_TITLE
-            seen += 1
-        else:
-            assert mine == base
+        assert len(mine) == 3 and len({m.id for m in mine}) == 3 and mine[0] == base[0]
+        at = 1 if base[2].group == "weekend" else 2
+        weekends += at == 1
+        assert mine[at].id == "kikoja_solve" and mine[at].title == KK_TITLE and mine[3 - at] == base[3 - at]
         assert "kikoja_solve" not in [m.id for m in base]
-    assert seen >= 8
+    assert weekends < 28
     before = (missions.KIKOJA_FROM - timedelta(days=2)).isoformat()
     assert missions.for_day(before, kikoja=True) == missions.for_day(before)
 
 
 async def test_the_mission_shows_only_when_the_game_is_visible(client, monkeypatch):
-    mission_clock(monkeypatch, "2026-12-09")        # a Wednesday, an even step from KIKOJA_FROM
+    mission_clock(monkeypatch, "2026-12-08")        # a Tuesday, an odd step from KIKOJA_FROM: every day now
     plain = await new_player(client, "kk-mis-plain", aged=True)
     t = await make_tester(client, "kk-mis-tester")
     assert "kikoja_solve" not in await mission_ids(client, t)           # audience off
@@ -1022,15 +1070,16 @@ async def test_a_solve_finishes_the_mission_once_and_pays_nothing_extra(client, 
     await configure(client)
     t = await make_tester(client, "kk-mis-solve")
     pz, ok = good_accusation()
-    wrong = (await client.post(url("easy", "accuse"), headers=t["headers"], json=ok | {"who": wrong_who(pz)})).json()
-    assert "gains" not in wrong
+    for _ in range(2):           # the second wrong «who» costs a mistake
+        wrong = (await client.post(url("easy", "accuse"), headers=t["headers"], json=ok | {"who": wrong_who(pz)})).json()
+    assert "gains" not in wrong and "result" not in wrong
     row = (await client.get("/v1/missions", headers=t["headers"])).json()["missions"][2]
     assert row["id"] == "kikoja_solve" and not row["done"] and row["progress"] == 0
     a, b = await asyncio.gather(client.post(url("easy", "accuse"), headers=t["headers"], json=ok),
                                 client.post(url("easy", "accuse"), headers=t["headers"], json=ok))
     assert sorted([a.status_code, b.status_code]) == [200, 409]
     won = (a if a.status_code == 200 else b).json()
-    assert won["gains"]["missions_done"] == [KK_TITLE] and won["gains"]["xp"] == 0
+    assert won["gains"]["missions_done"] == [KK_TITLE] and won["gains"]["xp"] == 10      # silver: one mistake
     row = (await client.get("/v1/missions", headers=t["headers"])).json()["missions"][2]
     assert row["done"] and row["progress"] == 1
     assert await balance(t["player_id"]) == 500          # one mistake: no win reward, and the mission itself pays no coins
@@ -1038,7 +1087,7 @@ async def test_a_solve_finishes_the_mission_once_and_pays_nothing_extra(client, 
     await client.post(url("hard", "unlock"), headers=t["headers"])
     _, hard = good_accusation("hard")
     j = (await client.post(url("hard", "accuse"), headers=t["headers"], json=hard)).json()
-    assert j["ok"] and j["gains"]["missions_done"] == []
+    assert j["ok"] and j["gains"]["missions_done"] == [] and j["gains"]["xp"] == 0
 
 
 def test_the_page_gets_an_id_whose_digits_it_can_read():
@@ -1047,3 +1096,173 @@ def test_the_page_gets_an_id_whose_digits_it_can_read():
         q = kikoja.public(p, True)
         assert q["id"][1:].isdigit() and q["id"][0] == p["id"][0], p["id"]
     assert kikoja.public(kikoja.classic_pool()[10], False)["id"][1:].isdigit()
+
+
+# ---- fairness (Amin, 7 Dec 2026): a free first «who», a free reopen inside a paid level --------------------------------------
+async def test_two_wrong_whos_at_once_are_one_free_miss_and_one_mistake(client):
+    await configure(client)
+    t = await make_tester(client, "kk-free-race")
+    pz, ok = good_accusation()
+    got = [r.json() for r in await asyncio.gather(*[client.post(url("easy", "accuse"), headers=t["headers"], json=ok | {"who": wrong_who(pz)}) for _ in range(2)])]
+    assert sorted(j["free"] for j in got) == [False, True]
+    assert (await client.get(url("easy"), headers=t["headers"])).json()["run"]["mistakes"] == 1
+    log = (await client.get("/admin/api/kikoja/log?name=kj_wrong", headers=ADMIN)).json()["items"]
+    assert sum("رایگان" in i["text"] for i in log if i["pid"] == t["player_id"]) == 1
+
+
+async def test_a_wrong_lie_contradiction_or_witness_always_costs(client):
+    await configure(client)
+    t = await make_tester(client, "kk-free-steps")
+    await client.post(url("medium", "unlock"), headers=t["headers"])
+    pz, ok = good_accusation("medium")
+    for n, (step, bad) in enumerate((("lie", {"lie": "zz"}), ("con", {"con": "zz"}), ("wit", {"wit": []})), start=1):
+        j = (await client.post(url("medium", "accuse"), headers=t["headers"], json=ok | bad)).json()
+        assert j["step"] == step and j["free"] is False and j["run"]["mistakes"] == n
+    assert j["run"]["failed"] is True
+
+
+async def test_a_paid_level_includes_one_free_reopen_and_the_next_one_costs(client):
+    await configure(client)
+    t = await make_tester(client, "kk-free-reopen")
+    await client.post(url("easy", "unlock"), headers=t["headers"])              # unlocking the free level buys nothing
+    assert (await client.get(url("easy"), headers=t["headers"])).json()["prices"]["reopen"] == 15
+    assert (await client.post(url("hard", "unlock"), headers=t["headers"])).json()["prices"] == {"time": 15, "pair": 35, "reopen": 0}
+    pz, ok = good_accusation("hard")
+    paid = 500 - kikoja.UNLOCK["hard"]
+
+    async def fail():
+        for _ in range(3):
+            j = (await client.post(url("hard", "accuse"), headers=t["headers"], json=ok | {"lie": "zz"})).json()
+        return j
+    assert (await fail())["prices"]["reopen"] == 0
+    two = await asyncio.gather(*[client.post(url("hard", "reopen"), headers=t["headers"]) for _ in range(2)])
+    assert sorted(r.status_code for r in two) == [200, 409] and await balance(t["player_id"]) == paid
+    assert (await fail())["prices"]["reopen"] == kikoja.PRICES["reopen"]
+    assert (await client.post(url("hard", "reopen"), headers=t["headers"])).status_code == 200
+    assert await balance(t["player_id"]) == paid - kikoja.PRICES["reopen"]
+    async with db.SessionLocal() as s:
+        rows = (await s.execute(select(Event.props).where(Event.player_id == t["player_id"], Event.name == "kj_reopen").order_by(Event.id))).scalars().all()
+    assert [p["price"] for p in rows] == [0, kikoja.PRICES["reopen"]]
+
+
+# ---- seen by others (app/kikoja_board.py): experience, the board, friends, the streak ------------------------------------------
+async def xp_of(player_id):
+    async with db.SessionLocal() as s:
+        return int((await s.get(Player, player_id)).xp or 0)
+
+
+async def detective(client, device):
+    """A normal player (testers are never on a board)."""
+    p = await new_player(client, device, aged=True)
+    await fund(p["player_id"], 500)
+    return p
+
+
+async def test_a_solve_gives_experience_by_plaque_once_a_day(client, monkeypatch):
+    await configure(client, "all")
+    p = await detective(client, "kk-xp-1")
+    start = await xp_of(p["player_id"])
+    _, ok = good_accusation()
+    both = await asyncio.gather(*[client.post(url("easy", "accuse"), headers=p["headers"], json=ok | {"secs": 80}) for _ in range(2)])
+    won = next(r.json() for r in both if r.status_code == 200)
+    assert won["result"]["xp"] == 15 and won["gains"]["xp"] >= 15
+    after = await xp_of(p["player_id"])
+    assert after - start == won["gains"]["xp"]
+    await client.post(url("medium", "unlock"), headers=p["headers"])            # a second level of the same day: no second grant
+    _, medium = good_accusation("medium")
+    j = (await client.post(url("medium", "accuse"), headers=p["headers"], json=medium | {"secs": 90})).json()
+    assert j["ok"] and j["result"]["xp"] == 0 and await xp_of(p["player_id"]) == after
+    pz = kikoja.today_puzzle("easy", 2)                                          # the archive gives none
+    con, wits = next(iter(pz["answer"]["cons"].items()))
+    j = (await client.post(url("easy", "accuse", back=2), headers=p["headers"], json={
+        "who": pz["answer"]["thief"], "lie": pz["answer"]["lie"], "con": con, "wit": wits[0] if wits else []})).json()
+    assert j["ok"] and j["result"]["xp"] == 0 and j["result"]["rank"] == 0 and await xp_of(p["player_id"]) == after
+    monkeypatch.setattr(kikoja, "day", lambda dt=None: TEST_DAY + timedelta(days=1))
+    _, ok = good_accusation()
+    await client.post(url("easy", "hint"), headers=p["headers"], json={"kind": "time"})
+    j = (await client.post(url("easy", "accuse"), headers=p["headers"], json=ok | {"secs": 80})).json()
+    assert j["run"]["stars"] == 2 and j["result"]["xp"] == 10
+    week = (await client.get("/v1/leaderboard?period=weekly", headers=p["headers"])).json()
+    assert week["me"] is None                                                    # never on the weekly board
+
+
+async def test_the_board_orders_by_plaque_then_time_and_pages(client):
+    kikoja_board._boards.clear()
+    kikoja_board._solvers.clear()
+    await configure(client, "all")
+    _, ok = good_accusation()
+    people = {}
+    for name, secs, hint in (("slow", 200, False), ("fast", 60, False), ("helped", 30, True), ("bot", 3, False)):
+        p = people[name] = await detective(client, f"kk-board-{name}")
+        if hint:
+            await client.post(url("easy", "hint"), headers=p["headers"], json={"kind": "time"})
+        last = (await client.post(url("easy", "accuse"), headers=p["headers"], json=ok | {"secs": secs})).json()
+    assert last["result"]["rank"] == 0                                           # three seconds is nobody's record
+    h = people["slow"]["headers"]
+    j = (await client.get("/v1/kikoja/board?pv=2&level=easy", headers=h)).json()
+    ids = {p["player_id"]: n for n, p in people.items()}
+    assert [(ids[r["pid"]], r["rank"], r["stars"], r["secs"]) for r in j["rows"]] == [("fast", 1, 3, 60), ("slow", 2, 3, 200), ("helped", 3, 2, 30)]
+    assert j["total"] == 3 and j["me"]["rank"] == 2 and [r["me"] for r in j["rows"]] == [False, True, False] and j["next_offset"] is None
+    page = (await client.get("/v1/kikoja/board?pv=2&level=easy&limit=2", headers=h)).json()
+    assert len(page["rows"]) == 2 and page["next_offset"] == 2
+    assert [r["rank"] for r in (await client.get("/v1/kikoja/board?pv=2&level=easy&limit=2&offset=2", headers=h)).json()["rows"]] == [3]
+    late = await detective(client, "kk-board-late")                              # solved after the cached copy: he sees himself at once
+    r = (await client.post(url("easy", "accuse"), headers=late["headers"], json=ok | {"secs": 100})).json()["result"]
+    assert (r["rank"], r["total"], r["faster"]) == (2, 4, 25)
+    assert [x["rank"] for x in (await client.get("/v1/kikoja/board?pv=2", headers=late["headers"])).json()["rows"] if x["me"]] == [2]
+    assert (await client.get("/v1/kikoja/board?pv=2&level=hard", headers=h)).json()["rows"] == []
+    for bad in ("level=x", "scope=x", "limit=0", "limit=101", "offset=201"):
+        assert (await client.get(f"/v1/kikoja/board?{bad}", headers=h)).status_code == 422, bad
+    home = (await client.get(HOME, headers=h)).json()
+    assert home["solvers"] == 5 and home["streak"] == 1 and home["friends_rank"] == 0
+    await configure(client, "off")
+    assert (await client.get("/v1/kikoja/board?pv=2", headers=h)).status_code == 404
+    assert (await client.get("/v1/kikoja/streak", headers=h)).status_code == 404
+
+
+async def test_friends_see_each_others_result(client):
+    await configure(client, "all")
+    _, ok = good_accusation()
+    me, friend, stranger = [await detective(client, f"kk-fr-{n}") for n in ("me", "friend", "stranger")]
+    code = (await client.get("/v1/friends", headers=friend["headers"])).json()["code"]
+    await client.post("/v1/friends/request", headers=me["headers"], json={"code": code})
+    for p, secs in ((friend, 50), (stranger, 40)):
+        await client.post(url("easy", "accuse"), headers=p["headers"], json=ok | {"secs": secs})
+    board = "/v1/kikoja/board?pv=2&scope=friends"
+    assert (await client.get(board, headers=me["headers"])).json()["rows"] == []      # only asked, not accepted yet
+    assert (await client.post(f"/v1/friends/{me['player_id']}/accept", headers=friend["headers"])).status_code == 200
+    assert [r["pid"] for r in (await client.get(board, headers=me["headers"])).json()["rows"]] == [friend["player_id"]]
+    r = (await client.post(url("easy", "accuse"), headers=me["headers"], json=ok | {"secs": 70})).json()["result"]
+    assert [(f["rank"], f["secs"], f["me"]) for f in r["friends"]] == [(1, 50, False), (2, 70, True)]
+    assert (await client.get(HOME, headers=me["headers"])).json()["friends_rank"] == 2
+
+
+def test_the_streak_counts_the_days_own_puzzle_only(monkeypatch):
+    monkeypatch.setattr(kikoja, "day", _REAL_DAY)
+    cfg = kikoja.config({})
+
+    def at(n, hour=12, late=0):      # noon UTC of day n (or `late` days after)
+        d = kikoja.FIRST_DAY + timedelta(days=n - 1 + late)
+        return datetime(d.year, d.month, d.day, hour)
+    rows = [("e001", at(1)), ("m002", at(2)), ("e003", at(3)), ("h003", at(3)), ("e005", at(5)), ("e004", at(4, late=2))]
+    days = kikoja_board.solved_days(rows, cfg)
+    day = lambda n: kikoja.FIRST_DAY + timedelta(days=n - 1)      # noqa: E731
+    assert days == {day(1), day(2), day(3), day(5)}                                  # day 4 was solved from the archive
+    assert [kikoja_board.streak_of(days, day(n)) for n in range(1, 8)] == [1, 2, 3, 3, 1, 1, 0]   # an open day does not break it
+    assert kikoja_board.best_of(days) == 3 and kikoja_board.best_of(set()) == 0
+    night = kikoja_board.solved_days([("e001", at(2, hour=3))], cfg)                  # 06:30 Tehran still belongs to the day before
+    assert night == {day(1)}
+
+
+async def test_the_streak_page_shows_the_week_and_the_badges(client):
+    await configure(client)
+    t = await make_tester(client, "kk-streak-1")
+    j = (await client.get("/v1/kikoja/streak", headers=t["headers"])).json()
+    assert j["streak"] == 0 and j["solved"] == 0 and not any(b["got"] for b in j["badges"])
+    await client.post(url("hard", "unlock"), headers=t["headers"])
+    _, ok = good_accusation("hard")
+    await client.post(url("hard", "accuse"), headers=t["headers"], json=ok | {"secs": 45})
+    j = (await client.get("/v1/kikoja/streak", headers=t["headers"])).json()
+    assert j["streak"] == 1 and j["solved"] == 1 and {b["id"] for b in j["badges"] if b["got"]} == {"hard", "fast"}
+    assert "".join(d["name"] for d in j["week"]) == "شیدسچپج"
+    assert [(d["name"], d["done"]) for d in j["week"] if d["today"]] == [("پ", True)]      # 10 Dec 2026 is a Thursday

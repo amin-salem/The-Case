@@ -547,7 +547,8 @@ class KikojaRun(Base):
 
     __tablename__ = "kikoja_runs"
     __table_args__ = (UniqueConstraint("player_id", "puzzle_id", name="uq_kikoja_run"),
-                      Index("ix_kikoja_run_puzzle_solved", "puzzle_id", "solved"))
+                      Index("ix_kikoja_run_puzzle_solved", "puzzle_id", "solved"),
+                      Index("uq_kikoja_xp_day", "player_id", "xp_day", unique=True))
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     player_id: Mapped[str] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"), index=True)
@@ -561,6 +562,9 @@ class KikojaRun(Base):
     secs: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     reward: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     proof: Mapped[list] = mapped_column(JSON, default=list)     # [lie, con, wit ids] of the accepted accusation
+    free_who_used: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())   # the run's one free wrong «who» is spent
+    xp: Mapped[int] = mapped_column(Integer, default=0, server_default="0")          # experience this solve gave (kikoja_board.XP)
+    xp_day: Mapped[str | None] = mapped_column(String(10), nullable=True)            # the day it was given for: unique per player
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 

@@ -68,13 +68,13 @@ def label(name: str, p: dict) -> str:
     if name == "kj_hint":
         return f"{where}: راهنمای «{'ساعتِ مهم' if p.get('kind') == 'time' else 'دو مظنون'}» خرید"
     if name == "kj_wrong":
-        return f"{where}: اتهام اشتباه در قسمت «{STEP_FA.get(p.get('step'), p.get('step'))}» (اشتباه {p.get('mistakes')})"
+        return f"{where}: اتهام اشتباه در قسمت «{STEP_FA.get(p.get('step'), p.get('step'))}» (" + ("رایگان" if p.get("free") else f"اشتباه {p.get('mistakes')}") + ")"
     if name == "kj_solve":
-        return f"{where}: حل کرد · {p.get('stars')}★ · {p.get('secs')} ثانیه · {p.get('mistakes')} اشتباه · {p.get('hints', 0)} راهنما" + (f" · {p['paid']} سکه جایزه" if p.get("paid") else "")
+        return f"{where}: حل کرد · {p.get('stars')}★ · {p.get('secs')} ثانیه · {p.get('mistakes')} اشتباه · {p.get('hints', 0)} راهنما" + (f" · {p['paid']} سکه جایزه" if p.get("paid") else "") + (f" · {p['xp']} تجربه" if p.get("xp") else "")
     if name == "kj_fail":
         return f"{where}: سه اشتباه، بسته شد"
     if name == "kj_reopen":
-        return f"{where}: دوباره باز کرد"
+        return f"{where}: دوباره باز کرد" + (" (رایگان)" if p.get("price") == 0 else "")
     if name == "kj_guide":
         return f"{where}: راهنمای بار اول را دید"
     if name == "kj_find":

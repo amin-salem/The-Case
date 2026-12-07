@@ -123,19 +123,22 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .big img{width:72px;height:72px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--night3)}
 .big .op.on img{box-shadow:0 0 0 3px var(--brass)}
 /* result */
-.res{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:8px 20px 8px;gap:14px;position:relative}
+.res{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:8px 16px 8px;gap:24px;position:relative}
 .res::-webkit-scrollbar{width:0}
-.halo{position:absolute;inset:0 0 auto 0;height:440px;background:radial-gradient(300px 250px at 50% 34%,rgba(224,165,38,.22),transparent 70%);pointer-events:none}
 .seal{position:relative;width:148px;height:148px;border-radius:50%;border:3px solid var(--stamp);display:flex;align-items:center;justify-content:center;transform:rotate(-10deg);box-shadow:inset 0 0 0 6px var(--night),inset 0 0 0 8px rgba(208,84,63,.55);margin-top:14px;flex:none}
 .seal span{font-weight:900;font-size:32px;color:var(--stamp)}
-.shields{display:flex;gap:10px;align-items:flex-end;position:relative}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;position:relative}
-.stat{border-radius:18px;background:var(--night2);padding:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.stat b{font-weight:900;font-size:28px;font-variant-numeric:tabular-nums}
 .proof{width:100%;border-radius:18px;background:var(--paper);color:var(--ink);padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.7;position:relative}
 .proof .r{display:flex;gap:8px;align-items:flex-start}.proof img{width:28px;height:28px;flex:none;border-radius:50%;object-fit:cover}
 .proof hr{border:0;height:1px;background:#CFC7B5;margin:0;width:100%}
-.next{font-size:12.5px;color:var(--soft);text-align:center;padding-top:2px}
+.rt{text-align:center;font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none;padding-top:8px}.hero b{font-size:64px;font-weight:900;line-height:1}
+.pl{display:flex;gap:8px}.pl i{width:18px;height:18px;border-radius:50%;background:var(--brass)}.pl i.off{background:#45464A}
+.pct{width:100%;display:flex;flex-direction:column;gap:8px;flex:none;font-size:14px}.pct div{display:flex;justify-content:space-between}.pct span{color:var(--soft)}
+.pct p{margin:0;height:10px;border-radius:10px;background:var(--night3);display:flex;justify-content:flex-start;overflow:hidden}.pct p i{height:10px;border-radius:10px;background:var(--brass)}
+.tiles{width:100%;display:grid;gap:12px;flex:none}.tile{background:var(--night2);border-radius:16px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tile b{display:flex;align-items:center;gap:4px;font-size:28px;font-weight:900;line-height:1.3}.tile span{font-size:12px;color:var(--soft)}
+.fr{width:100%;background:var(--night2);border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;flex:none;font-size:14px}.fr small{font-size:12px;color:var(--soft)}.fr div{display:flex;justify-content:space-between}.fr div span+span{color:var(--soft)}.fr .me,.fr .me span+span{color:var(--brass);font-weight:900}
+.rf .btn{height:54px;border-radius:14px;font-size:16px}.btn.line{box-shadow:inset 0 0 0 1px #45464A;font-weight:700}
 /* sheet + toast */
 .ov{position:absolute;inset:0;background:rgba(8,8,10,.66);z-index:20;display:flex;align-items:flex-end}
 .sheet{width:100%;background:var(--night2);border-radius:28px 28px 0 0;padding:10px 20px 24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -20px 50px rgba(0,0,0,.5)}
@@ -276,7 +279,6 @@ const ARROW_BACK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" 
 const CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>';
 const BULB = c => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${c || '#E0A526'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>`;
 const PIN = c => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 5 3 3H7l3-3zM12 12v8"/></svg>`;
-const SHIELD = on => `<svg width="${on ? 40 : 30}" height="${on ? 40 : 30}" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="${on ? '#E0A526' : 'none'}" stroke="${on ? '#E0A526' : '#5B5C60'}" stroke-width="1.8"${on ? ' style="filter:drop-shadow(0 0 8px rgba(224,165,38,.6))"' : ''}/>${on ? '<path d="m12 7 1.5 3 3.3.4-2.4 2.3.6 3.3L12 14.5 9 16l.6-3.3-2.4-2.3 3.3-.4z" fill="#17181A"/>' : ''}</svg>`;
 const DIFF_COL = ['#5DAE7E', '#A4C65C', '#E6C84A', '#E88B35', '#D9503F'];
 const lvlHtml = () => { const n = {easy: 1, medium: 3, hard: 5}[D.level] || 1; return `<span class="lvl"><b>${[0, 1, 2, 3, 4].map(k => `<i style="background:${k < n ? DIFF_COL[n - 1] : 'rgba(154,152,144,.28)'}"></i>`).join('')}</b><span style="color:${DIFF_COL[n - 1]}">${LEVEL_FA[D.level]}</span></span>`; };
 const timeRange = () => { const t = TT(); return `${t[0]} تا ${t[t.length - 1]}`; };
@@ -396,32 +398,35 @@ function nextLevel() {
   const L = D.levels || [], i = L.findIndex(x => x.level === D.level);
   return i >= 0 ? L.slice(i + 1).find(x => !x.solved) : null;
 }
+const FLAME = z => `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="#E0A526" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.8 1.2 2.8 2.5 3.2C11.5 7.5 11 5 12 2z"/></svg>`;
+// docs/design-system/kikoja-canvas/Result.dc.html. `D.result` comes from the server (an older one sends none: those parts are simply absent).
 function vResult() {
-  const R = D.reveal, stars = D.run.stars, sec = D.secs_shown || D.run.secs;
+  const R = D.reveal, stars = D.run.stars, sec = D.run.secs || D.secs_shown || 0, X = D.result || {};
   const lie = byId(R.lie), conId = (R.proof || [])[1], con = conId ? byId(conId) : null;
   const nx = nextLevel();
   const wits = ((R.proof || [])[2] || []).map(byId).filter(Boolean);
   const row = s => `<div class="r">${s.p >= 0 ? `<img src="${person(s.p).img}" alt="${esc(whoName(s))}">` : ''}<span><b>${esc(whoName(s))}</b> · ${sayHtml(s)}</span></div>`;
-  return `<div class="scr"><div class="halo"></div>
-    <div class="bar" style="position:relative"><button class="rbtn" data-a="close" aria-label="بستن"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E6E2DA" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  const tile = (num, label, col) => `<div class="tile"><b style="color:${col}">${num}</b><span>${label}</span></div>`;
+  const tiles = [X.xp > 0 ? tile('<bdi dir="ltr">+' + fa(X.xp) + '</bdi>', 'تجربه', 'var(--ok)') : '', D.run.paid > 0 ? tile('<bdi dir="ltr">+' + fa(D.run.paid) + '</bdi>', 'سکه', 'var(--brass)') : '', X.streak > 0 ? tile(FLAME(24) + fa(X.streak), 'روز پشت‌سرهم', 'var(--brass)') : ''].filter(Boolean);
+  const friends = X.friends || [];
+  return `<div class="scr">
+    <div class="bar"><button class="rbtn" data-a="close" aria-label="بستن"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E6E2DA" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="grow rt">کی کجا؟ · ${LEVEL_FA[D.level]} · ${esc(P().title)}</div><span style="width:44px"></span></div>
     <div class="res">
-      <div class="seal"><span>حل شد</span></div>
-      <div class="shields" role="img" aria-label="${fa(stars)} پلاک">${[0, 1, 2].map(i => SHIELD(i < stars)).join('')}</div>
-      <div class="two"><div class="stat"><b>${mmss(sec)}</b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9890" stroke-width="2" stroke-linecap="round" role="img" aria-label="زمان"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></div>
-        ${D.run.paid > 0 ? `<div class="stat"><b style="color:var(--brass)">+${fa(D.run.paid)}</b><i class="coin" role="img" aria-label="سکه"></i></div>` : `<div class="stat"><b>${fa(stars)}</b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9890" stroke-width="1.8" role="img" aria-label="پلاک"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg></div>`}</div>
+      <div class="hero"><b>${mmss(sec)}</b><span class="pl" role="img" aria-label="${fa(stars)} پلاک">${[0, 1, 2].map(i => `<i${i < stars ? '' : ' class="off"'}></i>`).join('')}</span></div>
+      ${X.total > 1 && X.rank ? `<div class="pct"><div><b>سریع‌تر از ${fa(X.faster)}٪ کارآگاه‌ها</b><span>رتبه‌ی ${fa(X.rank)} از ${fa(X.total)}</span></div><p><i style="width:${Math.max(0, Math.min(100, +X.faster || 0))}%"></i></p></div>` : ''}
+      ${tiles.length ? `<div class="tiles" style="grid-template-columns:repeat(${tiles.length},minmax(0,1fr))">${tiles.join('')}</div>` : ''}
+      ${friends.length ? `<div class="fr"><small>دوستانت امروز</small>${friends.map(f => `<div${f.me ? ' class="me"' : ''}><span>${fa(f.rank)}. ${f.me ? 'تو' : esc(f.nickname)}</span><span>${mmss(f.secs)}</span></div>`).join('')}</div>` : ''}
       <div class="proof"><div style="font-size:12px;color:var(--inksoft);font-weight:900">دزد: ${esc(person(R.thief).name)}</div>${lie ? row(lie) : ''}${con ? '<hr>' + row(con) : ''}${wits.map(w => '<hr>' + row(w)).join('')}</div>
     </div>
-    <div class="foot" style="flex-direction:column;gap:10px;padding-top:6px">
-      ${nx ? `<button class="btn gold" style="justify-content:space-between;padding:0 18px" data-a="next-level"><span>معمای ${LEVEL_FA[nx.level]}</span>${nx.open || !nx.price ? '' : `<span class="pill"><i class="coin dk"></i>${fa(nx.price)}</span>`}</button>` : ''}
-      <button class="btn ghost" data-a="share"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E6E2DA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>فرستادن برای دوستان</button>
-      <div class="next">معماهای تازه · فردا ساعت ۹ صبح</div></div></div>`;
+    <div class="foot rf"><button class="btn gold" data-a="share">بفرست برای دوستت</button>
+      ${nx ? `<button class="btn line" data-a="next-level">برو سراغ ${LEVEL_FA[nx.level]}${nx.open || !nx.price ? '' : ` <i class="coin"></i>${fa(nx.price)}`}</button>` : ''}</div></div>`;
 }
 function vFailed() {
   return `<div class="scr"><div class="bar"><button class="rbtn" data-a="close" aria-label="بستن"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E6E2DA" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="res" style="justify-content:center"><div class="seal" style="margin-top:0"><span style="font-size:28px">بسته شد</span></div>
       <div style="font-weight:900;font-size:20px;text-align:center">سه بار اشتباه کردی</div>
       <div style="font-size:13.5px;color:var(--soft);text-align:center;max-width:280px;line-height:1.8">می‌تونی پرونده رو دوباره باز کنی. این بار فقط یه پلاک می‌گیری و سکه‌ای در کار نیست.</div></div>
-    <div class="foot" style="flex-direction:column;gap:10px"><button class="btn gold" data-a="reopen"><i class="coin dk"></i>فرصت دوباره · ${fa(D.prices.reopen)} سکه</button><button class="btn ghost" data-a="close">بعداً</button></div></div>`;
+    <div class="foot" style="flex-direction:column;gap:10px"><button class="btn gold" data-a="reopen">${D.prices.reopen ? '<i class="coin dk"></i>' : ''}فرصت دوباره · ${D.prices.reopen ? fa(D.prices.reopen) + ' سکه' : 'رایگان'}</button><button class="btn ghost" data-a="close">بعداً</button></div></div>`;
 }
 
 /* ---------------- render + events ---------------- */
@@ -434,7 +439,7 @@ function render() {
 }
 function toast(m) { toastT = {m}; render(); clearTimeout(toast.h); toast.h = setTimeout(() => { toastT = null; render(); }, 2600); }
 const errText = e => ERR_FA[e] || ERR_FA.error;
-function setD(r) { const keep = D && D.levels, ks = D && D.secs_shown, g = D && D.guide; D = r; if (g != null && D.guide == null) D.guide = g; if (keep && !D.levels) D.levels = keep; if (ks && !D.secs_shown) D.secs_shown = ks; }
+function setD(r) { const keep = D && D.levels, ks = D && D.secs_shown, g = D && D.guide, el = D && D.elapsed; D = r; if (el && D.elapsed == null) D.elapsed = el; if (g != null && D.guide == null) D.guide = g; if (keep && !D.levels) D.levels = keep; if (ks && !D.secs_shown) D.secs_shown = ks; }
 
 async function act(a, el) {
   const id = el && el.dataset.id, i = el && el.dataset.i != null ? +el.dataset.i : null;
@@ -462,12 +467,12 @@ async function act(a, el) {
     else if (a === 'reopen') { setD(await KKB.call('reopen', {})); view = 'board'; t0 = Date.now(); render(); }
     else if (a === 'share') { await KKB.call('share', {text: `کی کجا؟ · ${P().title}\n${fa(D.run.stars)} پلاک در ${mmss(D.run.secs || Math.round((Date.now() - t0) / 1000))}\nتو هم حلش کن!`}); }
     else if (a === 'submit') {
-      const secs = Math.min(36000, Math.max(1, Math.round((Date.now() - t0) / 1000)));
+      const secs = Math.min(36000, Math.max(1, (D.elapsed || 0) + Math.round((Date.now() - t0) / 1000)));   // `elapsed`: earlier visits to this puzzle
       const r = await KKB.call('accuse', {who: acc.who, lie: acc.lie, con: acc.con, wit: acc.wit, secs});
       setD(r);
       if (r.ok) { D.secs_shown = secs; view = 'result'; render(); }
       else if (D.run.failed) { view = 'failed'; render(); }
-      else { const s = r.step; acc.step = {who: 0, lie: 1, con: 2, wit: 3}[s] ?? 0; if (acc.step < 1) { acc.lie = null; acc.con = null; acc.wit = []; } if (acc.step < 2) { acc.con = null; acc.wit = []; } if (acc.step < 3) acc.wit = []; render(); toast(WRONG_FA[s] || 'اشتباه بود.'); }
+      else { const s = r.step; acc.step = {who: 0, lie: 1, con: 2, wit: 3}[s] ?? 0; if (acc.step < 1) { acc.lie = null; acc.con = null; acc.wit = []; } if (acc.step < 2) { acc.con = null; acc.wit = []; } if (acc.step < 3) acc.wit = []; render(); toast(r.free ? 'اشتباه بود، ولی این بار جان کم نشد.' : WRONG_FA[s] || 'اشتباه بود.'); }
     }
   } catch (e) { toast(errText(e)); }
   busy = false; render();
