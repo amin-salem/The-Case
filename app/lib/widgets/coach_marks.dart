@@ -17,7 +17,11 @@ class CoachMarks extends StatefulWidget {
     this.showCounter = true,
     this.paperNote = false,
     this.fresh = false,
+    this.dots,
   });
+
+  /// Per step: its place and how many dots (a long guide counts the steps of one topic). Null: one dot per step.
+  final List<(int, int)>? dots;
 
   /// The note of docs/design-system (CoachMark): progress dots from the right, a text «رد کردن» and a dark button. [fresh] adds the
   /// «تازه» tag and a faint ring around the target.
@@ -73,6 +77,11 @@ class _CoachMarksState extends State<CoachMarks> {
     if (r != _hole) setState(() => _hole = r);
   }
 
+  (int, int) get _dots {
+    final d = widget.dots;
+    return d != null && widget.step < d.length ? d[widget.step] : (widget.step, widget.steps.length);
+  }
+
   Widget _paperNote(String title, String text, bool last) => Material(
         color: Colors.transparent,
         child: Container(
@@ -96,12 +105,12 @@ class _CoachMarksState extends State<CoachMarks> {
             const SizedBox(height: 12),
             Row(children: [
               if (widget.showCounter)
-                for (var i = 0; i < widget.steps.length; i++)
+                for (var i = 0; i < _dots.$2; i++)
                   Container(
-                    width: i == widget.step ? 16 : 8,
+                    width: i == _dots.$1 ? 16 : 8,
                     height: 8,
                     margin: const EdgeInsetsDirectional.only(end: 4),
-                    decoration: BoxDecoration(color: i <= widget.step ? K.kraftDark : K.kraft.withValues(alpha: 0.45), borderRadius: BorderRadius.circular(99)),
+                    decoration: BoxDecoration(color: i <= _dots.$1 ? K.kraftDark : K.kraft.withValues(alpha: 0.45), borderRadius: BorderRadius.circular(99)),
                   ),
               Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
               TextButton(

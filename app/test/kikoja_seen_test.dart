@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:the_case/data/guide_topics.dart';
 import 'package:the_case/data/whats_new.dart';
+import 'package:the_case/screens/home_screen.dart';
 import 'package:the_case/screens/kikoja_streak_screen.dart';
 import 'package:the_case/screens/leaderboard_screen.dart';
+import 'package:the_case/screens/welcome_screen.dart';
 import 'package:the_case/services/api.dart';
 import 'package:the_case/services/whats_new.dart';
 import 'package:the_case/theme.dart';
@@ -220,10 +224,114 @@ void main() {
       await done;
     });
 
+    testWidgets('the welcome page: a few group rows; a row left out is not played', (t) async {
+      await _seed(casesSolved: 0);
+      await Api.i.setFlag('invite_asked');
+      await pumpApp(t, size: const Size(390, 844));
+      await _settle(t);
+      for (final g in GuideGroup.values) {
+        expect(find.byKey(ValueKey('guide-group-${g.name}')), findsOneWidget, reason: g.name);
+      }
+      expect(find.byKey(const ValueKey('guide-topic-tonight')), findsNothing); // topics are grouped, not listed one by one
+      await t.tap(find.byKey(const ValueKey('guide-group-cases'))); // leave out «حل یه پرونده»
+      await _settle(t);
+      await t.tap(find.byKey(const ValueKey('welcome-start')));
+      await _settle(t);
+      expect(find.text(guideTopicsOf(GuideGroup.kikoja).first.steps.first.title), findsOneWidget);
+      expect(find.text(kGuideTopics.first.steps.first.title), findsNothing);
+      await t.tap(find.byKey(const ValueKey('guide-skip')));
+      await _settle(t);
+      expect(find.byKey(const ValueKey('guide-tour')), findsNothing);
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('every row left out: nothing to start', (t) async {
+      await _seed(casesSolved: 0);
+      await Api.i.setFlag('invite_asked');
+      await pumpApp(t, size: const Size(390, 844));
+      await _settle(t);
+      for (final g in GuideGroup.values) {
+        await t.tap(find.byKey(ValueKey('guide-group-${g.name}')));
+        await _settle(t);
+      }
+      expect(t.widget<FilledButton>(find.byKey(const ValueKey('welcome-start'))).onPressed, isNull);
+      await t.tap(find.byKey(const ValueKey('welcome-skip')));
+      await _settle(t);
+      expect(find.byKey(const ValueKey('welcome')), findsNothing);
+    });
+
+    testWidgets('Settings → «راهنما»: every topic, one tap plays just that one', (t) async {
+      await _seed();
+      await pumpApp(t, size: const Size(390, 844));
+      await _settle(t);
+      unawaited(openWelcome(t.element(find.byType(HomeScreen)), replay: true));
+      await _settle(t);
+      for (final x in kGuideTopics) {
+        expect(find.byKey(ValueKey('guide-topic-${x.id}')), findsOneWidget, reason: x.id);
+      }
+      final coins = kGuideTopics.firstWhere((x) => x.id == 'coins');
+      await t.scrollUntilVisible(find.byKey(const ValueKey('guide-topic-coins')), 200, scrollable: find.descendant(of: find.byKey(const ValueKey('welcome')), matching: find.byType(Scrollable)).first);
+      await t.tap(find.byKey(const ValueKey('guide-topic-coins')));
+      await _settle(t);
+      await _settle(t);
+      for (final s in coins.steps) {
+        expect(find.text(s.title), findsOneWidget);
+        await t.tap(find.byKey(const ValueKey('guide-next')));
+        await _settle(t);
+      }
+      expect(find.byKey(const ValueKey('guide-tour')), findsNothing);
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('a gated topic is hidden while its feature is off', (t) async {
+      await seedHome(casesSolved: 0); // no «کی کجا؟», no friends
+      Api.i.kikojaOn = false;
+      await t.pumpWidget(_app(const WelcomeScreen(replay: true)));
+      await _settle(t);
+      for (final x in kGuideTopics) {
+        expect(find.byKey(ValueKey('guide-topic-${x.id}')), x.needs == GuideNeeds.nothing ? findsOneWidget : findsNothing, reason: x.id);
+      }
+      await t.pumpWidget(_app(const WelcomeScreen()));
+      await _settle(t);
+      expect(find.byKey(const ValueKey('guide-group-kikoja')), findsNothing);
+      expect(find.byKey(const ValueKey('guide-group-cases')), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('every step points at something really on the home screen', (t) async {
+      await _seed();
+      await pumpApp(t, size: const Size(390, 844));
+      await _settle(t);
+      expect(Api.i.kikojaOn, isTrue);
+      for (final x in kGuideTopics) {
+        for (final s in x.steps) {
+          final box = guideKeys[s.target]!.currentContext?.findRenderObject();
+          expect(box is RenderBox && box.hasSize && box.size.width > 0 && box.size.height > 0, isTrue, reason: '${x.id}: ${s.target}');
+        }
+      }
+    });
+
+    test('every topic: 2 to 5 steps, at most two sentences a step, a group with a title', () {
+      expect({for (final x in kGuideTopics) x.id}.length, kGuideTopics.length);
+      for (final x in kGuideTopics) {
+        expect(x.steps.length, inInclusiveRange(x.id == 'tonight' ? 1 : 2, 5), reason: x.id);
+        expect(kGuideGroupTitles[x.group], isNotNull);
+        for (final s in x.steps) {
+          final sentences = s.body.replaceAll(RegExp(r'«[^»]*»'), '').split(RegExp(r'[.!؟?]')).where((p) => p.trim().isNotEmpty).length;
+          expect(sentences, lessThanOrEqualTo(2), reason: s.body);
+          expect(RegExp(r'[0-9]').hasMatch('${s.title}${s.body}'), isFalse, reason: 'Persian digits: ${s.title}');
+        }
+      }
+      for (final t in kGuideGroupTitles.values) {
+        expect(t.contains('نفر'), isFalse);
+      }
+    });
+
     test('texts: short, no «نفر»', () {
       for (final s in [...kGuideTopics.expand((x) => x.steps), ...kNewFeatures.map((f) => f.step)]) {
         expect('${s.title} ${s.body}'.contains('نفر'), isFalse);
         expect(s.body.length, lessThan(130), reason: s.title);
+        expect(s.title.contains('نفر'), isFalse);
       }
     });
   });

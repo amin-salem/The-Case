@@ -523,3 +523,17 @@ Build 117
 
 ## developer_note
 Build 118
+
+<!-- build: 119 -->
+## changelog_fa
+- راهنمای کامل برای کارآگاه‌های تازه: همه‌ی بخش‌های بازی، قدم به قدم
+- انتخاب بخش‌های دلخواه راهنما در شروع، و دیدن دوباره‌ی هر بخش از تنظیمات
+- بهبودهای کوچک
+
+## changelog_en
+- A complete guide for new detectives: every part of the game, step by step
+- Pick the parts of the guide you want at the start, and replay any part from Settings
+- Small improvements
+
+## developer_note
+Build 119

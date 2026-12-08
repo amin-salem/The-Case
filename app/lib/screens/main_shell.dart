@@ -233,11 +233,11 @@ class _MainShellState extends State<MainShell> {
                 destinations: [
                   const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'میز کار'),
                   NavigationDestination(
-                      icon: _dotIcon(Icons.nightlight_outlined, MainShell.weekendOpen, 'weekend-dot'),
+                      icon: KeyedSubtree(key: guideKeys[GuideTarget.weekend], child: _dotIcon(Icons.nightlight_outlined, MainShell.weekendOpen, 'weekend-dot')),
                       selectedIcon: _dotIcon(Icons.nightlight_rounded, MainShell.weekendOpen, 'weekend-dot'),
                       label: 'آخر هفته'),
                   NavigationDestination(
-                      icon: _dotIcon(Icons.inventory_2_outlined, MainShell.archiveNew, 'archive-dot'),
+                      icon: KeyedSubtree(key: guideKeys[GuideTarget.archive], child: _dotIcon(Icons.inventory_2_outlined, MainShell.archiveNew, 'archive-dot')),
                       selectedIcon: _dotIcon(Icons.inventory_2_rounded, MainShell.archiveNew, 'archive-dot'),
                       label: 'بایگانی'),
                   NavigationDestination(
@@ -245,13 +245,13 @@ class _MainShellState extends State<MainShell> {
                       selectedIcon: const Icon(Icons.emoji_events_rounded),
                       label: 'برترها'),
                   NavigationDestination(
-                      icon: ListenableBuilder(
+                      icon: KeyedSubtree(key: guideKeys[GuideTarget.profile], child: ListenableBuilder(
                           listenable: Api.i,
                           builder: (_, __) => Badge(
                               isLabelVisible: !(Api.i.profile?.secured ?? true) && (Api.i.profile?.casesSolved ?? 0) >= 1,
                               backgroundColor: K.stamp,
                               smallSize: 9,
-                              child: const Icon(Icons.badge_outlined))),
+                              child: const Icon(Icons.badge_outlined)))),
                       selectedIcon: const Icon(Icons.badge_rounded),
                       label: 'کارت من'),
                 ],

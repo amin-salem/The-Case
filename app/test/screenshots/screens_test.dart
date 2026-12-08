@@ -1227,8 +1227,9 @@ void main() {
   }, then: (t) async => _tap(t, find.text('کی کجا؟'), wait: const Duration(milliseconds: 1200)));
   shot('kikoja_streak', () => const KikojaStreakScreen());
   shot('guide_welcome', () => const WelcomeScreen(), before: () => Api.i.kikojaOn = true);
+  shot('guide_replay', () => const WelcomeScreen(replay: true), before: () => Api.i.kikojaOn = true);
   shot('guide_tour', () => const HomeScreen(), before: kikojaOn, wait: const Duration(milliseconds: 1600), then: (t) async {
-    unawaited(showGuideTour(t.element(find.byType(HomeScreen)), kGuideTopics[1].steps));
+    unawaited(showGuideTour(t.element(find.byType(HomeScreen)), kGuideTopics.firstWhere((x) => x.id == 'kikoja').steps));
     await _frames(t, const Duration(milliseconds: 1000));
   });
   shot('guide_new_feature', () => const HomeScreen(), before: kikojaOn, wait: const Duration(milliseconds: 1600), then: (t) async {

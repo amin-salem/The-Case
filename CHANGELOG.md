@@ -1,3 +1,11 @@
+# app 1.62.0+119: a complete guide for new detectives (8 Dec 2026, app only)
+
+- The guide now covers every section the app really has, in 10 topics and 4 welcome rows: tonight's case in detail (sections, marks, accusing, plaques and help), the weekend case, the archive and the culprit album, «کی کجا؟», missions and the streak (with insurance), coins and the shop, points, ranks, leagues and «برترها», friends, «کارت من» (card, wardrobe, achievements, invites), messages and settings. Story mode has no entry in the app yet, so it has no topic.
+- Welcome page: one row per group, all chosen; a tap leaves a row out (grey). Settings → «راهنما» lists every topic under its group: one tap plays that topic, «همه رو ببین» plays all. «رد کردن» at any step ends the guide; it is shown once to a new install.
+- Gated topics: «کی کجا؟» needs the game to be visible to the detective, «رقابت با دوستان» needs friends on (`GuideNeeds`).
+- New tour targets (keys only, nothing looks different): coins, streak, missions, the avatar/messages, and the weekend, archive and «کارت من» items of the bottom bar. The progress dots count the steps of one topic.
+- «راهنمای کامل بازی»: the story page (no entry in the app) and the wrong weekly-prize line were removed.
+
 # server 1.122.0 + app 1.61.0+118: «کی کجا؟» fair and visible, new-feature notes, short guide (7 Dec 2026)
 
 Server:

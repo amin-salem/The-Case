@@ -23,20 +23,23 @@ bool guideReady(GuideNeeds n) => switch (n) {
     };
 
 /// Plays the notes one after another over the current screen. «رد کردن» (or the back button) leaves at any step.
-/// [fresh]: the «تازه» tag and the ring of a new feature.
-Future<void> showGuideTour(BuildContext context, List<GuideStep> steps, {bool fresh = false, void Function(int step)? onShown}) async {
+/// [fresh]: the «تازه» tag and the ring of a new feature. [dots]: per step, its place and the length of its topic (the dots count
+/// one topic, not the whole guide).
+Future<void> showGuideTour(BuildContext context, List<GuideStep> steps,
+    {bool fresh = false, void Function(int step)? onShown, List<(int, int)>? dots}) async {
   if (steps.isEmpty) return;
   await Navigator.of(context).push<void>(PageRouteBuilder<void>(
     opaque: false,
     transitionDuration: const Duration(milliseconds: 150),
-    pageBuilder: (_, __, ___) => _GuideTour(steps: steps, fresh: fresh, onShown: onShown),
+    pageBuilder: (_, __, ___) => _GuideTour(steps: steps, fresh: fresh, onShown: onShown, dots: dots),
     transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
   ));
 }
 
 class _GuideTour extends StatefulWidget {
-  const _GuideTour({required this.steps, required this.fresh, this.onShown});
+  const _GuideTour({required this.steps, required this.fresh, this.onShown, this.dots});
   final List<GuideStep> steps;
+  final List<(int, int)>? dots;
   final bool fresh;
   final void Function(int step)? onShown;
 
@@ -78,6 +81,7 @@ class _GuideTourState extends State<_GuideTour> {
       step: _step,
       targets: [for (final s in widget.steps) home ? guideKeys[s.target]! : _none],
       steps: [for (final s in widget.steps) (s.title, s.body)],
+      dots: widget.dots,
       nextLabel: widget.fresh ? 'فهمیدم' : null,
       skipLabel: 'رد کردن',
       showCounter: !widget.fresh,
@@ -91,15 +95,17 @@ const _kikojaTour = 'tour_kikoja';
 
 Future<void> _play(BuildContext context, List<GuideTopic> topics) {
   final steps = [for (final t in topics) for (final s in t.steps) (t.id, s)];
-  return showGuideTour(context, [for (final s in steps) s.$2], onShown: (i) {
+  final dots = [for (final t in topics) for (var i = 0; i < t.steps.length; i++) (i, t.steps.length)];
+  return showGuideTour(context, [for (final s in steps) s.$2], dots: dots, onShown: (i) {
     if (steps[i].$1 == 'kikoja') Api.i.setFlag(_kikojaTour); // he saw it here: no second time when he opens the game
   });
 }
 
-/// The welcome page, then the notes he chose. Used by the first launch and by Settings → «راهنما».
-Future<void> openWelcome(BuildContext context) async {
+/// The welcome page, then the notes he chose. The first launch shows the few group rows; Settings → «راهنما» ([replay]) lists every
+/// topic, so any one of them can be seen again at any time.
+Future<void> openWelcome(BuildContext context, {bool replay = false}) async {
   final nav = Navigator.of(context);
-  final topics = await nav.push<List<GuideTopic>>(MaterialPageRoute(builder: (_) => const WelcomeScreen()));
+  final topics = await nav.push<List<GuideTopic>>(MaterialPageRoute(builder: (_) => WelcomeScreen(replay: replay)));
   if (topics == null || topics.isEmpty || !nav.mounted) return;
   nav.popUntil((r) => r.isFirst);
   MainShell.tab.value = MainShell.home;

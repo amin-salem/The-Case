@@ -965,3 +965,11 @@ Why: some solves show «مدرک ۰ · سؤال ۰» in the admin panel's suspic
 - The season pass's last paid reward is the running month's frame; after the month it is sold for 1600 coins (`economy.MONTH_FRAME_PRICE`). It never appears in the shop during its own month.
 - New season: edit `shop.SEASON` (`id`, `title`, `last_day`, `frame`). The frame id must exist in `avatars.MONTH_FRAMES` (now Azar 1405 to Esfand 1406); extend `_MONTHS` and `_YEAR_START` for 1407 before Farvardin 1407 (check whether 1407 is a leap year).
 - Pictures: `app/assets/frames/frame_month_01..12.webp` (400x400, one per month, year-free). The year is drawn by the app. Changing a picture needs its new hash in `docs/art-registry.json`.
+
+## In-app guide «راهنما» (app 1.62.0+119, 8 Dec 2026)
+- A new install sees the welcome page once (flag `intro_done`; detectives who already solved a case never see it). It has one row per group; every row starts chosen. Settings → «راهنما» lists every topic and replays any of them. «رد کردن» at any step ends the guide.
+- **Adding a topic:** one more `GuideTopic` in `kGuideTopics` (`app/lib/data/guide_topics.dart`) with its `group`; 2 to 5 steps, at most two short colloquial sentences each, Persian digits, «کارآگاه» never «نفر», only what the app really does.
+- Each step lights a `GuideTarget`. Targets live on the home screen or in the bottom bar (the tour plays over the home screen). A new target is one more enum value and a `KeyedSubtree(key: guideKeys[...])` around the real widget; the look must not change.
+- A topic about something the server can switch off gets `needs:` (`GuideNeeds`, checked by `guideReady` in `widgets/guide_tour.dart`); add a value there if a new flag is needed. A topic whose feature has no entry in the app (story mode today) is not written.
+- `app/test/kikoja_seen_test.dart` (group «guide») checks: shown once, skippable at every step, gated topics hidden, every target on screen, step counts and texts.
+

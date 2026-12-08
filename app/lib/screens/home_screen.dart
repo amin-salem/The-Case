@@ -402,7 +402,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _streakRow(cs),
       _secureRow(),
       const SeasonCard(cardKey: ValueKey('home-pass')),
-      if (_missions != null) _missionsCompact(_missions!),
+      if (_missions != null) KeyedSubtree(key: guideKeys[GuideTarget.missions], child: _missionsCompact(_missions!)),
     ];
   }
 
@@ -444,7 +444,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.15,
       child: Row(children: [
-        const ProfileBell(), // the avatar, the bell and the unread count (opens the messages)
+        KeyedSubtree(key: guideKeys[GuideTarget.inbox], child: const ProfileBell()), // the avatar, the bell and the unread count (opens the messages)
         const SizedBox(width: 6),
         Expanded(
           child: GestureDetector(
@@ -468,9 +468,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         const SizedBox(width: 6),
-        _streakChip(),
+        KeyedSubtree(key: guideKeys[GuideTarget.streak], child: _streakChip()),
         const SizedBox(width: 6),
-        CoinChip(coins: Api.i.coins, onTap: _openShop),
+        KeyedSubtree(key: guideKeys[GuideTarget.coins], child: CoinChip(coins: Api.i.coins, onTap: _openShop)),
       ]),
     );
   }
