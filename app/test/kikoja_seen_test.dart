@@ -262,7 +262,7 @@ void main() {
 
     testWidgets('Settings → «راهنما»: every topic, one tap plays just that one', (t) async {
       await _seed();
-      await pumpApp(t, size: const Size(390, 844));
+      await pumpApp(t, size: const Size(390, 2400)); // tall: the list builds every row
       await _settle(t);
       unawaited(openWelcome(t.element(find.byType(HomeScreen)), replay: true));
       await _settle(t);
@@ -286,6 +286,12 @@ void main() {
     testWidgets('a gated topic is hidden while its feature is off', (t) async {
       await seedHome(casesSolved: 0); // no «کی کجا؟», no friends
       Api.i.kikojaOn = false;
+      t.view.physicalSize = const Size(390, 2400); // tall: the list builds every row
+      t.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        t.view.resetPhysicalSize();
+        t.view.resetDevicePixelRatio();
+      });
       await t.pumpWidget(_app(const WelcomeScreen(replay: true)));
       await _settle(t);
       for (final x in kGuideTopics) {
