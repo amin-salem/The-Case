@@ -33,8 +33,8 @@ def test_scenes_are_varied_and_known():
     scenes = Counter(c.data["scene"] for c in content.all_cases())
     assert set(scenes) <= content.SCENES
     assert len(scenes) == 20          # every theme is used
-    # and none is repeated too often (the idea bank fixes each case's scene; 7 since c102: 124 planned nightly cases over 20 themes)
-    assert max(scenes.values()) <= 7
+    # and none is repeated too often (the idea bank fixes each case's scene; 7 since c102, 8 since c124 because the batch-3 notes moved idea 42 from office to school: 124 nightly cases over 20 themes)
+    assert max(scenes.values()) <= 8
 
 
 def test_every_case_is_well_formed():
