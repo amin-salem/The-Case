@@ -1,4 +1,5 @@
 """Server version: bump it for every release (it also forces Liara to redeploy)."""
+# server 1.124.0: nightly cases c126, c127 (9 Dec 2026)
 # server 1.123.0: nightly cases c123, c124 (9 Dec 2026)
 # server 1.122.0: «کی کجا؟» lighter nights from 8 Dec, fair mistakes and reopen, experience, board, streak (7 Dec 2026)
 # server 1.89.1: /health counts nightly and weekend cases separately (25 Nov 2026)
@@ -42,7 +43,7 @@
 # server 1.119.0: «کی کجا؟» section in the funnel report (7 Dec 2026)
 # server 1.120.0: nightly cases c119, c120 (7 Dec 2026)
 # server 1.121.0: nightly cases c121, c122 (7 Dec 2026)
-VERSION = "1.123.0"
+VERSION = "1.124.0"
 # server 1.82.0: weekend case w011 (20 Nov 2026)
 # server 1.81.0: «آخر هفته» tag on the weekly board (20 Nov 2026)
 # server 1.80.0: weekend case w010 (20 Nov 2026)

@@ -720,3 +720,14 @@ Opus fixers applied the audit findings (key facts into cards, one meaning per wo
 - Renames from the ideas (names used elsewhere): c123 ترانه -> ترلان فخرایی, نکیسا -> مهراب شادفر (age 29), آلاله مهرجوی -> آلاله شادفر (his sister), سامیار -> زانیار نیک‌فرجام, شاهرزاد پارسانیا kept (58); c124 دل‌آرام فرخنده -> حمیده نراقی (39), گلرخ فرهی‌نیا -> آناهید آذریان (sister of مهرشاد), سیاوشان نیکنام -> آرتاش پیرنیا, مهین‌تاج دادفر -> مهین‌تاج محتشم.
 - Culprit portraits: c123 m_young_dj, c124 f_neutral_36_round (fresh culprit faces).
 - Length: about 15.4k (c123) and 14.7k (c124) characters of file.
+
+### 2026-12-09 nightly session: c126, c127 (batch 3 ideas 44, 45)
+| case | publish | type | culprit | blind test |
+|---|---|---|---|---|
+| c126 «پشت درِ رنگ‌خورده» | 2027-01-16 (number 110, spread slot) | batch3 idea #44, style S2, puzzle type 6 (staged scene), theater / art, difficulty 3, شکل شب: ریزنشانه‌محور | s4 فرهادک نیک‌جو | one run: 90% (felt 3); no single card or tool line decides; fixed after the run: «رقیب‌مان» half-space, Kianoosh's «از فروردین» made unambiguous |
+| c127 «آخرین میز روشن» | 2027-01-31 (number 125) | batch3 idea #45, style S6, puzzle type 17 (meaningful order), library / science, difficulty 3, شکل شب: ترتیب‌محور | s3 شهاب‌فر آذرمنش | run 1: 88% (felt 3); fixed: route between floors (e2), why leaf 52 was kept, planted-page excuse, tool lines reweighted. run 2: 82% (felt 3); fixed: clip untouched and leaf lined up with his table (e6), lamp switched off by him stated, Nimafar placed at table 1, wording |
+
+- Idea 43 skipped: already weekend case w013 (2026-12-24). No c125 id. Idea 44 had no weekend file.
+- Spread: c126 took the slot of very hard c069 (number 110, 2027-01-16, farthest 5-slot from any medium night, 5 nights); c069 moved to number 126 (2027-02-01). c127 stays at 125: a very hard case there would follow c073 (very hard) at 124. Only `number` and `publish` of c069 changed.
+- Changes from the ideas: weekend parts dropped (day 2, newcomer, day-1 liar, 8 suspects -> 5). c127: Shahabfar renamed شهاب‌فر آذرمنش (age 27), c126 culprit aged 25 (free male culprit faces were scarce). Plans: docs/reviews/c126-plan.md, c127-plan.md.
+- c127 second blind-test items not retested after the final wording/evidence clarification (chain unchanged).

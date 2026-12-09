@@ -1,3 +1,10 @@
+# server 1.124.0: nightly cases c126, c127 (9 Dec 2026)
+
+- c126 «پشت درِ رنگ‌خورده» publishes 2027-01-16 (number 110) and c127 «آخرین میز روشن» publishes 2027-01-31 (number 125); batch 3 ideas 44 and 45, both medium (difficulty 3), with notification teasers.
+- Idea 43 is skipped: it was already written and scheduled as weekend case w013 (2026-12-24), so no `c125` exists (ids and numbers may differ).
+- Spread (Amin, 6 Dec 2026): c126 took the slot of the very hard case c069 (number 110, 2027-01-16, the 5-slot farthest from any medium night); c069 moved to number 126 (2027-02-01). c127 stays at number 125, because a very hard case there would follow c073 (very hard) at 124. Only `number` and `publish` of c069 changed.
+- Server content only: no app change, no migration. Deploy from the Liara panel.
+
 # server 1.123.0: nightly cases c123, c124 (9 Dec 2026)
 
 - c123 «نام روی جعبه‌ی ساز» publishes 2027-01-29 and c124 «رونوشت برای شاکی» publishes 2027-01-06 (batch 3 ideas 41, 42; both medium, difficulty 3), with notification teasers.

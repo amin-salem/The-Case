@@ -4,7 +4,7 @@ Run `python3 server/tools/case_index.py` after adding or changing a case. One li
 puzzle type, culprit slot and portrait that the last cases did NOT use, and to find the next free slot. It carries no clue text
 and no solution. Names are in `docs/case-names.md`.
 
-Nightly cases: 124 (last: c124 published 2027-01-06). Weekend cases: 13 (last: w013 published 2026-12-24). Story chapters: 1.
+Nightly cases: 126 (last: c127 published 2027-01-31). Weekend cases: 13 (last: w013 published 2026-12-24). Story chapters: 1.
 
 ## Nightly
 
@@ -78,7 +78,7 @@ c065 | 2026-12-02 | 5 | office | medical | انصراف با جوهر آبی | s
 c066 | 2026-12-03 | 5 | school | science | گلدان‌های ردیف آفتاب | s1 بابک نامجو (مسئول گلخانه؛ استاد سابق نغمه امیری و بدهکار حشمت مهرپرور) | m_mid_merchant | 5 | 10 | idea #14, style classic, puzzle type 10 (school / science), difficulty 5
 c067 | 2026-12-04 | 5 | tower | family | زنگ طبقه‌ی بی‌سکنه | s4 مهران پرتوی (کارشناس اشیای عتیقه و مستأجر طبقه‌ی سوم؛ استاد شقایق آرین‌فر) | m_old_physician | 5 | 10 | idea #15, style S3, puzzle type 5 (tower / family), difficulty 5
 c068 | 2026-12-05 | 5 | warehouse | business | بار برگشتی زمستان | s2 شهرام نکوفر (مسئول فروش تعاونی (آن زمستان ۴۴ ساله)؛ برادر رخشنده، شریک و بدهکار فریده کامیار) | m_old_jurist | 5 | 10 | idea #16, style S1, puzzle type 6 (warehouse / business), difficulty 5
-c069 | 2027-01-16 | 5 | museum | art | جای خالی پشت شیشه | s3 بهناز معتمدی (مجموعه‌دار) | f_mid_lawyer | 5 | 13 | idea #17, style S2, puzzle type 1 (museum / art), difficulty 5
+c069 | 2027-02-01 | 5 | museum | art | جای خالی پشت شیشه | s3 بهناز معتمدی (مجموعه‌دار) | f_mid_lawyer | 5 | 13 | idea #17, style S2, puzzle type 1 (museum / art), difficulty 5
 c070 | 2027-01-05 | 4 | wedding | family | دامادِ پشتِ نقاب | s5 نرگس نیکزاد (طراح لباس نمایش) | f_young_artist | 5 | 12 | idea #18, style S4, puzzle type 9 (wedding / family), difficulty 4
 c071 | 2027-01-18 | 5 | hospital | medical | همراهی که نسبت نداشت | s1 گلناز بامداد (بهیار، مسئول پیشخوان امانات ترخیص) | f_mid_pharmacist | 5 | 12 | idea #19, style S6, puzzle type 2 (hospital / medical), difficulty 5
 c072 | 2027-01-22 | 5 | desert | science | مسیرِ کوتاهِ طوفان | s4 پریوش سپیدار (مدیر طرح پژوهش خاک) | f_mid_librarian | 5 | 11 | idea #20, style S7, puzzle type 3a (desert / science), difficulty 5
@@ -132,8 +132,10 @@ c119 | 2027-01-25 | 3 | snow_lodge | family | صدای پشت شال | s4 کام
 c120 | 2026-12-12 | 3 | harbor | crime | زیر لبه‌ی جلیقه | s4 تهمورث گیلانی (مأمور تحویل و تکنسین پلمب کالای توقیفی) | m_mid_technician | 5 | 8 | batch 3 idea #38, style S6, puzzle type 14, harbor / crime, difficulty 3, شکل شب: ریزنشانه
 c121 | 2027-01-27 | 3 | train | science | هفت ثانیه | s3 آذرمین زرین‌کلک (سرپرست طرح بلور) | f_neutral_49_reserve32 | 5 | 8 | batch 3 idea #39, style S2, puzzle type 13, train / science, difficulty 3, شکل شب: غیبت‌مح
 c122 | 2026-12-24 | 3 | wedding | business | تسویه در تاریکی | s5 مهدیار اسدی (حسابدار تالار) | m_neutral_29_coils | 5 | 7 | batch 3 idea #40, style S7, puzzle type 17, wedding / business, difficulty 3, شکل شب: سندم
-c123 | 2027-01-29 | 3 | airport | travel | نام روی جعبه‌ی ساز | s2 مهراب شادفر (نوازنده‌ی تار گروه) | m_young_dj | 5 | 8 | -
-c124 | 2027-01-06 | 3 | school | crime | رونوشت برای شاکی | s1 حمیده نراقی (مسئول دفتر رسیدگی به شکایات) | f_neutral_36_round | 5 | 7 | -
+c123 | 2027-01-29 | 3 | airport | travel | نام روی جعبه‌ی ساز | s2 مهراب شادفر (نوازنده‌ی تار گروه) | m_young_dj | 5 | 8 | batch 3 idea #41, style کلاسیک, puzzle type 1, airport / travel, difficulty 3, شکل شب: شیء
+c124 | 2027-01-06 | 3 | school | crime | رونوشت برای شاکی | s1 حمیده نراقی (مسئول دفتر رسیدگی به شکایات) | f_neutral_36_round | 5 | 7 | batch 3 idea #42, style S5, puzzle type 8الف, school / crime, difficulty 3, شکل شب: سندمحو
+c126 | 2027-01-16 | 3 | theater | art | پشت درِ رنگ‌خورده | s4 فرهادک نیک‌جو (تهیه‌کننده و شریک تالار) | m_neutral_20_round | 5 | 8 | -
+c127 | 2027-01-31 | 3 | library | science | آخرین میز روشن | s3 شهاب‌فر آذرمنش (پژوهشگر رصدخانه‌ی دانشگاه) | m_neutral_24_freckles | 5 | 8 | -
 
 ## Weekend
 
@@ -159,20 +161,20 @@ s01ch01 | هفت‌ستاره | bazaar_night | family
 
 ## Last ten nightly cases (a new case differs from all of these)
 
-- c115: scene airport, category travel, culprit slot s1, type: batch 3 idea #33, style کلاسیک, puzzle type 4, airport / travel, difficulty 4, شکل شب: شیء
-- c116: scene tower, category business, culprit slot s1, type: batch 3 idea #34, style S2, puzzle type 12, tower / business, difficulty 4, شکل شب: بازجوی
 - c117: scene kitchen, category medical, culprit slot s2, type: batch 3 idea #35, style S1, puzzle type 5, kitchen / medical, difficulty 3, شکل شب: ترتیب‌
 - c118: scene school, category art, culprit slot s3, type: batch 3 idea #36, style S5, puzzle type 3ج, school / art, difficulty 3, شکل شب: سندمحور
 - c119: scene snow_lodge, category family, culprit slot s4, type: batch 3 idea #37, style S3, puzzle type 16, snow_lodge / family, difficulty 3, شکل شب: شیء
 - c120: scene harbor, category crime, culprit slot s4, type: batch 3 idea #38, style S6, puzzle type 14, harbor / crime, difficulty 3, شکل شب: ریزنشانه
 - c121: scene train, category science, culprit slot s3, type: batch 3 idea #39, style S2, puzzle type 13, train / science, difficulty 3, شکل شب: غیبت‌مح
 - c122: scene wedding, category business, culprit slot s5, type: batch 3 idea #40, style S7, puzzle type 17, wedding / business, difficulty 3, شکل شب: سندم
-- c123: scene airport, category travel, culprit slot s2, type: -
-- c124: scene school, category crime, culprit slot s1, type: -
+- c123: scene airport, category travel, culprit slot s2, type: batch 3 idea #41, style کلاسیک, puzzle type 1, airport / travel, difficulty 3, شکل شب: شیء
+- c124: scene school, category crime, culprit slot s1, type: batch 3 idea #42, style S5, puzzle type 8الف, school / crime, difficulty 3, شکل شب: سندمحو
+- c126: scene theater, category art, culprit slot s4, type: -
+- c127: scene library, category science, culprit slot s3, type: -
 
 ## Counts
 
-scenes: airport 7, bazaar_night 6, desert 6, harbor 8, hospital 7, hotel 6, kitchen 6, lab 8, library 8, museum 7, office 7, school 8, snow_lodge 7, subway 5, theater 7, tower 6, train 6, villa_rain 8, warehouse 6, wedding 8
-categories: art 22, business 20, crime 21, family 18, medical 16, science 19, travel 21
-culprit slots (nightly): s1 25, s2 25, s3 25, s4 24, s5 25
-difficulty (nightly): 2 2, 3 15, 4 67, 5 40
+scenes: airport 7, bazaar_night 6, desert 6, harbor 8, hospital 7, hotel 6, kitchen 6, lab 8, library 9, museum 7, office 7, school 8, snow_lodge 7, subway 5, theater 8, tower 6, train 6, villa_rain 8, warehouse 6, wedding 8
+categories: art 23, business 20, crime 21, family 18, medical 16, science 20, travel 21
+culprit slots (nightly): s1 25, s2 25, s3 26, s4 25, s5 25
+difficulty (nightly): 2 2, 3 17, 4 67, 5 40
