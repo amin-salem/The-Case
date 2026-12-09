@@ -1,3 +1,9 @@
+# server 1.123.0: nightly cases c123, c124 (9 Dec 2026)
+
+- c123 «نام روی جعبه‌ی ساز» publishes 2027-01-29 and c124 «رونوشت برای شاکی» publishes 2027-01-06 (batch 3 ideas 41, 42; both medium, difficulty 3), with notification teasers.
+- Spread (Amin, 6 Dec 2026): c124 took the slot of the very hard case c073 (number 100, 2027-01-06, the 5-slot farthest from any medium night); c073 moved to number 124 (2027-01-30). c123 stays at number 123: a very hard case there would follow c080 (very hard) at 122. Only `number` and `publish` of c073 changed; no two very hard nights in a row; publish days contiguous.
+- Server content only: no app change, no migration. Deploy from the Liara panel.
+
 # server 1.122.0 + app 1.61.0+118: «کی کجا؟» fair and visible, new-feature notes, short guide (7 Dec 2026)
 
 Server:

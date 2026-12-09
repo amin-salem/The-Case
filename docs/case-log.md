@@ -707,3 +707,16 @@ Opus fixers applied the audit findings (key facts into cards, one meaning per wo
 - Renames from the ideas (names used or not natural): c121 آذرمین مهرجو -> آذرمین زرین‌کلک (age 46), رامین‌فر دادمهر -> آریو ایرانپور, فرهود نیک‌آیین -> ولی‌الله روشن‌پور (Shahrnaz's brother), کیخسرو -> عطاالله بهرام‌پور; c122 ناهیدک فرزان -> فروغ امانی, بهروزان دادخواه -> مهدیار اسدی (age 31), سحرناز مهرآیین -> معصومه اسدی (his sister), پروانه‌دخت رادمنش -> اقدس بنکدار; اروند نیک‌زاد kept (age 40).
 - Culprit portraits: c121 f_neutral_49_reserve32, c122 m_neutral_29_coils (fresh culprit faces). Every male face fitting 45-60 is already a culprit's face: new male faces are needed (rules §8).
 - Length: about 15.8k (c121) and 15.2k (c122) characters of file.
+
+### 2026-12-09 nightly (Sonnet coordinator, Opus writer): c123, c124 from batch 3 (ideas 41, 42), medium (difficulty 3)
+
+| case | publish | type | culprit | blind test |
+|---|---|---|---|---|
+| c123 «نام روی جعبه‌ی ساز» | 2027-01-29 (number 123) | batch 3 idea #41, style کلاسیک, puzzle type 1, airport / travel, difficulty 3, شکل شب: شیءمحور | s2 مهراب شادفر | one run: 90% (felt 3); no single card or tool line decides; after the run: Tarlan's queue time now covered by two statements, Mehrab's «never opened it / learned at the office» claim added as an answer (not retested) |
+| c124 «رونوشت برای شاکی» | 2027-01-06 (number 100, spread slot) | batch 3 idea #42, style S5, puzzle type 8الف, school / crime, difficulty 3, شکل شب: سندمحور | s1 حمیده نراقی | one run: 95% (felt 3); no single card or tool line decides; after the run: the copied sheet is stated to be the original (e5, e4) and the shredder strips are tied to its paper and ink (not retested) |
+
+- Plans: docs/reviews/c123-plan.md, c124-plan.md. Ideas said difficulty 5; written at 3 (Amin, 6 Dec 2026). Idea 42 scene `office` -> `school` (batch-3 notes).
+- Spread: c124 took the slot of very hard c073 (number 100, 2027-01-06, the 5-slot farthest from any medium night, 5 nights away); c073 moved to number 124 (2027-01-30). c123 stays at 123: a very hard case there would follow c080 (very hard) at 122. Only `number` and `publish` of c073 changed; no two very hard nights in a row; publish days contiguous; tomorrow night (10 Dec, c077) untouched.
+- Renames from the ideas (names used elsewhere): c123 ترانه -> ترلان فخرایی, نکیسا -> مهراب شادفر (age 29), آلاله مهرجوی -> آلاله شادفر (his sister), سامیار -> زانیار نیک‌فرجام, شاهرزاد پارسانیا kept (58); c124 دل‌آرام فرخنده -> حمیده نراقی (39), گلرخ فرهی‌نیا -> آناهید آذریان (sister of مهرشاد), سیاوشان نیکنام -> آرتاش پیرنیا, مهین‌تاج دادفر -> مهین‌تاج محتشم.
+- Culprit portraits: c123 m_young_dj, c124 f_neutral_36_round (fresh culprit faces).
+- Length: about 15.4k (c123) and 14.7k (c124) characters of file.
